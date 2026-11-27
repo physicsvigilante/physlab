@@ -5,10 +5,7 @@ Generic over registry data: no MSL class name appears in this module.
 """
 from __future__ import annotations
 
-import hashlib
-import json
-import math
-import re
+import hashlib, json, math, re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -20,51 +17,23 @@ from .registry import Registry, eval_expr, load_registry
 
 @dataclass
 class LintFinding:
-    rule: str
-    refusal: str
-    severity: str
-    message: str
-    line: int | None = None
-
+    rule: str; refusal: str; severity: str; message: str; line: int | None = None
 
 @dataclass
 class ParsedComponent:
-    name: str
-    type_path: str
-    modifiers: dict[str, str]
-    final_modifiers: set[str]
-    redeclares: dict[str, str]
-    is_inner: bool = False
-    array_size: str | None = None
-    each_modifiers: set[str] = field(default_factory=set)
-    line: int = 0
-
+    name: str; type_path: str; modifiers: dict[str, str]; final_modifiers: set[str]; redeclares: dict[str, str]
+    is_inner: bool = False; array_size: str | None = None; each_modifiers: set[str] = field(default_factory=set); line: int = 0
 
 @dataclass
 class ParsedModel:
-    name: str
-    file_path: str
-    sha256: str
-    parameters: dict[str, dict[str, Any]]
-    components: dict[str, ParsedComponent]
-    connections: list[tuple[str, str]]
-    initial_equations: list[str]
-    outputs: dict[str, str]
-    trace: dict[str, Any]
-    experiment: dict[str, Any]
-    loops: list[tuple[str, str, list[tuple[str, str]]]] = field(default_factory=list)
-
+    name: str; file_path: str; sha256: str; parameters: dict[str, dict[str, Any]]; components: dict[str, ParsedComponent]
+    connections: list[tuple[str, str]]; initial_equations: list[str]; outputs: dict[str, str]; trace: dict[str, Any]
+    experiment: dict[str, Any]; loops: list[tuple[str, str, list[tuple[str, str]]]] = field(default_factory=list)
 
 @dataclass
 class LintReport:
-    ok: bool
-    profile: str
-    refusal: str | None
-    findings: list[LintFinding]
-    parsed: ParsedModel | None
-    rows_used: list[str]
-    warnings_classified: list[dict[str, str]]
-    layer_status: dict[str, str]
+    ok: bool; profile: str; refusal: str | None; findings: list[LintFinding]; parsed: ParsedModel | None
+    rows_used: list[str]; warnings_classified: list[dict[str, str]]; layer_status: dict[str, str]
 
 
 # ------------------------------------------------------------------ tokenizer & parser (W1-compose grammar)
@@ -347,11 +316,19 @@ def _parse(toks: list[_Tok], file_path: str, sha: str) -> ParsedModel:
     for k in ("params", "instances", "observables", "tags"):
         if k in mp and not isinstance(mp[k], list):
             raise _PErr(f"__multiphysics.{k} must be a list", p.peek().line, "A-12", "RF-TRACE")
-    keyed = lambda key: {d["name"]: d for d in mp.get(key, []) if isinstance(d, dict) and "name" in d}
+    def _keyed(key: str) -> dict[str, dict]:
+        out: dict[str, dict] = {}
+        for d in mp.get(key, []):
+            if not isinstance(d, dict) or not isinstance(d.get("name"), str):
+                raise _PErr(f"__multiphysics.{key} entries require a string name", p.peek().line, "A-12", "RF-TRACE")
+            out[d["name"]] = d
+        return out
     pm.trace = {"present": "__multiphysics" in ann, "source": mp.get("source"), "assumptions": mp.get("assumptions"),
-                "tags": list(mp.get("tags", [])), "params": keyed("params"), "instances": keyed("instances"),
+                "tags": list(mp.get("tags", [])), "params": _keyed("params"), "instances": _keyed("instances"),
                 "observables": [o for o in mp.get("observables", []) if isinstance(o, dict)], "graph": mp.get("graph")}
     pm.experiment = {k: v for k, v in (ann.get("experiment") or {}).items() if k != "__call__"}
+    if any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in pm.experiment.values()):
+        raise _PErr("experiment keys must bind to numeric values", p.peek().line, "A-13", "RF-STRUCTURE")
     return pm
 
 
@@ -398,9 +375,8 @@ def _layer_a0(source: str, reg: Registry, add) -> list[_Tok] | None:
             stack.pop()
         elif t.kind == "id" and stack and prev in ("(", ",") and nxt[:1] in (["("], ["="], ["."]):
             allowed = {"annotation": lex["annotations"], "experiment": lex["experiment_keys"]}.get(stack[-1])
-            if allowed is not None and (t.val not in allowed or nxt[:1] == ["."]):
-                add("A-13", "RF-CUSTODY" if t.val.startswith("__") else "RF-STRUCTURE",
-                    f"{stack[-1]} entry '{t.val}' is not admitted", t.line)
+            if allowed is not None and (t.val not in allowed or nxt[:1] == ["."] or (stack[-1] == "experiment" and nxt[:1] == ["("])):
+                add("A-13", "RF-CUSTODY" if t.val.startswith("__") else "RF-STRUCTURE", f"{stack[-1]} entry '{t.val}' is not admitted", t.line)
     if sum(1 for k, t in enumerate(toks) if t.val == "model" and not (k and toks[k - 1].val == "redeclare")) != 1:
         add("A0-01", "RF-STRUCTURE", "exactly one top-level `model` is required")
     return toks
@@ -670,7 +646,8 @@ class _Lint:
         for name in live:  # A-10 dangling physical ports
             row, cobj = self.rows[name], self.pm.components[name]
             n_val = self.val(cobj.array_size, self.penv) if cobj.array_size is not None else None
-            insts = [f"{name}[{i}]" for i in range(1, int(n_val) + 1)] if isinstance(n_val, (int, float)) and int(n_val) > 0 else [name]
+            insts = ([f"{name}[{i}]" for i in range(1, int(n_val) + 1)]
+                     if isinstance(n_val, (int, float)) and 0 < int(n_val) <= self.reg.meta["n_max"] else [name])
             for inst in insts:
                 for p in row.get("ports", []):
                     ep, base_ep = f"{inst}.{p['name']}", f"{name}.{p['name']}"
@@ -993,14 +970,15 @@ class _Lint:
                 continue
             if t.get("kind") not in ("stipulated", "derived", "assumed"):
                 add("A-12", "RF-TRACE", f"trace {name}: kind must be stipulated|derived|assumed", p["line"])
-            unit = t.get("unit")
-            have, v = self.penv.get(name), t.get("value")
+            unit, have, v = t.get("unit"), self.penv.get(name), t.get("value")
             is_num = isinstance(have, (int, float)) and not isinstance(have, bool)
-            if is_num and t.get("kind") in ("stipulated", "assumed"):
-                if unit is None:
+            is_lit = bool(p["binding"] and re.fullmatch(r"[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?", p["binding"].strip()))
+            if is_num and name not in self.overridden:
+                need_val = t.get("kind") in ("stipulated", "assumed") or is_lit
+                if need_val and unit is None:
                     add("A-12b", "RF-TRACE", f"trace {name}: numeric {t.get('kind')} parameter requires a unit", p["line"])
                     continue
-                if name not in self.overridden and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)):
+                if (need_val or v is not None) and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)):
                     add("A-12b", "RF-TRACE", f"trace {name}: numeric parameter requires a finite numeric trace value", p["line"])
                     continue
             if unit is None:
@@ -1031,10 +1009,13 @@ def verify_g_trace(parsed: ParsedModel) -> list[LintFinding]:
     g = parsed.trace.get("graph")
     if not g:
         return []
+    ints = {k: int(float(p["binding"])) for k, p in parsed.parameters.items()
+            if p.get("binding") and re.fullmatch(r"\d+(?:\.0+)?", p["binding"].strip())}
+    canon = lambda s: re.sub(r"\[([A-Za-z_]\w*)\]", lambda m: f"[{ints[m[1]]}]" if m[1] in ints else m[0], str(s).replace(" ", ""))
     out = []
     comps = set(g.get("components", [])) if isinstance(g, dict) else set()
-    edges = {frozenset(str(e).replace(" ", "") for e in pair) for pair in (g.get("edges", []) if isinstance(g, dict) else [])}
-    have = {frozenset(e.replace(" ", "") for e in pair) for pair in parsed.connections}
+    edges = {frozenset(canon(e) for e in pair) for pair in (g.get("edges", []) if isinstance(g, dict) else [])}
+    have = {frozenset(canon(e) for e in pair) for pair in parsed.connections}
     for label, a, b in (("component", comps, set(parsed.components)), ("edge", edges, have)):
         for x in sorted(map(str, a - b)):
             out.append(LintFinding("G-trace", "RF-TRACE", "error", f"declared {label} {x} is absent from the model"))
@@ -1107,17 +1088,21 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
         for k, expr in row.get("bounds", {}).items():
             if k in cenv and lint.val(expr, cenv) is False:
                 add("B-04", "RF-BOUND", f"{name}: resolved {k}={cenv[k]:g} violates {expr}")
+    def _inst_names(cname: str, cobj: ParsedComponent) -> list[str]:
+        n_val = lint.val(cobj.array_size, lint.penv) if cobj.array_size is not None else None
+        return [f"{cname}[{i}]" for i in range(1, int(n_val) + 1)] if isinstance(n_val, (int, float)) and 0 < int(n_val) <= meta["n_max"] else [cname]
     for ep, exists in lint.port_exists.items():  # B-05 effective conditional ports & flattened component evidence
         comp, _, port = ep.partition(".")
         spec = lint.port_row(ep)[3]
-        if flat and spec and spec.get("exists_if") and exists != bool(re.search(rf"(?<![\w.]){re.escape(comp)}\.{re.escape(port)}\.", flat)):
-            add("B-05", "RF-PORT", f"conditional port {ep}: authored={exists}, flattened={not exists}")
+        if flat and spec and spec.get("exists_if"):
+            cobj = pm.components.get(comp)
+            targets = _inst_names(comp, cobj) if cobj else [comp]
+            present = all(bool(re.search(rf"(?<![\w.]){re.escape(t)}\.{re.escape(port)}\.", flat)) for t in targets) if exists else any(
+                bool(re.search(rf"(?<![\w.]){re.escape(t)}\.{re.escape(port)}\.", flat)) for t in targets)
+            if exists != present:
+                add("B-05", "RF-PORT", f"conditional port {ep}: authored={exists}, flattened={not exists}")
     for cname, cobj in pm.components.items():
-        if not flat or cobj.is_inner:
-            continue
-        n_val = lint.val(cobj.array_size, lint.penv) if cobj.array_size is not None else None
-        targets = [f"{cname}[{i}]" for i in range(1, int(n_val) + 1)] if isinstance(n_val, (int, float)) and int(n_val) > 0 else [cname]
-        if any(not re.search(rf"(?<![\w.]){re.escape(t)}\.", flat) for t in targets):
+        if flat and not cobj.is_inner and any(not re.search(rf"(?<![\w.]){re.escape(t)}\.", flat) for t in _inst_names(cname, cobj)):
             add("B-05", "RF-FLAT", f"component {cname} absent from flattened model")
     fatal = False
     for text in _messages(out):

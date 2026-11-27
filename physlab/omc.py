@@ -6,16 +6,8 @@ escape `<repo>/.physlab_tmp/`.
 """
 from __future__ import annotations
 
-import csv
-import hashlib
-import json
-import os
-import re
-import shutil
-import subprocess
-import time
+import csv, hashlib, json, os, re, shutil, subprocess, time, zipfile
 import xml.etree.ElementTree as ET
-import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 

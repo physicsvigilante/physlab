@@ -733,19 +733,23 @@ class ReviewRemediationTests(_Base):
         e_drv = [("amb.flowPort", "cyl.flowPort"), ("cyl.flange", "piston.flange_a"),
                  ("piston.flange_b", "drv.flange"), ("ksrc.y", "drv.f")]
         self.assertRefused(self.lint(build("DrivenComp", p_drv, c_drv, e_drv)), "RF-DATUM")
-        # 2. Closed grammar: experiment(StopTime.foo=1) and __multiphysics(params=1) return structured refusals.
+        # 2. Closed grammar: experiment(StopTime.foo=1), experiment(StopTime(foo=1)), __multiphysics(params=1), name={"m_body"}.
         bad_exp = b1().replace("StopTime=1", "StopTime.foo=1")
         self.assertNotEqual(bad_exp, b1())
         self.assertRefused(self.lint(bad_exp), "RF-STRUCTURE")
+        self.assertRefused(self.lint(b1().replace("StopTime=1", "StopTime(foo=1)")), "RF-STRUCTURE")
         bad_mp = re.sub(r"params=\{.*?\}", "params=1", b1(), flags=re.S)
         self.assertNotEqual(bad_mp, b1())
         self.assertRefused(self.lint(bad_mp), "RF-TRACE")
-        # 3. A-12b: authored value="overridden for this run" is refused.
+        self.assertRefused(self.lint(b1().replace('name="m_body"', 'name={"m_body"}')), "RF-TRACE")
+        # 3. A-12b: authored value="overridden for this run" refused (stipulated AND derived on literal).
         bad_ov = b1().replace('name="m_body", kind="stipulated", source="R1a-2 fixture", unit="kg", value=2.0',
                               'name="m_body", kind="stipulated", source="R1a-2 fixture", unit="kg", value="overridden for this run"')
         self.assertNotEqual(bad_ov, b1())
         self.assertRefused(self.lint(bad_ov), "RF-TRACE")
-        # 4. Indexed connectivity: partial array cond[1] of cond[2] -> RF-PORT; ledger _groups resolves cond[N_res] only to [2].
+        self.assertRefused(self.lint(bad_ov.replace('kind="stipulated"', 'kind="derived"', 1)), "RF-TRACE")
+        # 4. Indexed connectivity: partial array cond[1] of cond[2] -> RF-PORT; huge N=200000000 fast RF-BOUND;
+        #    G-trace cond[N_res] matches canonical cond[2]; ledger _groups resolves cond[N_res] only to [2].
         p_arr = [P("N_res", "Integer", "2", "1"), P("G_k", "ThermalConductance", "5.0", "W/K"),
                  P("T_a", "Temperature", "310.0", "K"), P("T_b", "Temperature", "300.0", "K")]
         c_arr = [
@@ -754,9 +758,13 @@ class ReviewRemediationTests(_Base):
             "Modelica.Thermal.HeatTransfer.Components.ThermalConductor cond[N_res](each G=G_k)",
         ]
         self.assertRefused(self.lint(build("PartialArr", p_arr, c_arr, [("ha.port", "cond[1].port_a"), ("cond[1].port_b", "hb.port")])), "RF-PORT")
+        p_huge = [P("N_res", "Integer", "200000000", "1"), *p_arr[1:]]
+        self.assertRefused(self.lint(build("HugeArr", p_huge, c_arr, [("ha.port", "cond[1].port_a"), ("cond[1].port_b", "hb.port")])), "RF-STRUCTURE")
+        e_full = [("ha.port", "cond[1].port_a"), ("cond[1].port_b", "cond[N_res].port_a"), ("cond[N_res].port_b", "hb.port")]
+        self.assertTrue(self.lint(build("ArrGTrace", p_arr, c_arr, e_full, graph=(["ha", "hb", "cond"], e_full))).ok)
         g = _groups([("cond[N_res].port_a", "ha.port")], {"N_res": 2, "cond[1].port_a.Q_flow": [0.0], "cond[2].port_a.Q_flow": [0.0]})
         self.assertEqual(g, [["cond[2].port_a", "ha.port"]])
-        # 5. W1-F05 Ambient registry authority: zeroing W_in/S_in/mass alters ledger output.
+        # 5. W1-F05 Ambient registry authority + unknown W1-F99 boundary row raises ValueError.
         amb_src = build("AmbOnly", [P("p_atm_fhf", "AbsolutePressure", "0.0", "Pa"), P("T_i", "Temperature", "300.0", "K")],
                         ["Modelica.Thermal.FluidHeatFlow.Sources.Ambient amb(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_i, usePressureInput=false, useTemperatureInput=false)"],
                         [])
@@ -772,6 +780,9 @@ class ReviewRemediationTests(_Base):
         self.assertNotEqual(rep_full["mass"]["global"]["scale"], rep_zero["mass"]["global"]["scale"])
         self.assertNotEqual(rep_full["first_law"]["thermal"]["scale"], rep_zero["first_law"]["thermal"]["scale"])
         self.assertNotEqual(rep_full["second_law"]["closure"]["scale"], rep_zero["second_law"]["closure"]["scale"])
+        row_f05["id"] = "W1-F99"
+        with self.assertRaises(ValueError):
+            evaluate_ledger(pm_amb, reg_copy, cols_amb)
         # 6. P-04: System.dp_small=2 refused.
         bad_sys = Path("benchmarks/r1a/w1_compose/B3_DrainingTankFluidComparator.mo").read_text(encoding="utf-8")
         bad_sys = bad_sys.replace("dp_small = 1.0", "dp_small = 2.0").replace('name="dp_small", source="B3", value=1.0', 'name="dp_small", source="B3", value=2.0')

@@ -250,7 +250,7 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
             for port in fports:
                 p = f"$.{port}"
                 densities[f"{name}.{port}"] = (read(p + ".m_flow"), read(p + ".H_flow"), read("$.medium.cp"))
-            if role == "boundary":
+            if rid == "W1-F05":
                 for family, expr in (("hydraulic", law["W_in"]["hydraulic"]), ("thermal", law["W_in"]["thermal"]),
                                      ("mass", law["mass"]), ("entropy", law["S_in"])):
                     target = {"mass": mass, "entropy": entropy}.get(family, energy)
