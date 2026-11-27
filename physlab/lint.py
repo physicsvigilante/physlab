@@ -546,7 +546,7 @@ class _Lint:
         self.rule_init(live)
         self.rule_graph_policies(live)
         self.rule_trace()
-        for f in verify_g_trace(pm):
+        for f in verify_g_trace(pm, self.penv):
             add(f.rule, f.refusal, f.message, f.line)
 
     def rule_ports(self, live: set[str]) -> None:
@@ -1004,14 +1004,31 @@ def _same(have: Any, want: Any) -> bool:
     return have == want
 
 
-def verify_g_trace(parsed: ParsedModel) -> list[LintFinding]:
+def verify_g_trace(parsed: ParsedModel, penv: dict[str, Any] | None = None) -> list[LintFinding]:
     """G-trace (OD-2): the declared __multiphysics(graph=...) must equal the authored components and connect graph."""
     g = parsed.trace.get("graph")
     if not g:
         return []
-    ints = {k: int(float(p["binding"])) for k, p in parsed.parameters.items()
-            if p.get("binding") and re.fullmatch(r"\d+(?:\.0+)?", p["binding"].strip())}
-    canon = lambda s: re.sub(r"\[([A-Za-z_]\w*)\]", lambda m: f"[{ints[m[1]]}]" if m[1] in ints else m[0], str(s).replace(" ", ""))
+    env = dict(penv) if penv is not None else {}
+    if penv is None:
+        for _ in range(len(parsed.parameters) + 1):
+            for k, p in parsed.parameters.items():
+                if k not in env and p.get("binding"):
+                    try:
+                        v = eval_expr(p["binding"], env)
+                        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
+                            env[k] = v
+                    except Exception:
+                        pass
+    def _sub_idx(m: re.Match[str]) -> str:
+        try:
+            v = eval_expr(m[1], env)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and int(v) == v:
+                return f"[{int(v)}]"
+        except Exception:
+            pass
+        return m[0]
+    canon = lambda s: re.sub(r"\[([^\]]+)\]", _sub_idx, str(s).replace(" ", ""))
     out = []
     comps = set(g.get("components", [])) if isinstance(g, dict) else set()
     edges = {frozenset(canon(e) for e in pair) for pair in (g.get("edges", []) if isinstance(g, dict) else [])}

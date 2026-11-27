@@ -762,6 +762,12 @@ class ReviewRemediationTests(_Base):
         self.assertRefused(self.lint(build("HugeArr", p_huge, c_arr, [("ha.port", "cond[1].port_a"), ("cond[1].port_b", "hb.port")])), "RF-STRUCTURE")
         e_full = [("ha.port", "cond[1].port_a"), ("cond[1].port_b", "cond[N_res].port_a"), ("cond[N_res].port_b", "hb.port")]
         self.assertTrue(self.lint(build("ArrGTrace", p_arr, c_arr, e_full, graph=(["ha", "hb", "cond"], e_full))).ok)
+        p_plus = [P("N_res", "Integer", "+2", "1", value=2), *p_arr[1:]]
+        p_expr = [P("N_res", "Integer", "1+1", "1", value=2, kind="derived"), *p_arr[1:]]
+        p_big = [*p_arr, P("unused_huge", "Real", "9" * 310, "1", trace=False)]
+        self.assertTrue(self.lint(build("ArrPlus", p_plus, c_arr, e_full, graph=(["ha", "hb", "cond"], e_full))).ok)
+        self.assertTrue(self.lint(build("ArrExpr", p_expr, c_arr, e_full, graph=(["ha", "hb", "cond"], e_full))).ok)
+        self.assertIsNotNone(self.lint(build("ArrBig", p_big, c_arr, e_full, graph=(["ha", "hb", "cond"], e_full)), strict_trace=False))
         g = _groups([("cond[N_res].port_a", "ha.port")], {"N_res": 2, "cond[1].port_a.Q_flow": [0.0], "cond[2].port_a.Q_flow": [0.0]})
         self.assertEqual(g, [["cond[2].port_a", "ha.port"]])
         # 5. W1-F05 Ambient registry authority + unknown W1-F99 boundary row raises ValueError.
