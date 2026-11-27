@@ -65,6 +65,10 @@ def _instances(parsed, scope):
 def _groups(connections, scope):
     groups = []
     for a, b in connections:
+        def _sub_const(ep):
+            return re.sub(r"\[([A-Za-z_]\w*)\]",
+                          lambda m: f"[{int(scope[m[1]])}]" if isinstance(scope.get(m[1]), (int, float)) else m[0], ep)
+        a, b = _sub_const(a), _sub_const(b)
         marker = re.search(r"\[[A-Za-z_]\w*\]", a + b)
         endpoints = [(a, b)]
         if marker:
@@ -229,6 +233,8 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                     energy["mechanical"][1].append(neg(mechanical("support")))
         elif rid in {"W1-C02", "W1-P02"}:
             p_expr = "$.medium.p" if rid == "W1-C02" else "$.p"
+            if "* delta" not in law["W_amb"]:
+                raise ValueError(f"Unsupported W_amb form for {rid}: {law['W_amb']}")
             amb_p = law["W_amb"].split("* delta", 1)[0].strip()
             gas_work = work(read("-" + p_expr), read("$.V"))
             book(f"{name}.W_amb", neg(flux(law["W_amb"])), "thermal")
@@ -241,23 +247,25 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
             entropy_row(s_heat)
         elif tier == "F" and role != "data":
             fports = [p["name"] for p in row.get("ports", []) if p["connector"] == "FlowPort"]
+            for port in fports:
+                p = f"$.{port}"
+                densities[f"{name}.{port}"] = (read(p + ".m_flow"), read(p + ".H_flow"), read("$.medium.cp"))
+            if role == "boundary":
+                for family, expr in (("hydraulic", law["W_in"]["hydraulic"]), ("thermal", law["W_in"]["thermal"]),
+                                     ("mass", law["mass"]), ("entropy", law["S_in"])):
+                    target = {"mass": mass, "entropy": entropy}.get(family, energy)
+                    target["boundary" if family in {"mass", "entropy"} else family][1].append(flux(expr))
+                continue
             hydraulic, thermal, streams, flows = [], [], [], []
             for port in fports:
                 p = f"$.{port}"
                 flow = p + ".m_flow"
-                densities[f"{name}.{port}"] = (read(flow), read(p + ".H_flow"), read("$.medium.cp"))
                 flows.append(power(flow))
                 hydraulic.append(power(f"{p}.p * {flow} / $.medium.rho"))
                 thermal.append(power(p + ".H_flow"))
-                h, m_s, cp_s = densities[f"{name}.{port}"][1], read(flow), read("$.medium.cp")
+                m_s, h, cp_s = densities[f"{name}.{port}"]
                 streams.append(work([mi * ci * math.log(hi / (mi * ci)) if (mi and hi / (mi * ci) > 0) else 0.0
                                      for hi, mi, ci in zip(h, m_s, cp_s)]))
-            if role == "boundary":
-                for family, flx in (("hydraulic", hydraulic), ("thermal", thermal),
-                                    ("mass", flows), ("entropy", streams)):
-                    target = {"mass": mass, "entropy": entropy}.get(family, energy)
-                    target["boundary" if family in {"mass", "entropy"} else family][1].extend(map(neg, flx))
-                continue
             mass[name][0].append(delta_series(read(law["mass"])))
             mass[name][1].extend(flows)
             if rid == "W1-F01":
@@ -270,7 +278,7 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                 local[f"{name}.hydraulic"] = _metric([transfer[0]], hydraulic, zero, "J")
                 local[f"{name}.mechanical"] = _metric([], [transfer, mechanical("flange"),
                     *([mechanical("support")] if f"{name}.support" in connected else [])], zero, "J")
-            else:
+            elif rid in {"W1-F02", "W1-F03"}:
                 diss = power(law["D"])
                 friction = power(f"$.frictionLoss * ({law['D']})")
                 missing = read(law["U_unacc"])
@@ -283,6 +291,8 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                 book(f"{name}.W_exp_elev", elevation, "hydraulic")
                 local[f"{name}.hydraulic"] = _metric([diss[0]], [*hydraulic, elevation], zero, "J")
                 thermal.append(friction)
+            else:
+                raise ValueError(f"Unknown F-tier ledger row {rid}")
             store("thermal", *thermal, *q_heat)
             entropy_row([*streams, *s_heat])
         elif rid in {"W1-C03", "W1-C04", "W1-C05"}:

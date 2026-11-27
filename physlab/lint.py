@@ -344,6 +344,9 @@ def _parse(toks: list[_Tok], file_path: str, sha: str) -> ParsedModel:
         if key in ann and not isinstance(ann[key], dict):
             raise _PErr(f"annotation {key} must be a structured modification", p.peek().line, "A-13", "RF-STRUCTURE")
     mp = ann.get("__multiphysics") or {}
+    for k in ("params", "instances", "observables", "tags"):
+        if k in mp and not isinstance(mp[k], list):
+            raise _PErr(f"__multiphysics.{k} must be a list", p.peek().line, "A-12", "RF-TRACE")
     keyed = lambda key: {d["name"]: d for d in mp.get(key, []) if isinstance(d, dict) and "name" in d}
     pm.trace = {"present": "__multiphysics" in ann, "source": mp.get("source"), "assumptions": mp.get("assumptions"),
                 "tags": list(mp.get("tags", [])), "params": keyed("params"), "instances": keyed("instances"),
@@ -393,9 +396,9 @@ def _layer_a0(source: str, reg: Registry, add) -> list[_Tok] | None:
             stack.append(prev if t.val == "(" else "")
         elif t.val in _CLOSE and stack:
             stack.pop()
-        elif t.kind == "id" and stack and prev in ("(", ",") and nxt[:1] in (["("], ["="]):
+        elif t.kind == "id" and stack and prev in ("(", ",") and nxt[:1] in (["("], ["="], ["."]):
             allowed = {"annotation": lex["annotations"], "experiment": lex["experiment_keys"]}.get(stack[-1])
-            if allowed is not None and t.val not in allowed:
+            if allowed is not None and (t.val not in allowed or nxt[:1] == ["."]):
                 add("A-13", "RF-CUSTODY" if t.val.startswith("__") else "RF-STRUCTURE",
                     f"{stack[-1]} entry '{t.val}' is not admitted", t.line)
     if sum(1 for k, t in enumerate(toks) if t.val == "model" and not (k and toks[k - 1].val == "redeclare")) != 1:
@@ -405,9 +408,10 @@ def _layer_a0(source: str, reg: Registry, add) -> list[_Tok] | None:
 
 # ------------------------------------------------------------------ Layer A: authored AST
 class _Lint:
-    def __init__(self, pm: ParsedModel, reg: Registry, profile: str, allow_pack: bool, strict_trace: bool, add):
+    def __init__(self, pm: ParsedModel, reg: Registry, profile: str, allow_pack: bool, strict_trace: bool, add,
+                 overridden: frozenset[str] | set[str] = frozenset()):
         self.pm, self.reg, self.add, self.profile, self.allow_pack = pm, reg, add, profile, allow_pack
-        self.strict, self.ex, self.lex = strict_trace, reg.meta["expr"], reg.meta["lex"]
+        self.strict, self.ex, self.lex, self.overridden = strict_trace, reg.meta["expr"], reg.meta["lex"], set(overridden)
         self.rows = {n: reg.get_class(c.type_path) or {} for n, c in pm.components.items()}
         self.tags = set(pm.trace["tags"])
         self.parent: dict[str, str] = {}
@@ -592,7 +596,7 @@ class _Lint:
             for p in row.get("ports", []):
                 cond = p.get("exists_if")
                 self.port_exists[f"{name}.{p['name']}"] = True if not cond else self.val(cond, self.ienv[name]) is True
-        connected = set()
+        connected, canon_conns = set(), []
         ep_re = re.compile(r"^([A-Za-z_]\w*)(?:\[([^\]]+)\])?\.([A-Za-z_]\w*)(?:\[([^\]]+)\])?$")
         for a, b in conns:
             parsed_ends = [ep_re.match(e.replace(" ", "")) for e in (a, b)]
@@ -601,7 +605,7 @@ class _Lint:
                 continue
             ends = [f"{m.group(1)}.{m.group(3)}" for m in parsed_ends]
             info = [self.port_row(e) for e in ends]
-            bad = False
+            bad, c_eps, f_eps = False, [], []
             for raw, m, e, (comp, port, row, spec) in zip((a, b), parsed_ends, ends, info):
                 if comp not in self.pm.components:
                     add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): unknown component '{comp}'")
@@ -616,9 +620,11 @@ class _Lint:
                     bad = True
                 elif not self.port_exists.get(e, True):
                     add("A-10", "RF-PORT", f"connect({a}, {b}): conditional port {e} is disabled ({spec['exists_if']})")
+                    bad = True
                 else:
                     cobj = self.pm.components[comp]
                     cidx, pidx = m.group(2), m.group(4)
+                    ci_str, pi_str = "", ""
                     if bool(cidx) != (cobj.array_size is not None) or bool(pidx) != bool(spec.get("array")):
                         add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): invalid array subscript on {raw}")
                         bad = True
@@ -628,12 +634,18 @@ class _Lint:
                         if not (isinstance(k, (int, float)) and isinstance(n, (int, float)) and int(k) == k and 1 <= int(k) <= int(n)):
                             add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): component index out of range on {raw}")
                             bad = True
+                        else:
+                            ci_str = f"[{int(k)}]"
                     if not bad and pidx is not None:
                         k = self.val(pidx, self.penv)
                         np = self.ienv[comp].get("nPorts", 1)
                         if not (isinstance(k, (int, float)) and isinstance(np, (int, float)) and int(k) == k and 1 <= int(k) <= int(np)):
                             add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): port index out of range on {raw}")
                             bad = True
+                        else:
+                            pi_str = f"[{int(k)}]"
+                    c_eps.append(f"{comp}{ci_str}.{port}")
+                    f_eps.append(f"{comp}{ci_str}.{port}{pi_str}")
             if bad:
                 continue
             ca, cb = (self.reg.get_connector(i[3]["connector"]) for i in info)
@@ -652,16 +664,21 @@ class _Lint:
                 if va != vb:
                     add("A-09", "RF-DATUM", f"DATUM-MED: connect({a}, {b}) joins {sp}={va} with {sp}={vb}")
             self.parent[self.find(ends[0])] = self.find(ends[1])
-            connected.update(ends)
+            connected.update(c_eps)
+            canon_conns.append((f_eps[0], f_eps[1]))
+        self.pm.connections = canon_conns
         for name in live:  # A-10 dangling physical ports
-            row = self.rows[name]
-            for p in row.get("ports", []):
-                ep = f"{name}.{p['name']}"
-                if p.get("must_connect") and self.port_exists[ep] and ep not in connected:
-                    add("A-10", "RF-PORT", f"dangling port {ep}: close it explicitly (e.g. FixedHeatFlow(Q_flow=0))")
-            anyp = row.get("must_connect_any")
-            if anyp and not any(f"{name}.{p}" in connected for p in anyp):
-                add("A-10", "RF-PORT", f"{name}: at least one of {anyp} must be connected")
+            row, cobj = self.rows[name], self.pm.components[name]
+            n_val = self.val(cobj.array_size, self.penv) if cobj.array_size is not None else None
+            insts = [f"{name}[{i}]" for i in range(1, int(n_val) + 1)] if isinstance(n_val, (int, float)) and int(n_val) > 0 else [name]
+            for inst in insts:
+                for p in row.get("ports", []):
+                    ep, base_ep = f"{inst}.{p['name']}", f"{name}.{p['name']}"
+                    if p.get("must_connect") and self.port_exists[base_ep] and ep not in connected:
+                        add("A-10", "RF-PORT", f"dangling port {ep}: close it explicitly (e.g. FixedHeatFlow(Q_flow=0))")
+                anyp = row.get("must_connect_any")
+                if anyp and not any(f"{inst}.{p}" in connected for p in anyp):
+                    add("A-10", "RF-PORT", f"{inst}: at least one of {anyp} must be connected")
 
     def rule_component(self, name: str, comp: ParsedComponent, row: dict[str, Any]) -> None:
         add, env, mods, line = self.add, self.ienv[name], comp.modifiers, comp.line
@@ -849,7 +866,12 @@ class _Lint:
                     continue
                 for m in self.set_has(f"{name}.{port['name']}", lambda c, p, r, s: bool(r and r.get("force_source"))):
                     other = pm.components[m.partition(".")[0]]
-                    used = _pdeps({t.val for v in other.modifiers.values() for t in _tokenize(v) if t.kind == "id"})
+                    mods = list(other.modifiers.values())
+                    for sp in self.rows[other.name].get("ports", []):
+                        if self.reg.get_connector(sp["connector"])["family"] == "signal":
+                            for d in self.set_has(f"{other.name}.{sp['name']}", lambda c, q, r, s: c != other.name):
+                                mods.extend(pm.components[d.partition(".")[0]].modifiers.values())
+                    used = _pdeps({t.val for v in mods for t in _tokenize(v) if t.kind == "id"})
                     if used & pressure:
                         add("A-09", "RF-DATUM", f"DATUM-P-FHF: {other.name} applies ambient face compensation on {name}")
 
@@ -879,18 +901,18 @@ class _Lint:
             if is_der and self.val(_render(parts[1]), self.penv) != 0:
                 add("A-05", "RF-INIT", f"initial equation '{eq}': der(...) must equal 0")
             owners[(inst, var)].append("initial equation")
-        groups: dict[tuple[str, str], list[str]] = defaultdict(list)
+        groups: dict[tuple, list[str]] = defaultdict(list)
         for (inst, var), how in owners.items():
             if len(how) > 1:
                 add("A-11a", "RF-INIT", f"{inst}.{var} initialized more than once ({', '.join(how)})")
             alias = self._effective_alias(inst, var)
-            key = (var, self.find(f"{inst}.{alias[0]}")) if alias else (var, inst)
+            key = self._alias_key(inst, var) or (var, inst)
             groups[key].append(inst)
             if alias and self._ideal(f"{inst}.{alias[0]}"):
                 add("A-11a", "RF-INIT", f"{inst}.{var} is clamped by an ideal boundary and must not be initialized")
-        for (var, _), insts in groups.items():
+        for key, insts in groups.items():
             if len(insts) > 1:
-                add("A-11a", "RF-INIT", f"aliased state group {var} initialized by {sorted(insts)} (at most once)")
+                add("A-11a", "RF-INIT", f"aliased state group {key[0]} initialized by {sorted(insts)} (at most once)")
         for name in sorted(live):  # A-11b
             init = self.rows[name].get("init", {})
             for group in init.get("required", []):
@@ -899,11 +921,22 @@ class _Lint:
                 ok = False
                 for v in group:
                     alias = self._effective_alias(name, v)
-                    if alias and self.port_exists.get(f"{name}.{alias[0]}", True):
-                        ep = f"{name}.{alias[0]}"
-                        ok = ok or self._ideal(ep) or (v, self.find(ep)) in groups
+                    akey = self._alias_key(name, v)
+                    if akey and akey in groups:
+                        ok = True
+                    elif alias and self.port_exists.get(f"{name}.{alias[0]}", True):
+                        ok = ok or self._ideal(f"{name}.{alias[0]}")
                 if not ok:
                     add("A-11b", "RF-INIT", f"{name}: state {group} has no initialization owner and no ideal/rigid exemption")
+
+    def _alias_key(self, inst: str, var: str) -> tuple | None:
+        alias = self.rows[inst].get("init", {}).get("alias", {}).get(var)
+        if not alias or not self.port_exists.get(f"{inst}.{alias[0]}", True):
+            return None
+        ep = f"{inst}.{alias[0]}"
+        if self.port_exists.get(f"{inst}.support") and not self._ideal(f"{inst}.support"):
+            return (var, self.find(ep), self.find(f"{inst}.support"))
+        return (var, self.find(ep))
 
     def _effective_alias(self, inst: str, var: str) -> list[str] | None:
         alias = self.rows[inst].get("init", {}).get("alias", {}).get(var)
@@ -967,7 +1000,7 @@ class _Lint:
                 if unit is None:
                     add("A-12b", "RF-TRACE", f"trace {name}: numeric {t.get('kind')} parameter requires a unit", p["line"])
                     continue
-                if v != "overridden for this run" and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)):
+                if name not in self.overridden and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)):
                     add("A-12b", "RF-TRACE", f"trace {name}: numeric parameter requires a finite numeric trace value", p["line"])
                     continue
             if unit is None:
@@ -979,7 +1012,7 @@ class _Lint:
             want = si.get(p["type"].rsplit(".", 1)[-1]) if p["type"].startswith("Modelica.Units.SI.") else None
             if want and want != dim:
                 add("A-12b", "RF-TRACE", f"trace {name}: unit {unit} ({dim}) contradicts {p['type']} ({want})", p["line"])
-            if isinstance(v, (int, float)) and not isinstance(v, bool) and is_num:
+            if name not in self.overridden and isinstance(v, (int, float)) and not isinstance(v, bool) and is_num:
                 si_val = float(v) * scale + off
                 if abs(si_val - have) > 1e-9 * max(1.0, abs(si_val)):
                     add("A-12b", "RF-TRACE", f"trace {name}: {v:g} {unit} = {si_val:g} SI but the model binds {have:g}", p["line"])
@@ -1077,10 +1110,14 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
     for ep, exists in lint.port_exists.items():  # B-05 effective conditional ports & flattened component evidence
         comp, _, port = ep.partition(".")
         spec = lint.port_row(ep)[3]
-        if flat and spec and spec.get("exists_if") and exists != (f"{comp}.{port}." in flat):
+        if flat and spec and spec.get("exists_if") and exists != bool(re.search(rf"(?<![\w.]){re.escape(comp)}\.{re.escape(port)}\.", flat)):
             add("B-05", "RF-PORT", f"conditional port {ep}: authored={exists}, flattened={not exists}")
     for cname, cobj in pm.components.items():
-        if flat and not cobj.is_inner and f"{cname}." not in flat:
+        if not flat or cobj.is_inner:
+            continue
+        n_val = lint.val(cobj.array_size, lint.penv) if cobj.array_size is not None else None
+        targets = [f"{cname}[{i}]" for i in range(1, int(n_val) + 1)] if isinstance(n_val, (int, float)) and int(n_val) > 0 else [cname]
+        if any(not re.search(rf"(?<![\w.]){re.escape(t)}\.", flat) for t in targets):
             add("B-05", "RF-FLAT", f"component {cname} absent from flattened model")
     fatal = False
     for text in _messages(out):
@@ -1098,7 +1135,7 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
 # ------------------------------------------------------------------ public entry points
 def lint_source(source: str, *, file_path: str = "<memory>", profile: str = "teach", registry: Registry | None = None,
                 run_layer_b: bool = True, omc_env: OmcEnv | None = None, extra_mo_files: list[Path] | None = None,
-                strict_trace: bool = True, allow_pack: bool = False) -> LintReport:
+                strict_trace: bool = True, allow_pack: bool = False, overridden: set[str] | frozenset[str] = frozenset()) -> LintReport:
     reg = registry or load_registry()
     findings: list[LintFinding] = []
     status = {"A0": "skipped", "A": "skipped", "B": "skipped"}
@@ -1121,7 +1158,7 @@ def lint_source(source: str, *, file_path: str = "<memory>", profile: str = "tea
         add(e.rule, e.refusal, f"parse: {e}", e.line)
         status["A"] = "fail"
         return report(None, [])
-    lint = _Lint(pm, reg, profile, allow_pack, strict_trace, add)
+    lint = _Lint(pm, reg, profile, allow_pack, strict_trace, add, overridden)
     lint.run()
     texts = [p["binding"] or "" for p in pm.parameters.values()] + [v for c in pm.components.values() for v in c.modifiers.values()]
     paths = {c.type_path for c in pm.components.values()} | {p["type"] for p in pm.parameters.values()} | {
@@ -1137,7 +1174,7 @@ def lint_source(source: str, *, file_path: str = "<memory>", profile: str = "tea
 
 def lint_file(mo_path: Path, *, profile: str = "teach", registry: Registry | None = None, run_layer_b: bool = True,
               omc_env: OmcEnv | None = None, extra_mo_files: list[Path] | None = None, strict_trace: bool = True,
-              allow_pack: bool = False) -> LintReport:
+              allow_pack: bool = False, overridden: set[str] | frozenset[str] = frozenset()) -> LintReport:
     data = Path(mo_path).read_bytes()
     try:
         source = data.decode("utf-8")
@@ -1145,4 +1182,5 @@ def lint_file(mo_path: Path, *, profile: str = "teach", registry: Registry | Non
         return LintReport(False, profile, "RF-STRUCTURE", [LintFinding("A0-01", "RF-STRUCTURE", "error",
                           "source is not valid UTF-8")], None, [], [], {"A0": "fail", "A": "skipped", "B": "skipped"})
     return lint_source(source, file_path=str(mo_path), profile=profile, registry=registry, run_layer_b=run_layer_b,
-                       omc_env=omc_env, extra_mo_files=extra_mo_files, strict_trace=strict_trace, allow_pack=allow_pack)
+                       omc_env=omc_env, extra_mo_files=extra_mo_files, strict_trace=strict_trace,
+                       allow_pack=allow_pack, overridden=overridden)

@@ -713,6 +713,84 @@ class ReviewRemediationTests(_Base):
         with self.assertRaises(ValueError):
             eval_expr("x ** 0.5", {"x": -4.0})
 
+    def test_sol_rereview_regressions(self):
+        import copy
+        from physlab.ledger import _groups, evaluate_ledger
+        from physlab.registry import Registry
+        # 1. Driven Force (Constant -> Force.f) face compensation on FHF.Cylinder -> RF-DATUM.
+        p_drv = [
+            P("p_atm_fhf", "AbsolutePressure", "0.0", "Pa"), P("p_amb", "AbsolutePressure", "100000.0", "Pa"),
+            P("A_c", "Area", "0.01", "m2"), P("F_comp", "Force", "p_amb * A_c", "N", value=1000.0, kind="derived"),
+            P("s0", "Position", "0.1", "m"), P("T_i", "Temperature", "300.0", "K"), P("m_p", "Mass", "1.0", "kg"),
+        ]
+        c_drv = [
+            "Modelica.Thermal.FluidHeatFlow.Sources.Ambient amb(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_i, usePressureInput=false, useTemperatureInput=false)",
+            "Modelica.Thermal.FluidHeatFlow.Components.Cylinder cyl(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), A=A_c, useSupport=false, s(start=s0, fixed=true), T0=T_i, T0fixed=true, useHeatPort=false)",
+            "Modelica.Mechanics.Translational.Components.Mass piston(m=m_p, v(start=0.0, fixed=true))",
+            "Modelica.Blocks.Sources.Constant ksrc(k=F_comp)",
+            "Modelica.Mechanics.Translational.Sources.Force drv(useSupport=false)",
+        ]
+        e_drv = [("amb.flowPort", "cyl.flowPort"), ("cyl.flange", "piston.flange_a"),
+                 ("piston.flange_b", "drv.flange"), ("ksrc.y", "drv.f")]
+        self.assertRefused(self.lint(build("DrivenComp", p_drv, c_drv, e_drv)), "RF-DATUM")
+        # 2. Closed grammar: experiment(StopTime.foo=1) and __multiphysics(params=1) return structured refusals.
+        bad_exp = b1().replace("StopTime=1", "StopTime.foo=1")
+        self.assertNotEqual(bad_exp, b1())
+        self.assertRefused(self.lint(bad_exp), "RF-STRUCTURE")
+        bad_mp = re.sub(r"params=\{.*?\}", "params=1", b1(), flags=re.S)
+        self.assertNotEqual(bad_mp, b1())
+        self.assertRefused(self.lint(bad_mp), "RF-TRACE")
+        # 3. A-12b: authored value="overridden for this run" is refused.
+        bad_ov = b1().replace('name="m_body", kind="stipulated", source="R1a-2 fixture", unit="kg", value=2.0',
+                              'name="m_body", kind="stipulated", source="R1a-2 fixture", unit="kg", value="overridden for this run"')
+        self.assertNotEqual(bad_ov, b1())
+        self.assertRefused(self.lint(bad_ov), "RF-TRACE")
+        # 4. Indexed connectivity: partial array cond[1] of cond[2] -> RF-PORT; ledger _groups resolves cond[N_res] only to [2].
+        p_arr = [P("N_res", "Integer", "2", "1"), P("G_k", "ThermalConductance", "5.0", "W/K"),
+                 P("T_a", "Temperature", "310.0", "K"), P("T_b", "Temperature", "300.0", "K")]
+        c_arr = [
+            "Modelica.Thermal.HeatTransfer.Sources.FixedTemperature ha(T=T_a)",
+            "Modelica.Thermal.HeatTransfer.Sources.FixedTemperature hb(T=T_b)",
+            "Modelica.Thermal.HeatTransfer.Components.ThermalConductor cond[N_res](each G=G_k)",
+        ]
+        self.assertRefused(self.lint(build("PartialArr", p_arr, c_arr, [("ha.port", "cond[1].port_a"), ("cond[1].port_b", "hb.port")])), "RF-PORT")
+        g = _groups([("cond[N_res].port_a", "ha.port")], {"N_res": 2, "cond[1].port_a.Q_flow": [0.0], "cond[2].port_a.Q_flow": [0.0]})
+        self.assertEqual(g, [["cond[2].port_a", "ha.port"]])
+        # 5. W1-F05 Ambient registry authority: zeroing W_in/S_in/mass alters ledger output.
+        amb_src = build("AmbOnly", [P("p_atm_fhf", "AbsolutePressure", "0.0", "Pa"), P("T_i", "Temperature", "300.0", "K")],
+                        ["Modelica.Thermal.FluidHeatFlow.Sources.Ambient amb(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_i, usePressureInput=false, useTemperatureInput=false)"],
+                        [])
+        pm_amb = self.lint(amb_src, strict_trace=False).parsed
+        cols_amb = {"time": [0.0, 1.0], "amb.flowPort.m_flow": [-1.0, -1.0], "amb.flowPort.p": [1000.0, 1000.0],
+                    "amb.flowPort.H_flow": [-1.25e6, -1.25e6], "amb.T": [300.0, 300.0], "amb.T_port": [300.0, 300.0],
+                    "amb.medium.rho": [995.6, 995.6], "amb.medium.cp": [4177.0, 4177.0]}
+        rep_full = evaluate_ledger(pm_amb, REG, cols_amb)
+        reg_copy = copy.deepcopy(REG)
+        row_f05 = reg_copy.get_class("Modelica.Thermal.FluidHeatFlow.Sources.Ambient")
+        row_f05["ledger"].update(W_in={"hydraulic": "0", "thermal": "0"}, S_in="0", mass="0")
+        rep_zero = evaluate_ledger(pm_amb, reg_copy, cols_amb)
+        self.assertNotEqual(rep_full["mass"]["global"]["scale"], rep_zero["mass"]["global"]["scale"])
+        self.assertNotEqual(rep_full["first_law"]["thermal"]["scale"], rep_zero["first_law"]["thermal"]["scale"])
+        self.assertNotEqual(rep_full["second_law"]["closure"]["scale"], rep_zero["second_law"]["closure"]["scale"])
+        # 6. P-04: System.dp_small=2 refused.
+        bad_sys = Path("benchmarks/r1a/w1_compose/B3_DrainingTankFluidComparator.mo").read_text(encoding="utf-8")
+        bad_sys = bad_sys.replace("dp_small = 1.0", "dp_small = 2.0").replace('name="dp_small", source="B3", value=1.0', 'name="dp_small", source="B3", value=2.0')
+        self.assertRefused(self.lint(bad_sys, profile="comparator"), "RF-MODIFIER-BANNED")
+        # 7. Shared moving support + flange double init -> A-11a RF-INIT.
+        p_sh = [P("p_atm_fhf", "AbsolutePressure", "0.0", "Pa"), P("A_c", "Area", "0.01", "m2"),
+                P("s0", "Position", "0.1", "m"), P("T_i", "Temperature", "300.0", "K"), P("m_p", "Mass", "1.0", "kg")]
+        c_sh = [
+            "Modelica.Thermal.FluidHeatFlow.Sources.Ambient amb(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_i, usePressureInput=false, useTemperatureInput=false)",
+            "Modelica.Mechanics.Translational.Components.Mass sup(m=m_p, s(start=0.0, fixed=true), v(start=0.0, fixed=true))",
+            "Modelica.Mechanics.Translational.Components.Mass pis(m=m_p, v(start=0.0, fixed=true))",
+            "Modelica.Thermal.FluidHeatFlow.Components.Cylinder c1(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), A=A_c, useSupport=true, s(start=s0, fixed=true), T0=T_i, T0fixed=true, useHeatPort=false)",
+            "Modelica.Thermal.FluidHeatFlow.Components.Cylinder c2(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), A=A_c, useSupport=true, s(start=s0, fixed=true), T0=T_i, T0fixed=true, useHeatPort=false)",
+        ]
+        e_sh = [("amb.flowPort", "c1.flowPort"), ("amb.flowPort", "c2.flowPort"),
+                ("sup.flange_a", "c1.support"), ("sup.flange_a", "c2.support"),
+                ("pis.flange_a", "c1.flange"), ("pis.flange_a", "c2.flange")]
+        self.assertRefused(self.lint(build("SharedRel", p_sh, c_sh, e_sh)), "RF-INIT")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

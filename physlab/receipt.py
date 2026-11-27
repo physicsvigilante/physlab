@@ -75,20 +75,6 @@ def _override_source(source, overrides, parsed, registry):
     return rewritten(True), rewritten(False), runtime, records
 
 
-def _effective_trace(source, overrides):
-    """Keep authored trace in the receipt and mark intentional values in the lint copy."""
-    descriptor = re.compile(r'\b\w+\s*\(((?:"(?:[^"\\]|\\.)*"|[^()"\\])*)\)')
-    name_field = re.compile(r'\bname\s*=\s*"([A-Za-z_]\w*)"')
-    value_field = re.compile(r'(\bvalue\s*=\s*)[-+]?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?(?=\s*(?:,|\)))')
-
-    def annotate(match):
-        name = name_field.search(match[1])
-        return (value_field.sub(r'\1"overridden for this run"', match[0])
-                if name and name[1] in overrides else match[0])
-
-    return descriptor.sub(annotate, source)
-
-
 def _warnings(registry, diagnostics, messages):
     for line in diagnostics.splitlines():
         if "Warning:" not in line and not re.search(r"\|\s*warning\s*\|", line, re.I):
@@ -241,8 +227,8 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
             revised, simulation, runtime_overrides, records = _override_source(
                 effective.read_text(encoding="utf-8"), overrides, parsed, registry)
             receipt["overrides"] = records
-            effective.write_text(_effective_trace(revised, overrides), encoding="utf-8")
-            variant = lint_file(effective, run_layer_b=True, strict_trace=False, **options)
+            effective.write_text(revised, encoding="utf-8")
+            variant = lint_file(effective, run_layer_b=True, strict_trace=False, overridden=set(overrides), **options)
             receipt["lint"]["effective_layers"] = variant.layer_status
             if not variant.ok:
                 receipt["lint"]["effective_findings"] = [asdict(x) for x in variant.findings]
@@ -317,9 +303,9 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         if receipt["run"]["base"]["termination"]["reason"] != receipt["run"]["refined"]["termination"]["reason"]:
             receipt["refinement"].update(ok=False, verdict="fail", refusal="RF-REFINEMENT")
         # S6 (§4.3): ledger residual must not grow beyond absolute + rounding floor under 10x refinement.
-        if ledgers["base"].get("ok") and ledgers["refined"].get("ok"):
+        if "first_law" in ledgers["base"] and "first_law" in ledgers["refined"]:
             def _grew(b, r, floor):
-                return r["max_abs_residual"] > max(b["max_abs_residual"] * 1.1, floor + 1e-10 * r["scale"])
+                return r["max_abs_residual"] > max(b["max_abs_residual"], floor + 1e-10 * r["scale"])
             grew = (any(_grew(ledgers["base"]["first_law"][f], ledgers["refined"]["first_law"][f], 1e-4)
                         for f in ("thermal", "mechanical", "hydraulic", "combined"))
                     or _grew(ledgers["base"]["second_law"]["closure"], ledgers["refined"]["second_law"]["closure"], 1e-7)

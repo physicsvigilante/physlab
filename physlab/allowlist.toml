@@ -772,7 +772,7 @@ role = "boundary"
 E = "0"
 S = "0"
 W_in = { hydraulic = "integral(-$.flowPort.p * $.flowPort.m_flow / $.medium.rho)", thermal = "integral(-$.flowPort.H_flow)" }
-S_in = "integral(-$.flowPort.m_flow * $.medium.cp * ln(upwind(-$.flowPort.m_flow, $.TAmbient, $.flowPort.h / $.medium.cp)))"
+S_in = "integral(-$.flowPort.m_flow * $.medium.cp * ln(upwind(-$.flowPort.m_flow, $.T, $.T_port)))"
 W_amb = "0"
 W_exp = "0"
 D = "0"
@@ -1007,7 +1007,7 @@ ports = []
 inner_required = true
 mandatory = ["g", "p_ambient", "T_ambient"]
 optional = ["use_eps_Re", "dp_small", "energyDynamics", "massDynamics", "allowFlowReversal"]
-required_values = { energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", use_eps_Re = false }
+required_values = { energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", use_eps_Re = false, dp_small = 1 }
 literal_ok = ["dp_small"]
 bounds = { dp_small = "dp_small > 0" }
 datum = { g = "g", p_ambient = "p_amb" }
