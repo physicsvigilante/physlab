@@ -859,7 +859,10 @@ class _Lint:
             init = self.rows[name].get("init", {})
             for k, text in pm.components[name].modifiers.items():
                 if k.endswith(".fixed") and self.val(text, self.penv) is True:
-                    owners[(name, k[:-6])].append("fixed=true")
+                    var = k[:-6]
+                    if f"{var}.start" not in pm.components[name].modifiers:
+                        add("A-05", "RF-INIT", f"{name}.{var}: fixed=true requires an explicit start= value")
+                    owners[(name, var)].append("fixed=true")
             for var, flag in init.get("param_fixed", {}).items():
                 if self.ienv[name].get(flag) is True:
                     owners[(name, var)].append(f"{flag}=true")
@@ -875,8 +878,8 @@ class _Lint:
                     f"on registry init vars")
                 continue
             self.check_expr(_render(parts[1]), f"initial equation {eq}", "RF-INIT", "A-05")
-            if is_der and self.val(_render(parts[1]), self.penv) != 0:
-                add("A-05", "RF-INIT", f"initial equation '{eq}': der(...) must equal 0")
+            if is_der and (self.val(_render(parts[1]), self.penv) != 0 or var in row.get("init", {}).get("no_der", [])):
+                add("A-05", "RF-INIT", f"initial equation '{eq}': der(...) must equal 0 and is disallowed on singular states")
             owners[(inst, var)].append("initial equation")
         groups: dict[tuple, list[str]] = defaultdict(list)
         for (inst, var), how in owners.items():

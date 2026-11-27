@@ -93,9 +93,35 @@ class PhaseChangeQualification(unittest.TestCase):
         for override in receipt["overrides"]:
             self.assertEqual(override["base"], override["refined"])
         cols = read_csv_columns(folder / "refined" / f"{model}_res.csv")
+        base_cols = read_csv_columns(folder / "base" / f"{model}_res.csv")
         events = [x for x in receipt["run"]["refined"]["events"] if x < stop]
-        self.assertEqual(len(events), len([x for x in receipt["run"]["base"]["events"] if x < stop]))
+        base_events = [x for x in receipt["run"]["base"]["events"] if x < stop]
+        self.assertEqual(len(events), len(base_events))
+        self._last_base = (base_cols, base_events)
         return receipt, cols, events
+
+    def accept_protocol_grid(self, name, cols, key, exact_fn, unit, metrics, r=R_EXACT, scale=None, n_pts=201):
+        """Protocol §1: evaluate oracle on endpoints, both event sides, and n_pts equally spaced points per smooth span."""
+        t, y = cols["time"], cols[key]
+        splits = [i for i in range(1, len(t)) if t[i] == t[i - 1]]
+        spans = list(zip([0, *splits], [*splits, len(t)]))
+        sim_vals, exact_vals = [], []
+        for lo, hi in spans:
+            t0, t1 = t[lo], t[hi - 1]
+            # Endpoints + both event sides
+            for idx in (lo, hi - 1):
+                sim_vals.append(y[idx])
+                exact_vals.append(exact_fn(t[idx], idx))
+            if t1 > t0:
+                j = lo
+                for k in range(1, n_pts - 1):
+                    tk = t0 + (t1 - t0) * k / (n_pts - 1)
+                    while j + 1 < hi - 1 and t[j + 1] < tk:
+                        j += 1
+                    w = (tk - t[j]) / (t[j + 1] - t[j]) if t[j + 1] > t[j] else 0.0
+                    sim_vals.append(y[j] + w * (y[j + 1] - y[j]))
+                    exact_vals.append(exact_fn(tk, None))
+        return self.accept(name, sim_vals, exact_vals, unit, metrics, r=r, scale=scale)
 
     def accept(self, name, simulated, exact, unit, metrics, r=R_EXACT, scale=None):
         error = max(abs(a - b) for a, b in zip(simulated, exact))
@@ -181,6 +207,12 @@ class PhaseChangeQualification(unittest.TestCase):
         self.accept("H_err_j", h, h_exact, "J", metrics)
         self.accept("T_err_k", temp, [temperature(x) for x in h_exact], "K", metrics)
         self.accept("f_liq_err", frac, [fraction(x) for x in h_exact], "1", metrics)
+        base_cols, base_events = self._last_base
+        self.accept_events(base_events, [21.0, 355.0, 380.0, 405.0, 739.0], {})
+        h_fn = lambda x, _i: -2100.0 + 100.0 * min(x, 380.0) - 100.0 * max(x - 380.0, 0.0)
+        for tag, c in (("base", base_cols), ("refined", cols)):
+            self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", h_fn, "J", metrics)
+            self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, i: temperature(h_fn(x, i)), "K", metrics)
         # Signed fluxes on both sides of the reversal: +100 W into the store, then -100 W.
         sides = [i for i in range(1, len(t)) if t[i] == t[i - 1] and abs(t[i] - 380.0) < 1e-3]
         self.assertEqual(len(sides), 1)
@@ -210,6 +242,12 @@ class PhaseChangeQualification(unittest.TestCase):
         self.accept("H_err_j", h, h_exact, "J", metrics)
         self.accept("T_err_k", temp, [temperature(x) for x in h_exact], "K", metrics)
         self.accept("f_liq_err", frac, [fraction(x) for x in h_exact], "1", metrics)
+        base_cols, base_events = self._last_base
+        self.accept_events(base_events, [60.0, 287.0], {})
+        h_fn = lambda x, _i: J / 2 + 100.0 * min(x, 60.0) - 100.0 * max(x - 60.0, 0.0)
+        for tag, c in (("base", base_cols), ("refined", cols)):
+            self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", h_fn, "J", metrics)
+            self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, i: temperature(h_fn(x, i)), "K", metrics)
         # Reversal inside the plateau leaves T = T_m on both sides and flips df/dt from +1/334 to -1/334 s^-1.
         i = next(k for k in range(1, len(t)) if t[k] == t[k - 1] and abs(t[k] - 60.0) < 1e-3)
         self.assertLessEqual(max(abs(temp[i - 1] - T_M), abs(temp[i] - T_M)), FLOOR["K"])
@@ -252,6 +290,13 @@ class PhaseChangeQualification(unittest.TestCase):
                 self.accept("theta1_err_k", [x - T_M for x in t1], theta_exact, "K", metrics)
                 self.accept("H2_err_j", h2, [h2_exact(tau) for tau in taus], "J", metrics,
                             scale=max(h2_exact(100.0) - J / 3, 1.0))
+                base_cols, base_events = self._last_base
+                self.accept_events(base_events, [167.0], {})
+                for tag, c in (("base", base_cols), ("refined", cols)):
+                    self.accept_protocol_grid(f"H1_grid_{tag}_j", c, "pcm1.H",
+                        lambda x, _i: J / 2 + 100.0 * x if x <= 167.0 else J + C_L * theta(max(x - 167.0, 0.0)), "J", metrics)
+                    self.accept_protocol_grid(f"H2_grid_{tag}_j", c, "pcm2.H",
+                        lambda x, _i: h2_exact(max(x - 167.0, 0.0)), "J", metrics, scale=max(h2_exact(100.0) - J / 3, 1.0))
                 # Before exhaustion: both reservoir fluxes nonzero and summing to +100 W, zero inter-store flux.
                 self.accept("pre_hot_flux_err_w", [qh[i] for i in pre], [120.0] * len(pre), "W", metrics, scale=120.0)
                 self.accept("pre_cold_flux_err_w", [qc[i] for i in pre], [20.0] * len(pre), "W", metrics, scale=20.0)
@@ -295,6 +340,10 @@ class PhaseChangeQualification(unittest.TestCase):
                 self.accept("H_err_j", h, h_exact, "J", metrics)
                 self.accept("T_err_k", temp, [temperature(x) for x in h_exact], "K", metrics)
                 self.accept("q_err_w", q, [-2.0 * (temperature(x) - T_M) for x in h_exact], "W", metrics)
+                base_cols, _ = self._last_base
+                for tag, c in (("base", base_cols), ("refined", cols)):
+                    self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H",
+                        lambda x, _i: edge + (h0 - edge) * math.exp(-x / tau), "J", metrics)
                 if below:
                     metrics["H_max_j"] = max(h)
                     self.assertLessEqual(metrics["H_max_j"], 1e-6)
@@ -331,6 +380,14 @@ class PhaseChangeQualification(unittest.TestCase):
                 # Delta H = W_loss - Q_leak, with Q_leak = -q_in * t heat leaving through the finite link.
                 self.accept("dH_err_j", [y - J / 2 for y in h], [wl + q_in * s for wl, s in zip(w_loss, t)], "J",
                             metrics, scale=max(4.0 + abs(q_in) * 20.0, 4.0))
+                base_cols, _ = self._last_base
+                def _h_x1(s, _i):
+                    xs = math.exp(-decay * s) * (math.cos(w * s) + decay / w * math.sin(w * s))
+                    vs = -(4.0 / w) * math.exp(-decay * s) * math.sin(w * s)
+                    return J / 2 + (4.0 - (0.5 * 2.0 * vs * vs + 0.5 * 8.0 * xs * xs)) + q_in * s
+                for tag, c in (("base", base_cols), ("refined", cols)):
+                    self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", _h_x1, "J", metrics,
+                                              scale=max(4.0 + abs(q_in) * 20.0, 4.0))
                 self.accept("leak_flux_err_w", q_leak, [-q_in] * len(t), "W", metrics, scale=max(abs(q_in), 1.0))
                 metrics["plateau_T_max_dev_k"] = max(abs(y - T_M) for y in temp)
                 self.assertLessEqual(metrics["plateau_T_max_dev_k"], FLOOR["K"])
@@ -367,10 +424,18 @@ class PhaseChangeQualification(unittest.TestCase):
         fixed_t = p1.replace("H(start=H_i, fixed=true)", "T(start=T_melt, fixed=true)")
         initial_t = p1.replace(", H(start=H_i, fixed=true)", "").replace(
             "equation\n", "initial equation\n  pcm.T = T_melt;\nequation\n", 1)
+        fixed_h_no_start = p1.replace("H(start=H_i, fixed=true)", "H(fixed=true)")
+        p3 = (FIXTURES / "P3_ThresholdApproach.mo").read_text(encoding="utf-8")
+        initial_der_h = p3.replace(", H(start=H_i, fixed=true)", "").replace(
+            "equation\n", "initial equation\n  der(pcm.H) = 0;\nequation\n", 1)
         self.assertNotEqual(fixed_t, p1)
+        self.assertNotEqual(fixed_h_no_start, p1)
         self.assertIn("initial equation", initial_t)
+        self.assertIn("der(pcm.H) = 0", initial_der_h)
         self.refused(fixed_t, "N1_fixed_T", "RF-INIT", "pcm.T")
         self.refused(initial_t, "N1_initial_equation_T", "RF-INIT", "pcm.T=T_melt")
+        self.refused(fixed_h_no_start, "N1_fixed_H_no_start", "RF-INIT", "explicit start=")
+        self.refused(initial_der_h, "N1_initial_equation_der_H", "RF-INIT", "singular")
         # Valid counterpart: an initial equation on the registry init var H is admitted.
         initial_h = p1.replace(", H(start=H_i, fixed=true)", "").replace(
             "equation\n", "initial equation\n  pcm.H = H_i;\nequation\n", 1)

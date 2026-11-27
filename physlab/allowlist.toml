@@ -1194,11 +1194,11 @@ id = "W1-P01"
 tier = "P"
 wave = 1
 status = "pack"
-source = { file = "physlab/pack/PhaseChangeBody.mo", lines = "R1b-1" }
+source = { file = "physlab/pack/PhysLab/Pack/PhaseChangeBody.mo", lines = "1-31" }
 ports = [{ name = "port", connector = "HeatPort", type = "HeatPort_a", must_connect = true }]
 mandatory = ["m", "L", "c_s", "c_l", "T_m", "T_min", "T_max"]
 bounds = { m = "m > 0", L = "L > 0", c_s = "c_s > 0", c_l = "c_l > 0", T_m = "T_m > 0", T_min = "T_min > 0 and T_min < T_m", T_max = "T_max > T_m" }
-init = { vars = ["H"], required = [["H"]], alias = {} }   # P-10: T = T_m start is balanced-but-singular (N1)
+init = { vars = ["H"], required = [["H"]], alias = {}, no_der = ["H"] }   # P-10: T = T_m or der(H) = 0 is singular (N1)
 node_policy = "finite_resistance_only"   # RF-NODE
 traps = ["N1"]
 [class.ledger]
@@ -1220,7 +1220,7 @@ id = "W1-P02"
 tier = "P"
 wave = 1
 status = "pack"
-source = { file = "physlab/pack/IdealGasCylinder.mo", lines = "R1b-2" }
+source = { file = "physlab/pack/PhysLab/Pack/IdealGasCylinder.mo", lines = "1-40" }
 ports = [{ name = "flange_a", connector = "Flange", type = "Flange_a", must_connect = true },
          { name = "flange_b", connector = "Flange", type = "Flange_b", must_connect = true },
          { name = "heatPort", connector = "HeatPort", type = "HeatPort_a", must_connect = true }]
