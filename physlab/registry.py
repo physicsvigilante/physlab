@@ -64,7 +64,7 @@ class Registry:
 
 def load_registry(path: Path | None = None) -> Registry:
     """Load, validate and index allowlist.toml; the registry SHA-256 enters every receipt."""
-    data_bytes = Path(path or DEFAULT_PATH).read_bytes()
+    data_bytes = Path(path or DEFAULT_PATH).read_bytes().replace(b"\r\n", b"\n")  # EOL-stable hash (core.autocrlf)
     raw = tomllib.loads(data_bytes.decode("utf-8"))
     meta = raw.get("meta", {})
     if meta.get("schema") != 1:

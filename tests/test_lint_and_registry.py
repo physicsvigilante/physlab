@@ -242,7 +242,11 @@ class _Base(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def test_load_sha_and_counts(self):
         path = ROOT / "physlab" / "allowlist.toml"
-        self.assertEqual(REG.sha256, hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertEqual(REG.sha256, hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest())
+        crlf = ROOT / ".physlab_tmp" / "allowlist_crlf.toml"
+        crlf.parent.mkdir(parents=True, exist_ok=True)
+        crlf.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        self.assertEqual(load_registry(crlf).sha256, REG.sha256)  # checkout EOL must not change the receipt hash
         w1 = [r for r in REG.classes.values() if r["wave"] == 1 and r["status"] in ("active", "comparator")]
         self.assertEqual(len(w1), 36)
         self.assertEqual(sum(r.get("kind") == "media" for r in w1), 4)
