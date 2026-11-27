@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -267,11 +268,16 @@ class IdealGasQualification(unittest.TestCase):
                 grid = max(2000, 200 * math.ceil(stop / shortest / 2))
                 options = dict(stop=stop, shortest=shortest, intervals=grid)
                 _, swept = self.qualify("B2_" + kind, swept=True, **options)
-                _, pack = self.qualify("Gas_" + kind, **options)
-                _, raised = self.qualify("Gas_" + kind, case=kind + "_110kPa",
-                                         overrides={"p_amb": 110000.}, **options)
+                pack_rec, pack = self.qualify("Gas_" + kind, **options)
+                raised_rec, raised = self.qualify("Gas_" + kind, case=kind + "_110kPa",
+                                                  overrides={"p_amb": 110000.}, **options)
+                # Direct ledger ambient-work throughput scales strictly by 110 kPa / 100 kPa = 1.1.
+                w_base = pack_rec["ledger"]["terms_by_component"]["gas.W_amb"]["throughput"]
+                w_high = raised_rec["ledger"]["terms_by_component"]["gas.W_amb"]["throughput"]
+                self.assertGreater(w_base, 1.0)
+                self.assertAlmostEqual(w_high / w_base, 1.1, delta=1e-5)
                 if finite:
-                    points = [stop*i/200 for i in range(201)]
+                    points = [stop*i/202 for i in range(203)]
                     linear = b2_finite_wall_linear(points)
                 for label in pack:
                     t = pack[label]["time"]
@@ -330,6 +336,12 @@ class IdealGasQualification(unittest.TestCase):
             with self.subTest(right_area=right):
                 _, runs = self.qualify("SteppedPiston", case=case, intervals=600,
                                        overrides=None if right == .006 else {"A_right": right})
+                # Outbound half-cycle (t = 5 s, max stroke x = 0.005 m) reads named W_amb directly from ledger,
+                # verifying exposed-annulus ambient work (2.0 J for A_R=0.006) vs exact cancellation (0.0 J for A_R=0.01).
+                out_rec, _ = self.qualify("SteppedPiston", case=case + "_outbound", stop=5.0, intervals=500,
+                                          overrides=None if right == .006 else {"A_right": right})
+                w_amb_ledger = out_rec["ledger"]["named_terms"]["W_amb"]
+                self.assertAlmostEqual(w_amb_ledger, 1e5 * (.01 - right) * .005, delta=1e-4)
                 for label, f in runs.items():
                     t = f["time"]
                     x = [.0025 * (1 - math.cos(math.tau * u / 10.)) for u in t]
@@ -341,6 +353,7 @@ class IdealGasQualification(unittest.TestCase):
                            for l, r in zip(f["left.V"], f["right.V"])]
                     errors = {"force_N": self.signal(f, "piston.flange.f", force, "N"),
                               "ambient_J": self.compare(amb, [1e5 * (.01 - right) * a for a in x], "J"),
+                              "outbound_ledger_W_amb_J": w_amb_ledger,
                               "left_pressure_Pa": self.signal(f, "left.p", pl, "Pa"),
                               "right_pressure_Pa": self.signal(f, "right.p", pr, "Pa")}
                     for gas, vi, v in (("left", .001, vl), ("right", .0008, vr)):
@@ -350,16 +363,24 @@ class IdealGasQualification(unittest.TestCase):
                     self.record(case, label, errors)
 
     def test_i416_rigid_bulb(self):
-        _, runs = self.qualify("I416_RigidBulb")
-        for label, f in runs.items():
-            t = f["time"]
-            exact = [300 + 375 * x for x in t]
-            self.record("I416_RigidBulb", label, {
-                "T_K": self.signal(f, "gas.T", exact, "K"),
-                "p_Pa": self.signal(f, "gas.p", [(16/3) * 8.3 * x / .0083 for x in exact], "Pa"),
-                "work_J": self.compare(integral(f["gas.p"], f["gas.V"], t), [0.] * len(t), "J"),
-                "heat_J": self.compare(integral(f["gas.heatPort.Q_flow"], t, t), [24900*x for x in t], "J"),
-            })
+        for tag, t_init, q_rate, ov in (
+            ("base", 300.0, 24900.0, None),
+            ("Ti_360", 360.0, 24900.0, {"T_i": 360.0}),
+            ("Q_half", 300.0, 12450.0, {"heater_rate": 12450.0}),
+        ):
+            case = f"I416_RigidBulb_{tag}"
+            with self.subTest(case=case):
+                _, runs = self.qualify("I416_RigidBulb", case=case, overrides=ov)
+                c_tot = (16 / 3) * 12.45
+                for label, f in runs.items():
+                    t = f["time"]
+                    exact = [t_init + (q_rate / c_tot) * x for x in t]
+                    self.record(case, label, {
+                        "T_K": self.signal(f, "gas.T", exact, "K"),
+                        "p_Pa": self.signal(f, "gas.p", [(16/3) * 8.3 * x / .0083 for x in exact], "Pa"),
+                        "work_J": self.compare(integral(f["gas.p"], f["gas.V"], t), [0.] * len(t), "J"),
+                        "heat_J": self.compare(integral(f["gas.heatPort.Q_flow"], t, t), [q_rate * x for x in t], "J"),
+                    })
 
     def test_massless_dividers(self):
         for model, names, hot, end_ratio in (
@@ -446,44 +467,74 @@ class IdealGasQualification(unittest.TestCase):
     def test_mb2_phase_change(self):
         for isobaric in (False, True):
             model = "MB2_GasPhaseChange" + ("_Isobaric" if isobaric else "")
-            with self.subTest(model=model):
-                capacity = 25 * (20 + (8.314 if isobaric else 0))
-                T0, Tm, latent, liquid, G = 373.15, 273.15, 33400., 420., 4.
-                tau = 1/(G*(1/capacity+1/liquid))
-                exhaustion = -capacity/G * math.log1p(-latent/(capacity*(T0-Tm)))
-                v0 = 25 * 8.314 * T0 / 2e5
-                stop = float(math.ceil(exhaustion + 5*tau))
-                _, runs = self.qualify(model, stop=stop, shortest=min(tau, exhaustion), intervals=1000)
-                for label, f in runs.items():
-                    times = f["time"]
-                    gas_t, body_t, body_h = [], [], []
-                    t_ex = T0 - latent/capacity
-                    mean = (capacity*t_ex + liquid*Tm)/(capacity+liquid)
-                    for t in times:
-                        if t <= exhaustion:
-                            a = Tm+(T0-Tm)*math.exp(-G*t/capacity)
-                            b, h = Tm, capacity*(T0-a)
+            capacity = 25 * (20 + (8.314 if isobaric else 0))
+            T0, Tm, liquid, G = 373.15, 273.15, 420., 4.
+            v0 = 25 * 8.314 * T0 / 2e5
+            for m_pcm in (0.1, 0.3):
+                latent = m_pcm * 334000.0
+                incomplete = latent > capacity * (T0 - Tm)
+                case = model + ("_triple_mass" if incomplete else "")
+                with self.subTest(case=case):
+                    tau = capacity / G if incomplete else 1 / (G * (1 / capacity + 1 / liquid))
+                    exhaustion = None if incomplete else -capacity / G * math.log1p(-latent / (capacity * (T0 - Tm)))
+                    stop = float(math.ceil(5 * tau if incomplete else exhaustion + 5 * tau))
+                    receipt, runs = self.qualify(model, case=case, stop=stop,
+                                                 shortest=tau if incomplete else min(tau, exhaustion),
+                                                 intervals=1000, overrides={"m_pcm": m_pcm} if incomplete else None)
+                    for label, f in runs.items():
+                        times = f["time"]
+                        gas_t, body_t, body_h = [], [], []
+                        if incomplete:
+                            for t in times:
+                                a = Tm + (T0 - Tm) * math.exp(-G * t / capacity)
+                                gas_t.append(a)
+                                body_t.append(Tm)
+                                body_h.append(capacity * (T0 - a))
                         else:
-                            d = (t_ex-Tm)*math.exp(-(t-exhaustion)/tau)
-                            a, b = mean+liquid/(capacity+liquid)*d, mean-capacity/(capacity+liquid)*d
-                            h = latent+liquid*(b-Tm)
-                        gas_t.append(a)
-                        body_t.append(b)
-                        body_h.append(h)
-                    volume = [v0*x/T0 if isobaric else v0 for x in gas_t]
-                    pressure = [2e5 if isobaric else 2e5*x/T0 for x in gas_t]
-                    events = event_split_indices(times)
-                    self.assertTrue(any(abs(times[i]-exhaustion) <= 1e-6+2e-4*exhaustion for i in events),
-                                    (model, exhaustion, [times[i] for i in events]))
-                    self.record(model, label, {
-                        "gas_K": self.signal(f, "gas.T", gas_t, "K"),
-                        "phase_K": self.signal(f, "pcm.T", body_t, "K"),
-                        "phase_J": self.signal(f, "pcm.H", body_h, "J"),
-                        "gas_Pa": self.signal(f, "gas.p", pressure, "Pa"),
-                        "gas_m3": self.signal(f, "gas.V", volume, "m3"),
-                        "work_J": self.compare(integral(f["gas.p"], f["gas.V"], times),
-                                               [2e5*(v-v0) for v in volume], "J"),
-                    })
+                            t_ex = T0 - latent / capacity
+                            mean = (capacity * t_ex + liquid * Tm) / (capacity + liquid)
+                            for t in times:
+                                if t <= exhaustion:
+                                    a = Tm + (T0 - Tm) * math.exp(-G * t / capacity)
+                                    b, h = Tm, capacity * (T0 - a)
+                                else:
+                                    d = (t_ex - Tm) * math.exp(-(t - exhaustion) / tau)
+                                    a, b = mean + liquid / (capacity + liquid) * d, mean - capacity / (capacity + liquid) * d
+                                    h = latent + liquid * (b - Tm)
+                                gas_t.append(a)
+                                body_t.append(b)
+                                body_h.append(h)
+                        volume = [v0 * x / T0 if isobaric else v0 for x in gas_t]
+                        pressure = [2e5 if isobaric else 2e5 * x / T0 for x in gas_t]
+                        events = [times[i] for i in event_split_indices(times) if times[i] < stop]
+                        if incomplete:
+                            self.assertEqual(events, [], (case, events))
+                            self.assertLess(body_h[-1], latent)
+                        else:
+                            self.assertTrue(any(abs(te - exhaustion) <= 1e-6 + 2e-4 * exhaustion for te in events),
+                                            (case, exhaustion, events))
+                        w_gas = integral(f["gas.p"], f["gas.V"], times)
+                        metrics = {
+                            "gas_K": self.signal(f, "gas.T", gas_t, "K"),
+                            "phase_K": self.signal(f, "pcm.T", body_t, "K"),
+                            "phase_J": self.signal(f, "pcm.H", body_h, "J"),
+                            "gas_Pa": self.signal(f, "gas.p", pressure, "Pa"),
+                            "gas_m3": self.signal(f, "gas.V", volume, "m3"),
+                            "work_J": self.compare(w_gas, [2e5 * (v - v0) for v in volume], "J"),
+                        }
+                        if isobaric:
+                            # Explicitly verify p dV is counted once and splits into pistonLoad + ambient work.
+                            w_load = integral(f["gas.F"], f["pistonLoad.flange.s"], times)
+                            metrics["load_work_J"] = self.compare(w_load, [1e5 * (v - v0) for v in volume], "J")
+                            if label == "refined":
+                                w_transfer = receipt["ledger"]["transfers"]["gas"]["work"]
+                                w_amb = receipt["ledger"]["named_terms"]["W_amb"]
+                                self.assertAlmostEqual(w_transfer, w_load[-1], delta=1e-3)
+                                self.assertAlmostEqual(w_amb, 1e5 * (volume[-1] - v0), delta=1e-3)
+                                self.assertAlmostEqual(w_transfer + w_amb, w_gas[-1], delta=1e-3)
+                                metrics["transfer_ledger_J"] = w_transfer
+                                metrics["ambient_ledger_J"] = w_amb
+                        self.record(case, label, metrics)
 
     def test_mb4_finite_wall(self):
         inertia, head, k0 = 2e5, 1.96e6, 1e8
@@ -522,6 +573,31 @@ class IdealGasQualification(unittest.TestCase):
                     errors["ambient_J"] = self.compare([energy], [-1e5*.01*(f["liquid.s"][-1]-amplitude/.01)],
                                                        "J", scale=1e5*amplitude)
                     self.record(case, label, errors)
+        # Clamped-wall (3rd-order cubic) vs finite-wall (4th-order) free-response contrast at amplitude = 1e-6.
+        clamped_mat = (
+            (0., 1., 0.),
+            (-(head + k0) / inertia, 0., -1e5 / (300 * inertia)),
+            (0., 1e5 / cg, -1 / cg),
+        )
+        c_scales = [1e-6, 3e-5, .15]
+        c_norm = [[x * c_scales[j] / c_scales[i] for j, x in enumerate(row)] for i, row in enumerate(clamped_mat)]
+        _, c_runs = self.qualify("MB4_UTube", case="MB4_UTube_clamped_wall", shortest=.23, intervals=10000,
+                                 rtol=1e-9, overrides={"C_w": 1e6, "G_a": 1e6})
+        for label, f in c_runs.items():
+            times = f["time"]
+            grid = [times[-1] * i / 4000 for i in range(4001)]
+            if label == "base":
+                c_ref = list(zip(*(exp_action(c_norm, t, [1e-6 / c_scales[0], 0., 0.]) for t in grid)))
+                f_ref = list(zip(*(exp_action(normalized, t, [1e-6 / scales[0], 0., 0., 0.]) for t in grid)))
+                self.assertGreater(max(abs(a * c_scales[2] - b * scales[2]) for a, b in zip(c_ref[2], f_ref[2])), 1e-3)
+            errors = {}
+            for i, (key, unit, factor, offset) in enumerate((
+                ("liquid.s", "m3", .01, 0.), ("liquid.v", "m3/s", .01, 0.), ("gas.T", "K", 1., 300.),
+            )):
+                calc = [factor * (x - offset) for x in interpolate(times, f[key], grid)]
+                errors[key] = self.compare(calc, [x * c_scales[i] for x in c_ref[i]], unit,
+                                           linear=True, scale=1e-6 if i == 0 else 0.)
+            self.record("MB4_UTube_clamped_wall", label, errors)
 
     def test_mb4_clamped_wall_loss_peak(self):
         tau = 2.5 * 1e5 * .001 / 300
@@ -571,34 +647,49 @@ class IdealGasQualification(unittest.TestCase):
         self.record("MB4_clamped", "peak", {"measured": observed_peak, "oracle": peak, "gas_only": gas_only})
 
     def test_x3_gas_hydraulic(self):
-        receipt, runs = self.qualify("X3_GasHydraulic")
-        self.assertIn("W1-F04", receipt["model"]["rows_used"])
-        for label, f in runs.items():
-            times = f["time"]
-            rho, gravity, area, tank_area, h0, v0 = 995.586, 9.8, .01, .05, 1., .001
-            p0 = 1e5 + rho*gravity*h0
-            beta = rho*gravity/tank_area
-            b = 3.5*p0 + 2.5*beta*v0
-            swept = [2*(2*t)/(b+math.sqrt(b*b+12*beta*(2*t))) for t in times]
-            p = [p0+beta*v for v in swept]
-            v = [v0+x for x in swept]
-            temp = [300*pi*vi/(p0*v0) for pi, vi in zip(p, v)]
-            work = [p0*x + .5*beta*x*x for x in swept]
-            self.record("X3", label, {
-                "p_Pa": self.signal(f, "gas.p", p, "Pa"),
-                "V_m3": self.signal(f, "gas.V", v, "m3"),
-                "T_K": self.signal(f, "gas.T", temp, "K"),
-                "donor_stroke_m": self.signal(f, "donor.s", [.05-x/area for x in swept], "m"),
-                "donor_mass_kg": self.signal(f, "donor.m", [rho*(area*.05-x) for x in swept], "kg"),
-                "tank_level_m": self.signal(f, "tank.level", [h0+x/tank_area for x in swept], "m"),
-                "tank_temperature_K": self.signal(f, "tank.T", [300.]*len(times), "K"),
-                "gauge_pressure_Pa": self.signal(f, "tank.flowPort.p", [x-1e5 for x in p], "Pa"),
-                "gas_work_J": self.compare(integral(f["gas.p"], f["gas.V"], times), work, "J"),
-            })
+        finals = {}
+        for tag, q_rate, tank_area, ov in (
+            ("base", 2.0, .05, None),
+            ("heat_x2", 4.0, .05, {"heater_rate": 4.0}),
+            ("area_x2", 2.0, .10, {"A_t": .10}),
+        ):
+            case = f"X3_{tag}"
+            with self.subTest(case=case):
+                receipt, runs = self.qualify("X3_GasHydraulic", case=case, overrides=ov)
+                self.assertIn("W1-F04", receipt["model"]["rows_used"])
+                for label, f in runs.items():
+                    times = f["time"]
+                    rho, gravity, area, h0, v0 = 995.586, 9.8, .01, 1., .001
+                    p0 = 1e5 + rho * gravity * h0
+                    beta = rho * gravity / tank_area
+                    b = 3.5 * p0 + 2.5 * beta * v0
+                    swept = [2 * (q_rate * t) / (b + math.sqrt(b * b + 12 * beta * (q_rate * t))) for t in times]
+                    p = [p0 + beta * v for v in swept]
+                    v = [v0 + x for x in swept]
+                    temp = [300 * pi * vi / (p0 * v0) for pi, vi in zip(p, v)]
+                    work = [p0 * x + .5 * beta * x * x for x in swept]
+                    if label == "refined":
+                        finals[tag] = (f["gas.p"][-1], f["tank.level"][-1], f["gas.V"][-1])
+                    self.record(case, label, {
+                        "p_Pa": self.signal(f, "gas.p", p, "Pa"),
+                        "V_m3": self.signal(f, "gas.V", v, "m3"),
+                        "T_K": self.signal(f, "gas.T", temp, "K"),
+                        "donor_stroke_m": self.signal(f, "donor.s", [.05 - x / area for x in swept], "m"),
+                        "donor_mass_kg": self.signal(f, "donor.m", [rho * (area * .05 - x) for x in swept], "kg"),
+                        "tank_level_m": self.signal(f, "tank.level", [h0 + x / tank_area for x in swept], "m"),
+                        "tank_temperature_K": self.signal(f, "tank.T", [300.] * len(times), "K"),
+                        "gauge_pressure_Pa": self.signal(f, "tank.flowPort.p", [x - 1e5 for x in p], "Pa"),
+                        "gas_work_J": self.compare(integral(f["gas.p"], f["gas.V"], times), work, "J"),
+                    })
+        # Bidirectional coupling: higher thermal drive raises both tank level and gas pressure;
+        # wider tank lowers hydraulic stiffness -> lower gas pressure and larger swept volume.
+        self.assertGreater(finals["heat_x2"][0], finals["base"][0])
+        self.assertGreater(finals["heat_x2"][1], finals["base"][1])
+        self.assertLess(finals["area_x2"][0], finals["base"][0])
+        self.assertGreater(finals["area_x2"][2], finals["base"][2])
 
     def test_x4_single_bottom_junction(self):
-        for speed in (.002, .004):
-            case = "X4_net_drain" if speed < .003 else "X4_net_inflow"
+        for speed, case in ((.002, "X4_net_drain"), (.003, "X4_zero_net"), (.004, "X4_net_inflow")):
             with self.subTest(regime=case):
                 receipt, runs = self.qualify("X4_HeatedSupplyDrain", case=case,
                                              overrides=None if speed == .002 else {"travel_rate": speed})
@@ -606,62 +697,72 @@ class IdealGasQualification(unittest.TestCase):
                 junction = "donor.flowPort | tank.flowPort | valve.flowPort_a"
                 self.assertIn(junction, ledger["sigma_by_transfer"])
                 self.assertGreaterEqual(ledger["sigma_by_transfer"][junction], 0.)
-                q_in, kv, area, rho, cp = speed*.01, 3e-5, .05, 995.586, 4184.
+                q_in, kv, area, rho, cp = speed * .01, 3e-5, .05, 995.586, 4184.
+                zero_net = math.isclose(q_in, kv, rel_tol=0.0, abs_tol=1e-15)
                 for label, f in runs.items():
                     times = f["time"]
                     level, drain, liquid_t, mixed_t, sigma = [], [], [], [], []
                     for t in times:
-                        # A dh/dt = q_in - Kv sqrt(h), solved by inverting
-                        # the exact time integral from h=1 on the same branch.
-                        def elapsed(u):
-                            return -2*area/kv * ((u-1) + q_in/kv * math.log1p(-kv*(u-1)/(q_in-kv)))
+                        if zero_net:
+                            h, q_out = 1.0, kv
+                            t_tank = 323.15 - 30 * math.exp(-50 * t / (rho * cp * area))
+                            t_node, production = 323.15, 0.0
+                        else:
+                            # A dh/dt = q_in - Kv sqrt(h), solved by inverting
+                            # the exact time integral from h=1 on the same branch.
+                            def elapsed(u):
+                                return -2 * area / kv * ((u - 1) + q_in / kv * math.log1p(-kv * (u - 1) / (q_in - kv)))
 
-                        low, high = sorted((1., 1+(q_in-kv)*t/(2*area)))
-                        for _ in range(35):
-                            u = (low+high)/2
-                            if (elapsed(u) < t) == (q_in > kv):
-                                low = u
-                            else:
-                                high = u
-                        u = (low+high)/2
-                        h, q_out = u*u, kv*u
-                        log_flow = math.log1p(-kv*(u-1)/(q_in-kv))
-                        inverse_volume = 2/q_in*(math.log(u)-log_flow)
-                        exponent = 50/(rho*cp)*inverse_volume + (math.log(h) if q_in > kv else 0.)
-                        t_tank = 323.15 - 30*math.exp(-exponent)
-                        t_node = ((q_in*323.15 + (q_out-q_in)*t_tank)/q_out if q_in < kv else 323.15)
-                        production = (rho*cp*(q_out*math.log(t_node) - q_in*math.log(323.15)
-                                              - (q_out-q_in)*math.log(t_tank)) if q_in < kv else 0.)
+                            low, high = sorted((1., 1 + (q_in - kv) * t / (2 * area)))
+                            for _ in range(35):
+                                u = (low + high) / 2
+                                if (elapsed(u) < t) == (q_in > kv):
+                                    low = u
+                                else:
+                                    high = u
+                            u = (low + high) / 2
+                            h, q_out = u * u, kv * u
+                            log_flow = math.log1p(-kv * (u - 1) / (q_in - kv))
+                            inverse_volume = 2 / q_in * (math.log(u) - log_flow)
+                            exponent = 50 / (rho * cp) * inverse_volume + (math.log(h) if q_in > kv else 0.)
+                            t_tank = 323.15 - 30 * math.exp(-exponent)
+                            t_node = ((q_in * 323.15 + (q_out - q_in) * t_tank) / q_out if q_in < kv else 323.15)
+                            production = (rho * cp * (q_out * math.log(t_node) - q_in * math.log(323.15)
+                                                      - (q_out - q_in) * math.log(t_tank)) if q_in < kv else 0.)
                         level.append(h)
                         drain.append(q_out)
                         liquid_t.append(t_tank)
                         mixed_t.append(t_node)
                         sigma.append(production)
                     flow = f["tank.flowPort.m_flow"]
-                    self.assertTrue(all(q < 0 if speed < .003 else q > 0 for q in flow))
-                    if speed < .003:
-                        self.assertGreater(min(sigma), 0.)
-                    else:
+                    if zero_net:
+                        self.assertTrue(all(abs(q) <= 1e-12 for q in flow))
                         self.assertEqual(max(sigma), 0.)
+                    else:
+                        self.assertTrue(all(q < 0 if speed < .003 else q > 0 for q in flow))
+                        if speed < .003:
+                            self.assertGreater(min(sigma), 0.)
+                        else:
+                            self.assertEqual(max(sigma), 0.)
                     incoming = f["valve.flowPort_a.H_flow"]
-                    actual_mix = [h/(rho*cp*q) for h, q in zip(incoming, f["valve.V_flow"])]
-                    actual_sigma = ([rho*cp*(q*math.log(t_mix) - q_in*math.log(323.15)) + m*cp*math.log(tank)
+                    actual_mix = [h / (rho * cp * q) for h, q in zip(incoming, f["valve.V_flow"])]
+                    actual_sigma = ([rho * cp * (q * math.log(t_mix) - q_in * math.log(323.15)) + m * cp * math.log(tank)
                                      for q, t_mix, tank, m in zip(f["valve.V_flow"], actual_mix, f["tank.T"], flow)]
-                                    if speed < .003 else [0.]*len(times))
+                                    if speed < .003 else [0.] * len(times))
                     self.record(case, label, {
                         "level_m": self.signal(f, "tank.level", level, "m"),
-                        "tank_mass_kg": self.signal(f, "tank.m", [rho*area*h for h in level], "kg"),
+                        "tank_mass_kg": self.signal(f, "tank.m", [rho * area * h for h in level], "kg"),
                         "tank_T_K": self.signal(f, "tank.T", liquid_t, "K"),
-                        "net_in_kg_per_s": self.compare(flow, [rho*(q_in-q) for q in drain], "kg/s"),
+                        "net_in_kg_per_s": self.compare(flow, [rho * (q_in - q) for q in drain], "kg/s"),
                         "drain_m3_per_s": self.signal(f, "valve.V_flow", drain, "m3/s"),
                         "mixed_T_K": self.compare(actual_mix, mixed_t, "K"),
                         "effluent_T_K": self.signal(f, "valve.T",
-                                                   [t+9.8*h/cp for t, h in zip(mixed_t, level)], "K"),
+                                                    [t + 9.8 * h / cp for t, h in zip(mixed_t, level)], "K"),
                         "junction_entropy_J_per_K": self.compare(integral(actual_sigma, times, times),
                                                                   integral(sigma, times, times), "J/K"),
                         "junction_enthalpy_W": self.compare(
-                            [a+b+c for a, b, c in zip(f["donor.flowPort.H_flow"], f["tank.flowPort.H_flow"], incoming)],
-                            [0.]*len(times), "W"),
+                            [a + b + c for a, b, c in zip(f["donor.flowPort.H_flow"], f["tank.flowPort.H_flow"], incoming)],
+                            [0.] * len(times), "W"),
                     })
 
     def test_simpleair_scientific_limits(self):
@@ -701,10 +802,19 @@ end SimpleAirLimits;
         swept = machines.split("model SweptVolume", 1)[1].split("end SweptVolume;", 1)[0]
         self.assertIn("V=clearance+flange.s*pistonCrossArea;", swept.replace(" ", ""))
         self.assertNotIn("support", swept.split("annotation", 1)[0])
+        m_tmax = re.search(r"T_max\s*=\s*Cv\.from_degC\(([0-9.]+)\)", air)
+        self.assertIsNotNone(m_tmax)
+        air_t_max = 273.15 + float(m_tmax[1])
+        # Read actual observed peak temperatures from live I4.16 and I4.25 receipts (not hardcoded literals).
+        i416_rec, i416_runs = self.qualify("I416_RigidBulb", case="SimpleAir_witness_I416")
+        i425_rec, i425_runs = self.qualify("I425_MasslessDivider", case="SimpleAir_witness_I425",
+                                           stop=1.0, intervals=4000, rtol=1e-10)
+        i416_max_t = max(i416_runs["refined"]["gas.T"])
+        i425_max_t = max(i425_runs["refined"]["left.T"])
+        self.assertGreater(i416_max_t, air_t_max)
+        self.assertGreater(i425_max_t, air_t_max)
         gamma = GAMMA_AIR
-        self.assertGreater(675, 373.15)
-        self.assertGreater(60*300, 373.15)
-        self.assertFalse(math.isclose(1/(gamma-1), 1.5, rel_tol=.01))
+        self.assertFalse(math.isclose(1 / (gamma - 1), 1.5, rel_tol=.01))
         self.record("SimpleAir", "limits", {"inverse_0.8_K": inverses[.8], "inverse_1_K": inverses[1.],
-                                             "SimpleAir_Cv_over_R": 1/(gamma-1),
-                                             "I416_K": 675, "I425_hot_K": 18000})
+                                             "SimpleAir_T_max_K": air_t_max, "SimpleAir_Cv_over_R": 1 / (gamma - 1),
+                                             "I416_observed_max_K": i416_max_t, "I425_observed_max_K": i425_max_t})

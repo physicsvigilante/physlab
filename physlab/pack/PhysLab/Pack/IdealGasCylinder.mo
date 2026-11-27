@@ -33,7 +33,7 @@ equation
   n * C_v * der(T) = heatPort.Q_flow - p * der(V);
 
   assert(n > 0 and C_v > 0 and R > 0 and A > 0 and V_0 > 0 and p_amb >= 0
-    and (e == 1 or e == -1) and V_min > 0 and V_min < V_max
+    and (e == 1 or e == -1) and V_min > 0 and V_min < V_0 and V_0 < V_max
     and T_min > 0 and T_min < T_max, "Invalid IdealGasCylinder parameters");
   assert(V > V_min and V < V_max, "IdealGasCylinder volume out of declared range");
   assert(T >= T_min and T <= T_max, "IdealGasCylinder temperature out of declared range");
