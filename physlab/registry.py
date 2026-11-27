@@ -54,12 +54,17 @@ class Registry:
 
     def classify_warning(self, text: str) -> dict[str, Any]:
         """Closed-world B-06 classification: exact/regex match against [[warning]] rows; unmatched is fatal."""
-        body = _KIND_PREFIX.sub("", _POS_PREFIX.sub("", text.strip()), count=1).strip()
+        stripped = _POS_PREFIX.sub("", text.strip())
+        is_error = stripped.startswith("Error:")
+        body = _KIND_PREFIX.sub("", stripped, count=1).strip()
         for w in self.warnings:
+            if is_error and w["disposition"] != "fatal":
+                continue
             hit = body == w["match"] if w["mode"] == "exact" else re.search(w["match"], body) is not None
             if hit:
                 return {"id": w["id"], "disposition": w["disposition"], "refusal": w.get("refusal"), "text": body}
-        return {"id": "W-UNMATCHED", "disposition": "fatal", "refusal": "RF-WARNING", "text": body}
+        return {"id": "W-ERROR" if is_error else "W-UNMATCHED", "disposition": "fatal",
+                "refusal": "RF-FLAT" if is_error else "RF-WARNING", "text": body}
 
 
 def load_registry(path: Path | None = None) -> Registry:
@@ -106,7 +111,7 @@ def load_registry(path: Path | None = None) -> Registry:
 
 # ------------------------------------------------------------------ restricted expression evaluator
 _BIN = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
-        ast.Pow: operator.pow}
+        ast.Pow: math.pow}
 _CMP = {ast.Lt: operator.lt, ast.LtE: operator.le, ast.Gt: operator.gt, ast.GtE: operator.ge,
         ast.Eq: operator.eq, ast.NotEq: operator.ne}
 
@@ -144,15 +149,15 @@ _FUNCS = {
 }
 
 
-def _lookup(env: dict[str, Any], path: str) -> Any:
+def _lookup(env: dict[str, Any], path: str, *, allow_constants: bool = True) -> Any:
     if path in env:
         return env[path]
     parts = path.split(".")
     for i in range(len(parts) - 1, 0, -1):
         head = ".".join(parts[:i])
         if isinstance(env.get(head), dict):
-            return _lookup(env[head], ".".join(parts[i:]))
-    if path in CONSTANTS:
+            return _lookup(env[head], ".".join(parts[i:]), allow_constants=False)
+    if allow_constants and path in CONSTANTS:
         return CONSTANTS[path]
     raise KeyError(path)
 
@@ -168,10 +173,11 @@ def _path(node: ast.AST) -> str:
 
 
 def eval_expr(expr: str, env: dict[str, Any], *, time: list[float] | None = None,
-              events: list[int] | None = None) -> Any:
+              events: list[int] | None = None, instance_env: dict[str, Any] | None = None) -> Any:
     """Evaluate a registry expression over scalars or sampled vectors.
 
-    `$.a.b` is the instance-relative path a.b; bare dotted names resolve against env (flat keys or nested dicts).
+    `$.a.b` is the instance-relative path a.b (strictly scoped to instance_env when provided);
+    bare dotted names resolve against env (flat keys or nested dicts).
     Quadratures: integral(x) over `time`, stieltjes(f, s), delta(x); all event-split and cumulative.
     """
     src = re.sub(r"\$\.", "_S_.", expr.strip()).replace("^", "**")
@@ -182,7 +188,13 @@ def eval_expr(expr: str, env: dict[str, Any], *, time: list[float] | None = None
             return n.value
         if isinstance(n, (ast.Name, ast.Attribute, ast.Subscript)):
             p = _path(n)
-            return _lookup(env, p[4:] if p.startswith("_S_.") else p)
+            if p.startswith("_S_."):
+                rel = p[4:]
+                target = instance_env if instance_env is not None else env
+                if f"$.{rel}" in target:
+                    return target[f"$.{rel}"]
+                return _lookup(target, rel, allow_constants=instance_env is None)
+            return _lookup(env, p)
         if isinstance(n, ast.BinOp) and type(n.op) in _BIN:
             return _vmap(_BIN[type(n.op)], ev(n.left), ev(n.right))
         if isinstance(n, ast.UnaryOp):

@@ -1,23 +1,25 @@
 """Conservation and trajectory checks over the native result grid."""
 from __future__ import annotations
 
-import ast
 import math
-import operator
 import re
 from bisect import bisect_left
 from collections import defaultdict
 from itertools import accumulate
 
+from .registry import eval_expr
+
 FLOORS = {
     "K": 1e-6, "Pa": 1e-2, "m": 1e-7, "m/s": 1e-7, "m3": 1e-9,
     "m3/s": 1e-9, "kg": 1e-7, "kg/s": 1e-7, "N": 1e-5, "W": 1e-5,
-    "J": 1e-4, "J/K": 1e-7, "s": 1e-6, "1/s": 1e-6, "N/m": 1e-6,
-    "1": 1e-7, "rad": 1e-6,
+    "J": 1e-4, "J/K": 1e-7, "W/K": 1e-7, "s": 1e-6, "1/s": 1e-6,
+    "N/m": 1e-6, "1": 1e-7, "rad": 1e-6,
 }
 LEDGER_RTOL = 2e-5
 REFINEMENT_RTOL = 0.25 * 2e-4
 Series = list[float]
+_PATH = re.compile(r"(?:\$\.)?[A-Za-z_]\w*(?:\[\d+\]|\.[A-Za-z_]\w*)*")
+eval_expression = eval_expr
 
 
 def event_split_indices(t: Series, jump_markers=()) -> list[int]:
@@ -45,67 +47,6 @@ def trapz_split(t, y, splits=()):
 
 def delta_series(x):
     return [v - x[0] for v in x]
-
-
-_BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-           ast.Div: operator.truediv, ast.Pow: math.pow}
-_POINTWISE = {"ln": math.log, "log": math.log, "exp": math.exp, "sqrt": math.sqrt,
-              "abs": abs, "min": min, "max": max, "pos": lambda x: max(x, 0),
-              "upwind": lambda flow, incoming, outgoing: incoming if flow >= 0 else outgoing}
-_PATH = re.compile(r"(?:\$\.)?[A-Za-z_]\w*(?:\[\d+\]|\.[A-Za-z_]\w*)*")
-
-
-def eval_expression(expr, env, *, time=None, events=None):
-    """Evaluate arithmetic over scalar/trajectory fields without executing source text."""
-    names = {}
-
-    def substitute(match):
-        name = match[0]
-        if name in _POINTWISE or name in {"integral", "stieltjes", "delta"}:
-            return name
-        token = f"_v{len(names)}"
-        names[token] = name
-        return token
-
-    # Word boundaries keep the exponent in scientific notation out of the path lexer.
-    tree = ast.parse(re.sub(r"(?<![\w.])" + _PATH.pattern, substitute,
-                            expr.replace("^", "**")).strip(), mode="eval")
-
-    def series(x):
-        return x if isinstance(x, list) else [x] * len(time)
-
-    def apply(fn, *args):
-        if any(isinstance(x, list) for x in args):
-            size = max(len(x) for x in args if isinstance(x, list))
-            return [fn(*row) for row in zip(*(x if isinstance(x, list) else [x] * size for x in args), strict=True)]
-        return fn(*args)
-
-    def visit(node):
-        if isinstance(node, ast.Constant) and type(node.value) in {int, float}:
-            return node.value
-        if isinstance(node, ast.Name):
-            key = names[node.id]
-            return env[key] if key in env else env[key.removeprefix("$.")]
-        if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
-            return apply(_BINARY[type(node.op)], visit(node.left), visit(node.right))
-        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
-            return apply(operator.neg if isinstance(node.op, ast.USub) else operator.pos, visit(node.operand))
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
-            name = node.func.id
-            args = [visit(arg) for arg in node.args]
-            if name in {"min", "max"} and len(args) == 1 and isinstance(args[0], list):
-                return _POINTWISE[name](args[0])
-            if name in _POINTWISE:
-                return apply(_POINTWISE[name], *args)
-            if name == "delta" and len(args) == 1:
-                return delta_series(series(args[0]))
-            if name == "integral" and len(args) == 1:
-                return trapz_split(time, series(args[0]), events or ())
-            if name == "stieltjes" and len(args) == 2:
-                return stieltjes_split(*map(series, args), event_split_indices(time, events or ()))
-        raise ValueError(f"Unsupported expression: {expr}")
-
-    return visit(tree.body)
 
 
 def _instances(parsed, scope):
@@ -201,10 +142,13 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
             raise ValueError(f"Missing ledger registry row for {c.type_path}")
         law = row.get("ledger", {})
         kind = c.type_path.rsplit(".", 1)[-1]
-        env = {**scope, **{k[len(name)+1:]: v for k, v in scope.items() if k.startswith(name + ".")}}
+        tier = row.get("tier")
+        inst_env = {k[len(name) + 1:]: v for k, v in scope.items() if k.startswith(name + ".")}
 
         def read(expr):
-            return series(evaluate(expr, env, time=t, events=cuts))
+            if evaluate is eval_expr:
+                return series(eval_expr(expr, scope, time=t, events=cuts, instance_env=inst_env))
+            return series(evaluate(expr, {**scope, **inst_env}, time=t, events=cuts))
 
         def power(expr):
             return work(read(expr))
@@ -303,9 +247,9 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                 flows.append(power(flow))
                 hydraulic.append(power(f"{p}.p * {flow} / $.medium.rho"))
                 thermal.append(power(p + ".H_flow"))
-                # At exactly zero flow no stream temperature is defined.
+                # At zero or degenerate stream enthalpy no stream temperature is defined.
                 h, m, cp = densities[f"{name}.{port}"][1], read(flow), read("$.medium.cp")
-                streams.append(work([mi * ci * math.log(hi / (mi * ci)) if mi else 0.0
+                streams.append(work([mi * ci * math.log(hi / (mi * ci)) if (mi and hi / (mi * ci) > 0) else 0.0
                                      for hi, mi, ci in zip(h, m, cp)]))
             if kind == "Ambient":
                 for family, flux in (("hydraulic", hydraulic), ("thermal", thermal),
@@ -393,8 +337,6 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                 ratios = [(m, cp, h / (m * cp * mixed)) for m, h, cp in donors]
                 production.append(math.fsum(-m * cp * (x - 1 - math.log(x)) for m, cp, x in ratios))
             sigma[key] = production
-            entropy["junction"][1].append(work(production))
-
     families = ("thermal", "mechanical", "hydraulic")
     first = {f: _metric(*energy[f], zero, "J") for f in families}
     stores, inputs = _combine(energy.values())
@@ -402,14 +344,14 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                                 internal_scale=sum(x["scale"] for x in transfers.values()))
     masses = {k: _metric(*v, zero, "kg") for k, v in mass.items() if k != "boundary"}
     masses["global"] = _metric(*_combine(mass.values(), boundary_only=True), zero, "kg")
-    second = {k: _metric(*v, zero, "J/K") for k, v in entropy.items() if k not in {"boundary", "junction"}}
+    second = {k: _metric(*v, zero, "J/K") for k, v in entropy.items() if k != "boundary"}
     # Aggregate external entropy flux, every store, and each internal production once.
     productions = [work(v) for v in sigma.values()]
     stores, inputs = [x for a, _ in entropy.values() for x in a], entropy["boundary"][1]
     closure = _metric(stores, inputs + productions, zero, "J/K")
     generation = _metric(stores, inputs, zero, "J/K")
     sigma_min = {k: min(v) for k, v in sigma.items()}
-    nonnegative = all(sigma_min[k] >= -FLOORS["J/K"] - LEDGER_RTOL * work(v)[1]
+    nonnegative = all(sigma_min[k] >= -FLOORS["W/K"] - LEDGER_RTOL * max((abs(x) for x in v), default=0.0)
                       for k, v in sigma.items())
     energy_ok = not sink_devices and all(x["ok"] for x in [*first.values(), *local.values(), *masses.values(), *forces.values()])
     entropy_ok = nonnegative and generation["minimum"] >= -closure["limit"] and closure["ok"] and all(x["ok"] for x in second.values())

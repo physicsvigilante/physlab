@@ -52,7 +52,7 @@ class ParsedModel:
     outputs: dict[str, str]
     trace: dict[str, Any]
     experiment: dict[str, Any]
-    loops: list[str] = field(default_factory=list)
+    loops: list[tuple[str, str, list[tuple[str, str]]]] = field(default_factory=list)
 
 
 @dataclass
@@ -190,12 +190,15 @@ class _Parser:
             self.i += 1
         return toks
 
-    def args(self) -> dict[str, Any]:
+    def args(self, *, flat_keys: bool = False) -> dict[str, Any]:
         """Annotation-style modification -> nested dict of Python values."""
         self.skip("(")
         d: dict[str, Any] = {}
         while not self.eat(")"):
+            line = self.peek().line
             name = self.path()
+            if flat_keys and "." in name:
+                raise _PErr(f"qualified annotation key '{name}' is not admitted", line, "A-13", "RF-STRUCTURE")
             d[name] = self.args() if self.peek().val == "(" else (self.skip("="), self.value())[1]
             self.eat(",")
         return d
@@ -238,7 +241,7 @@ class _Parser:
                 self.skip("=")
                 comp.redeclares[name] = self.path()
                 if self.peek().val == "(":
-                    self.args()
+                    raise _PErr(f"trailing modification on redeclare {name} is not admitted", self.peek().line, "A0-03", "RF-STRUCTURE")
             else:
                 name = prefix + self.path()
                 if self.peek().val == "(":
@@ -280,8 +283,9 @@ class _Parser:
         else:
             pm.components[name] = comp
 
-    def equation(self, pm: ParsedModel) -> None:
+    def equation(self, pm: ParsedModel, target: list[tuple[str, str]] | None = None) -> None:
         line = self.peek().line
+        dest = pm.connections if target is None else target
         if self.eat("connect"):
             self.skip("(")
             a = _render(self.expr((",",)))
@@ -291,17 +295,19 @@ class _Parser:
             if self.eat("annotation"):
                 self.args()
             self.skip(";")
-            pm.connections.append((a, b))
-        elif self.eat("for"):
-            self.ident()
+            dest.append((a, b))
+        elif self.eat("for") and target is None:
+            var = self.ident()
             self.skip("in")
-            pm.loops.append(_render(self.expr(("loop",))))
+            rng = _render(self.expr(("loop",)))
             self.skip("loop")
+            body: list[tuple[str, str]] = []
             while self.peek().val != "end":
-                self.equation(pm)
+                self.equation(pm, body)
             self.skip("end", "for", ";")
+            pm.loops.append((var, rng, body))
         else:
-            raise _PErr("equation section admits only connect(...) and for-loops of connect", line, "A-03")
+            raise _PErr("equation section admits only connect(...) and non-nested for-loops of connect", line, "A-03")
 
 
 def _parse(toks: list[_Tok], file_path: str, sha: str) -> ParsedModel:
@@ -320,7 +326,7 @@ def _parse(toks: list[_Tok], file_path: str, sha: str) -> ParsedModel:
             p.skip("initial", "equation")
             section = "init"
         elif p.eat("annotation"):
-            ann.update(p.args())
+            ann.update(p.args(flat_keys=True))
             p.skip(";")
         elif section == "decl":
             p.element(pm)
@@ -334,7 +340,10 @@ def _parse(toks: list[_Tok], file_path: str, sha: str) -> ParsedModel:
     p.skip(";")
     if p.peek().kind != "eof":
         raise _PErr("content after `end <model>;`", p.peek().line, "A0-01")
-    mp = ann.get("__multiphysics") if isinstance(ann.get("__multiphysics"), dict) else {}
+    for key in ("experiment", "__multiphysics"):
+        if key in ann and not isinstance(ann[key], dict):
+            raise _PErr(f"annotation {key} must be a structured modification", p.peek().line, "A-13", "RF-STRUCTURE")
+    mp = ann.get("__multiphysics") or {}
     keyed = lambda key: {d["name"]: d for d in mp.get(key, []) if isinstance(d, dict) and "name" in d}
     pm.trace = {"present": "__multiphysics" in ann, "source": mp.get("source"), "assumptions": mp.get("assumptions"),
                 "tags": list(mp.get("tags", [])), "params": keyed("params"), "instances": keyed("instances"),
@@ -375,9 +384,9 @@ def _layer_a0(source: str, reg: Registry, add) -> list[_Tok] | None:
             add("A0-02", "RF-CUSTODY", f"custody fragment in string literal {t.val[:60]!r}", t.line)
         if t.val == "within" and nxt[:1] != [";"]:
             add("A0-01", "RF-STRUCTURE", "`within <pkg>` is not admitted", t.line)
-        if t.val == "uses" and nxt[:1] == ["("]:
-            found = _render(toks[k:_close(toks, k + 1) + 1])
-            if found != lex["uses_exact"]:
+        if t.val == "uses" and not (k and toks[k - 1].val == "."):
+            found = _render(toks[k:_close(toks, k + 1) + 1]) if nxt[:1] == ["("] else _render(toks[k:k + 3])
+            if nxt[:1] != ["("] or found != lex["uses_exact"]:
                 add("A0-02", "RF-CUSTODY", f"only {lex['uses_exact']} is admitted, found {found}", t.line)
         prev = toks[k - 1].val if k else ""
         if t.val in _OPEN:  # track the owner of each bracket to police annotation / experiment entries
@@ -529,6 +538,11 @@ class _Lint:
                 add("A-07", "RF-MODIFIER-MISSING", f"parameter {name} has no binding (start-only values are K1 traps)", p["line"])
             else:
                 self.check_expr(p["binding"], f"parameter {name}")
+            for mk, mv in p["mods"].items():
+                if mk not in self.lex["var_attributes"]:
+                    add("A-06", "RF-BINDING", f"parameter {name}.{mk}: attribute not admitted", p["line"])
+                else:
+                    self.check_expr(mv, f"parameter {name}.{mk}")
         for name, comp in pm.components.items():  # A-02 allowlist, inner, A-14 arrays
             row = self.rows[name]
             if not row or row.get("kind") == "media" or not reg.is_admitted(comp.type_path, self.profile, self.allow_pack):
@@ -538,14 +552,10 @@ class _Lint:
                 add("A0-03", "RF-STRUCTURE", f"{name}: `inner` is admitted only (and required) for {row['id']}", comp.line)
             if comp.array_size is not None:
                 n = self.val(comp.array_size, self.penv)
-                if not isinstance(n, (int, float)) or not 1 <= n <= meta["n_max"]:
-                    add("A-14", "RF-STRUCTURE", f"{name}: array size must be a parameter <= {meta['n_max']}", comp.line)
+                if not isinstance(n, (int, float)) or int(n) != n or not 1 <= int(n) <= meta["n_max"]:
+                    add("A-14", "RF-STRUCTURE", f"{name}: array size must be an integer parameter in 1..{meta['n_max']}", comp.line)
                 for k in set(comp.modifiers) - comp.each_modifiers:
                     add("A-14", "RF-STRUCTURE", f"{name}: array modifier {k} needs `each`", comp.line)
-        for rng in pm.loops:
-            hi = self.val(rng.split(":")[-1], self.penv)
-            if not isinstance(hi, (int, float)) or hi > meta["n_max"]:
-                add("A-03", "RF-STRUCTURE", f"for-loop range {rng} must be a parameter range <= {meta['n_max']}")
         live = {n for n, r in self.rows.items() if r and r.get("kind") != "media"}
         self.rule_ports(live)
         for name in sorted(live):
@@ -560,7 +570,21 @@ class _Lint:
             add(f.rule, f.refusal, f.message, f.line)
 
     def rule_ports(self, live: set[str]) -> None:
-        add, conns = self.add, self.pm.connections
+        add, meta = self.add, self.reg.meta
+        for var, rng, body in self.pm.loops:
+            parts = rng.split(":")
+            lo = self.val(parts[0], self.penv) if len(parts) == 2 else _NA
+            hi = self.val(parts[1], self.penv) if len(parts) == 2 else _NA
+            if not (isinstance(lo, (int, float)) and isinstance(hi, (int, float))
+                    and int(lo) == lo and int(hi) == hi and 1 <= int(lo) <= int(hi)
+                    and int(hi) - int(lo) + 1 <= meta["n_max"]):
+                add("A-03", "RF-STRUCTURE", f"for-loop range {rng} must be a non-empty integer range <= {meta['n_max']}")
+                continue
+            for idx in range(int(lo), int(hi) + 1):
+                sub = lambda ep: re.sub(rf"\b{re.escape(var)}\b", str(idx), ep)
+                for a, b in body:
+                    self.pm.connections.append((sub(a), sub(b)))
+        conns = self.pm.connections
         for name in live:
             row = self.rows[name]
             for a, b in row.get("rigid", []):
@@ -569,11 +593,16 @@ class _Lint:
                 cond = p.get("exists_if")
                 self.port_exists[f"{name}.{p['name']}"] = True if not cond else self.val(cond, self.ienv[name]) is True
         connected = set()
+        ep_re = re.compile(r"^([A-Za-z_]\w*)(?:\[([^\]]+)\])?\.([A-Za-z_]\w*)(?:\[([^\]]+)\])?$")
         for a, b in conns:
-            ends = [re.sub(r"\[[^\]]*\]", "", e) for e in (a, b)]
+            parsed_ends = [ep_re.match(e.replace(" ", "")) for e in (a, b)]
+            if any(m is None for m in parsed_ends):
+                add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): malformed endpoint")
+                continue
+            ends = [f"{m.group(1)}.{m.group(3)}" for m in parsed_ends]
             info = [self.port_row(e) for e in ends]
             bad = False
-            for e, (comp, port, row, spec) in zip(ends, info):
+            for raw, m, e, (comp, port, row, spec) in zip((a, b), parsed_ends, ends, info):
                 if comp not in self.pm.components:
                     add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): unknown component '{comp}'")
                     bad = True
@@ -587,6 +616,24 @@ class _Lint:
                     bad = True
                 elif not self.port_exists.get(e, True):
                     add("A-10", "RF-PORT", f"connect({a}, {b}): conditional port {e} is disabled ({spec['exists_if']})")
+                else:
+                    cobj = self.pm.components[comp]
+                    cidx, pidx = m.group(2), m.group(4)
+                    if bool(cidx) != (cobj.array_size is not None) or bool(pidx) != bool(spec.get("array")):
+                        add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): invalid array subscript on {raw}")
+                        bad = True
+                    elif cidx is not None:
+                        n = self.val(cobj.array_size, self.penv)
+                        k = self.val(cidx, self.penv)
+                        if not (isinstance(k, (int, float)) and isinstance(n, (int, float)) and int(k) == k and 1 <= int(k) <= int(n)):
+                            add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): component index out of range on {raw}")
+                            bad = True
+                    if not bad and pidx is not None:
+                        k = self.val(pidx, self.penv)
+                        np = self.ienv[comp].get("nPorts", 1)
+                        if not (isinstance(k, (int, float)) and isinstance(np, (int, float)) and int(k) == k and 1 <= int(k) <= int(np)):
+                            add("A-04", "RF-STRUCTURE", f"connect({a}, {b}): port index out of range on {raw}")
+                            bad = True
             if bad:
                 continue
             ca, cb = (self.reg.get_connector(i[3]["connector"]) for i in info)
@@ -669,8 +716,10 @@ class _Lint:
             elif not self.reg.is_admitted(path, self.profile, self.allow_pack):
                 add("A-02", "RF-ALLOWLIST", f"{name}: medium {path} not admitted", line)
         rule = row.get("connected_value_rule")
-        if rule and self.port_exists.get(f"{name}.{rule['port']}"):
-            hit = self.set_has(f"{name}.{rule['port']}", lambda c, p, r, s: self.pm.components[c].type_path in rule["if_connected_to"])
+        if rule:
+            hit = (self.port_exists.get(f"{name}.{rule['port']}")
+                   and bool(self.set_has(f"{name}.{rule['port']}",
+                            lambda c, p, r, s: self.pm.components[c].type_path in rule["if_connected_to"])))
             want = rule["then"] if hit else rule["else"]
             if mods.get(rule["param"]) != want:
                 add("A-07", "RF-MODIFIER-BANNED", f"{name}.{rule['param']} must be {want} (P-06)", line)
@@ -724,16 +773,17 @@ class _Lint:
             toks = _tokenize(text)
             for i, t in enumerate(toks):
                 media = self._media_call(toks[i:]) if t.kind == "id" and (not i or toks[i - 1].val != ".") else None
-                if not media or not media[0].get("required_fields"):
+                if not media:
                     continue
                 row, args = media
-                for f in row["required_fields"]:
+                for f in row.get("required_fields", []):
                     if f not in args:
                         self.add("A-07", "RF-MODIFIER-MISSING", f"{row['path']}(): field '{f}' missing (defaults are 1)")
-                vals = {k: self.val(_render(v), self.penv) for k, v in args.items()}
-                for k, v in vals.items():
-                    if not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
-                        self.add("A-08", "RF-BOUND", f"{row['path']}: field {k} must be positive and finite")
+                vals = {**row.get("fields", {}), **{k: self.val(_render(v), self.penv) for k, v in args.items()}}
+                if row.get("field_bounds"):
+                    for k, v in vals.items():
+                        if not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+                            self.add("A-08", "RF-BOUND", f"{row['path']}: field {k} must be positive and finite")
                 for a, b in row.get("equal_fields", []):
                     if a in vals and b in vals and vals[a] != vals[b]:
                         self.add("A-07", "RF-MODIFIER-BANNED", f"{row['path']}: {a} != {b} (liquid-only rule cp == cv)")
@@ -754,7 +804,7 @@ class _Lint:
                     continue
                 toks = _tokenize(text)
                 idents = [t.val for t in toks if t.kind == "id"]
-                if "reservoir" in tags and role in ("p_atm_fhf", "p_amb"):
+                if "reservoir" in tags and row.get("reservoir_allowed") and role in ("p_atm_fhf", "p_amb"):
                     if role == "p_atm_fhf":
                         if [t.val for t in toks if t.kind != "id"] != ["+"] or len(idents) != 2 or \
                                 not all(i in pm.parameters for i in idents):
@@ -780,15 +830,26 @@ class _Lint:
         if bool(tier_c) != bool(systems) or len(systems) > 1:
             add("A-09", "RF-DATUM", "DATUM-SYS: exactly one inner system iff a tier-C row is present")
         pressure = {n for n, p in pm.parameters.items() if p["type"].endswith("Pressure")}
+        def _pdeps(seeds: set[str]) -> set[str]:
+            seen, work = set(seeds), list(seeds)
+            while work:
+                cur = work.pop()
+                bind = (pm.parameters.get(cur) or {}).get("binding")
+                if bind:
+                    for tok in _tokenize(bind):
+                        if tok.kind == "id" and tok.val in pm.parameters and tok.val not in seen:
+                            seen.add(tok.val)
+                            work.append(tok.val)
+            return seen
         for name in live:
             if not self.rows[name].get("no_face_compensation"):
                 continue
             for port in self.rows[name].get("ports", []):
                 if self.reg.get_connector(port["connector"])["family"] != "translational":
                     continue
-                for m in self.set_has(f"{name}.{port['name']}", lambda c, p, r, s: c != name):
+                for m in self.set_has(f"{name}.{port['name']}", lambda c, p, r, s: bool(r and r.get("force_source"))):
                     other = pm.components[m.partition(".")[0]]
-                    used = {i for v in other.modifiers.values() for i in (t.val for t in _tokenize(v))}
+                    used = _pdeps({t.val for v in other.modifiers.values() for t in _tokenize(v) if t.kind == "id"})
                     if used & pressure:
                         add("A-09", "RF-DATUM", f"DATUM-P-FHF: {other.name} applies ambient face compensation on {name}")
 
@@ -822,7 +883,7 @@ class _Lint:
         for (inst, var), how in owners.items():
             if len(how) > 1:
                 add("A-11a", "RF-INIT", f"{inst}.{var} initialized more than once ({', '.join(how)})")
-            alias = self.rows[inst].get("init", {}).get("alias", {}).get(var)
+            alias = self._effective_alias(inst, var)
             key = (var, self.find(f"{inst}.{alias[0]}")) if alias else (var, inst)
             groups[key].append(inst)
             if alias and self._ideal(f"{inst}.{alias[0]}"):
@@ -837,26 +898,39 @@ class _Lint:
                     continue
                 ok = False
                 for v in group:
-                    alias = init.get("alias", {}).get(v)
+                    alias = self._effective_alias(name, v)
                     if alias and self.port_exists.get(f"{name}.{alias[0]}", True):
                         ep = f"{name}.{alias[0]}"
                         ok = ok or self._ideal(ep) or (v, self.find(ep)) in groups
                 if not ok:
                     add("A-11b", "RF-INIT", f"{name}: state {group} has no initialization owner and no ideal/rigid exemption")
 
-    def _ideal(self, ep: str) -> bool:
-        return bool(self.set_has(ep, lambda c, p, r, s: bool(r and r.get("ideal_boundary") and s
-                                                             and self.reg.get_connector(s["connector"])["family"] != "signal")))
+    def _effective_alias(self, inst: str, var: str) -> list[str] | None:
+        alias = self.rows[inst].get("init", {}).get("alias", {}).get(var)
+        if alias and self.port_exists.get(f"{inst}.support") and not self._ideal(f"{inst}.support"):
+            return None
+        return alias
+
+    def _ideal(self, ep: str, seen: frozenset[str] = frozenset()) -> bool:
+        if ep in seen:
+            return False
+        seen = seen | {ep}
+        def _is_abs_ideal(c, p, r, s):
+            if not (r and r.get("ideal_boundary") and s and self.reg.get_connector(s["connector"])["family"] != "signal"):
+                return False
+            if self.port_exists.get(f"{c}.support"):
+                return p != "support" and self._ideal(f"{c}.support", seen)
+            return True
+        return bool(self.set_has(ep, _is_abs_ideal))
 
     def rule_graph_policies(self, live: set[str]) -> None:
         for name in sorted(live):
             row = self.rows[name]
             if row.get("node_policy") == "finite_resistance_only":
                 for p in row.get("ports", []):
-                    bad = self.set_has(f"{name}.{p['name']}", lambda c, q, r, s: bool(
-                        r and (r.get("ideal_boundary") or r["ledger"].get("role") == "storage")))
+                    bad = self.set_has(f"{name}.{p['name']}", lambda c, q, r, s: not (r and r.get("finite_resistance_ok")))
                     if bad:
-                        self.add("A-10", "RF-NODE", f"{name}.{p['name']} joins {bad} with zero resistance "
+                        self.add("A-10", "RF-NODE", f"{name}.{p['name']} joins {bad} without finite resistance "
                                  f"(node_policy finite_resistance_only)")
             c2 = row.get("c2_rule")
             if c2:
@@ -887,6 +961,15 @@ class _Lint:
             if t.get("kind") not in ("stipulated", "derived", "assumed"):
                 add("A-12", "RF-TRACE", f"trace {name}: kind must be stipulated|derived|assumed", p["line"])
             unit = t.get("unit")
+            have, v = self.penv.get(name), t.get("value")
+            is_num = isinstance(have, (int, float)) and not isinstance(have, bool)
+            if is_num and t.get("kind") in ("stipulated", "assumed"):
+                if unit is None:
+                    add("A-12b", "RF-TRACE", f"trace {name}: numeric {t.get('kind')} parameter requires a unit", p["line"])
+                    continue
+                if v != "overridden for this run" and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v)):
+                    add("A-12b", "RF-TRACE", f"trace {name}: numeric parameter requires a finite numeric trace value", p["line"])
+                    continue
             if unit is None:
                 continue
             if unit not in units:
@@ -896,9 +979,8 @@ class _Lint:
             want = si.get(p["type"].rsplit(".", 1)[-1]) if p["type"].startswith("Modelica.Units.SI.") else None
             if want and want != dim:
                 add("A-12b", "RF-TRACE", f"trace {name}: unit {unit} ({dim}) contradicts {p['type']} ({want})", p["line"])
-            have, v = self.penv.get(name), t.get("value")
-            if isinstance(v, float) and isinstance(have, (int, float)) and not isinstance(have, bool):
-                si_val = v * scale + off
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and is_num:
+                si_val = float(v) * scale + off
                 if abs(si_val - have) > 1e-9 * max(1.0, abs(si_val)):
                     add("A-12b", "RF-TRACE", f"trace {name}: {v:g} {unit} = {si_val:g} SI but the model binds {have:g}", p["line"])
 
@@ -907,7 +989,7 @@ def _same(have: Any, want: Any) -> bool:
     if isinstance(want, bool) or isinstance(have, bool):
         return have is want
     if isinstance(want, (int, float)):
-        return isinstance(have, (int, float)) and abs(have - want) <= 1e-12 * max(1.0, abs(want))
+        return isinstance(have, (int, float)) and float(have) == float(want)
     return have == want
 
 
@@ -952,13 +1034,15 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
         return
     work = SANDBOX_ROOT / "lint" / f"{pm.name}_{pm.sha256[:12]}"
     work.mkdir(parents=True, exist_ok=True)
-    mo = work / f"{pm.name}.mo"
+    mo, flat_path, xml = work / f"{pm.name}.mo", work / "flat.mo", work / f"{pm.name}_init.xml"
+    for stale in (flat_path, xml):
+        stale.unlink(missing_ok=True)
     mo.write_text(source, encoding="utf-8")
     m = pm.name
     msg = 'print("__MSG__\\n" + getErrorString() + "\\n__END__\\n");\n'
     script = msl_preamble(env.msl_dir, unit_checking=True) + 'print("__VERSION__=" + getVersion() + "\\n");\n'
     for f in [*extra, mo]:
-        script += f"loadFile({json.dumps(Path(f).resolve().as_posix())}, uses=false);\n" + msg
+        script += f'if not loadFile({json.dumps(Path(f).resolve().as_posix())}, uses=false) then print("Error: loadFile failed\\n" + getErrorString()); exit(1); end if;\n{msg}'
     script += (f'print("__CHECK__=" + checkModel({m}) + "\\n__END__\\n");\n{msg}'
                f'writeFile("flat.mo", instantiateModel({m}));\n{msg}'
                f'print("__TRANS__=" + String(translateModel({m})) + "\\n");\n{msg}')
@@ -972,15 +1056,17 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
     if not ver or f"v{meta['omc_version']} " not in ver.group(1) + " ":
         add("B-01", "RF-TOOLCHAIN", f"OMC version {ver.group(1) if ver else '?'} != {meta['omc_version']} (or MSL pin failed)")
         return
+    if proc.returncode != 0:
+        add("B-02", "RF-FLAT", f"omc exited with code {proc.returncode}: {out[-300:].strip()}")
     check = re.search(r"__CHECK__=(.*?)__END__", out, re.S)
     bal = re.search(r"has (\d+) equation\(s\) and (\d+) variable\(s\)", check.group(1) if check else "")
     if not check or "completed successfully" not in check.group(1) or not bal or bal.group(1) != bal.group(2):
         add("B-02", "RF-FLAT", f"checkModel failed or unbalanced: {(check.group(1) if check else out)[-400:].strip()}")
-    flat_path = work / "flat.mo"
     flat = flat_path.read_text(encoding="utf-8", errors="replace") if flat_path.is_file() else ""
+    if not flat.strip():
+        add("B-02", "RF-FLAT", "instantiateModel produced no flattened output")
     if re.search(r'\bexternal\s+"(?!builtin")', flat):
         add("B-03", "RF-CUSTODY", "instantiated model reaches non-builtin external code")
-    xml = work / f"{m}_init.xml"
     vals = read_init_xml_values(xml) if xml.is_file() else {}
     for name, comp in pm.components.items():  # B-04 resolved bounds echo
         row = lint.rows.get(name) or {}
@@ -994,17 +1080,16 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
         if flat and spec and spec.get("exists_if") and exists != (f"{comp}.{port}." in flat):
             add("B-05", "RF-PORT", f"conditional port {ep}: authored={exists}, flattened={not exists}")
     fatal = False
-    for text in _messages("\n".join(re.findall(r"__MSG__\n(.*?)__END__", out, re.S))):
+    for text in _messages(out):
         c = reg.classify_warning(text)
-        is_err = "Error:" in text and c["id"] == "W-UNMATCHED"
-        c = {**c, "refusal": "RF-FLAT" if is_err else c["refusal"], "origin": "authored" if str(mo.name) in text else "omc/msl"}
+        c = {**c, "origin": "authored" if str(mo.name) in text else "omc/msl"}
         classified.append({k: str(v) for k, v in c.items()})
         if c["disposition"] == "fatal":
             fatal = True
             rule = "B-07" if c["refusal"] == "RF-INIT" else "B-08" if c["id"] == "W-UNIT-AUTH" else "B-06"
             add(rule, c["refusal"], f"{c['id']}: {c['text'][:300]}")
-    if not re.search(r"__TRANS__=true", out) and not fatal:
-        add("B-07", "RF-FLAT", "translateModel failed (initialization/structure)")
+    if (not re.search(r"__TRANS__=true", out) or not xml.is_file()) and not fatal:
+        add("B-07", "RF-FLAT", "translateModel failed or omitted init XML")
 
 
 # ------------------------------------------------------------------ public entry points

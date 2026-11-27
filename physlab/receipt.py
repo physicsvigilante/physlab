@@ -216,13 +216,15 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
                                 "msl_archive_sha256": env.msl_archive_sha256,
                                 "registry_sha256": registry.sha256, "python": platform.python_version(),
                                 "code_sha256": {name: sha256_file(Path(__file__).with_name(name))
-                                    for name in ("ledger.py", "receipt.py", "omc.py")}}
+                                    for name in ("omc.py", "registry.py", "lint.py", "ledger.py", "receipt.py", "cli.py")}}
         effective = folder / path.name
         effective.write_bytes(path.read_bytes())
         receipt["model"]["sha256"] = hashlib.sha256(effective.read_bytes()).hexdigest()
         extras = [Path(f).resolve() for f in extra_mo_files or ()]
         if extras and not allow_pack:
             raise _Refused("RF-CUSTODY", "Additional Modelica sources require the admitted pack")
+        if extras:
+            receipt["toolchain"]["pack_sha256"] = {f.name: sha256_file(f) for f in extras}
         options = dict(profile=profile, registry=registry, omc_env=env, extra_mo_files=extras, allow_pack=allow_pack)
         code = "RF-STRUCTURE"
         lint = lint_file(effective, run_layer_b=not overrides, strict_trace=strict_trace, **options)
@@ -322,11 +324,11 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         if lesson == "failed":
             raise _Refused("RF-TRACE", "Source-intent review failed")
         receipt["verdict"] = "accepted"
-    except (OSError, ValueError, ArithmeticError, KeyError, SyntaxError, RuntimeError, subprocess.SubprocessError) as exc:
+    except Exception as exc:  # noqa: BLE001 - always emit a deterministic refusal receipt
         receipt["refusal"] = exc.code if isinstance(exc, _Refused) else code
         receipt["messages"].append({"text": str(exc), "disposition": "fatal"})
     for item in [*receipt["messages"], *receipt["lint"].get("findings", []),
-                 *receipt["lint"].get("effective_findings", [])]:
+                 *receipt["lint"].get("warnings", []), *receipt["lint"].get("effective_findings", [])]:
         for key in ("text", "message"):
             if key in item and isinstance(item[key], str):
                 item[key] = item[key].replace(folder.as_posix(), "<run>").replace(str(folder), "<run>")

@@ -609,5 +609,110 @@ class LayerBLiveTests(_Base):
         self.assertRefused(self.live(b1(), registry=wrong), "RF-TOOLCHAIN")
 
 
+class ReviewRemediationTests(_Base):
+    """Regression tests for every R1a-2 peer-review blocker and should-fix."""
+
+    def test_blocker1_x3_and_transitive_face_comp_and_reservoir_scope(self):
+        # X3: IdealGasCylinder connected to FHF.Cylinder must NOT be refused as face compensation.
+        params = [
+            P("p_atm_fhf", "Pressure", "0.0", "Pa"), P("p_amb", "AbsolutePressure", "100000.0", "Pa"),
+            P("T_i", "Temperature", "300.0", "K"), P("A", "Area", "0.01", "m2"), P("L", "Length", "0.2", "m"),
+            P("n_m", "AmountOfSubstance", "0.04", "mol"), P("C_v", "MolarHeatCapacity", "20.785", "J/(mol.K)"),
+            P("R_g", "MolarHeatCapacity", "8.314", "J/(mol.K)"), P("V_0", "Volume", "0.001", "m3"),
+            P("s_0", "Position", "0.05", "m"), P("V_min", "Volume", "0.0005", "m3"), P("V_max", "Volume", "0.002", "m3"),
+            P("T_min", "Temperature", "250.0", "K"), P("T_max", "Temperature", "400.0", "K"),
+            P("s_g", "Position", "0.0", "m"), P("s_i", "Position", "0.05", "m"),
+        ]
+        comps = [
+            "Modelica.Mechanics.Translational.Components.Fixed gnd(s0=s_g)",
+            "PhysLab.Pack.IdealGasCylinder gas(n=n_m, C_v=C_v, R=R_g, A=A, V_0=V_0, s_0=s_0, e=-1, p_amb=p_amb, V_min=V_min, V_max=V_max, T_min=T_min, T_max=T_max, T(start=T_i, fixed=true))",
+            "Modelica.Thermal.HeatTransfer.Sources.FixedHeatFlow q0(Q_flow=0.0, alpha=0)",
+            "Modelica.Thermal.FluidHeatFlow.Components.Cylinder cyl(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), A=A, L=L, useSupport=false, T0=T_i, T0fixed=true, s(start=s_i, fixed=true))",
+            "Modelica.Thermal.FluidHeatFlow.Sources.Ambient atm(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_i, usePressureInput=false, useTemperatureInput=false)",
+        ]
+        eqs = [("gnd.flange", "gas.flange_a"), ("gas.flange_b", "cyl.flange"),
+               ("q0.port", "gas.heatPort"), ("cyl.flowPort", "atm.flowPort")]
+        self.assertPass(self.lint(build("X3Overlap", params, comps, eqs), allow_pack=True))
+        # Transitive force-parameter face compensation MUST still be refused.
+        trans_params = params[:5] + [P("F_comp", "Force", "p_amb * A", "N", kind="derived"), P("s_i", "Position", "0.05", "m")]
+        trans_comps = [
+            "Modelica.Thermal.FluidHeatFlow.Components.Cylinder cyl(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), A=A, L=L, useSupport=false, T0=T_i, T0fixed=true, s(start=s_i, fixed=true))",
+            "Modelica.Thermal.FluidHeatFlow.Sources.Ambient atm(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_i, usePressureInput=false, useTemperatureInput=false)",
+            "Modelica.Mechanics.Translational.Sources.ConstantForce cf(f_constant=F_comp, useSupport=false)",
+        ]
+        self.assertRefused(self.lint(build("TransFaceComp", trans_params, trans_comps,
+                                           [("cyl.flowPort", "atm.flowPort"), ("cyl.flange", "cf.flange")])), "RF-DATUM")
+        # Reservoir tag on OpenTank MUST be refused (scoped to Ambient / Boundary_pT only).
+        bad_tank = drain(params=DRAIN_PARAMS + [P("dp_t", "Pressure", "1000.0", "Pa")],
+                         comps=[c.replace("pAmbient=p_atm_fhf,", "pAmbient=p_atm_fhf + dp_t,") for c in DRAIN_COMPS],
+                         instances={"tank": ["reservoir"]})
+        self.assertRefused(self.lint(bad_tank), "RF-DATUM")
+
+    def test_blocker2_exact_t23_and_blocker3_closed_grammar(self):
+        # Trap T23: near-1 tapT must NOT pass via float tolerance.
+        self.assertRefused(self.lint(pipe(comps=[c.replace("final tapT=1.0", "final tapT=0.9999999999995") for c in PIPE_COMPS])),
+                           "RF-MODIFIER-BANNED")
+        # Closed grammar: uses=1, experiment=1, qualified annotation key, bad param attr call, trailing redeclare mod.
+        self.assertRefused(self.lint(b1().replace('uses(Modelica(version="4.1.0"))', "uses=1")), "RF-CUSTODY")
+        self.assertRefused(self.lint(b1().replace("experiment(StartTime=0, StopTime=1, Interval=0.01)", "experiment=1")), "RF-STRUCTURE")
+        self.assertRefused(self.lint(b1().replace("experiment(StartTime=0, StopTime=1, Interval=0.01)", "foo.bar=1")), "RF-STRUCTURE")
+        self.assertRefused(self.lint(b1().replace("m_body = 2.0;", "m_body(start=badFunc(1.0)) = 2.0;")), "RF-BINDING")
+        self.assertRefused(self.lint(b2().replace("Modelica.Media.Air.SimpleAir,", "Modelica.Media.Air.SimpleAir(T_default=300),"),
+                                     profile="comparator"), "RF-STRUCTURE")
+
+    def test_blocker4_a12b_and_water_cp_cv(self):
+        # Missing unit and quoted numeric value in trace MUST be refused.
+        no_unit = b1().replace('unit="kg", value=2.0', "value=2.0")
+        self.assertRefused(self.lint(no_unit), "RF-TRACE")
+        quoted = b1().replace('unit="kg", value=2.0', 'unit="kg", value="99.0"')
+        self.assertRefused(self.lint(quoted), "RF-TRACE")
+        # Water(cp=4177, cv=4000) MUST be refused.
+        bad_water = b1(params=B1_PARAMS + [P("p_atm_fhf", "Pressure", "0.0", "Pa")],
+                       comps=B1_COMPS + [
+                           "Modelica.Thermal.FluidHeatFlow.Sources.Ambient a1(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(cp=4177.0, cv=4000.0), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_amb, usePressureInput=false, useTemperatureInput=false)",
+                           "Modelica.Thermal.FluidHeatFlow.Sources.Ambient a2(medium=Modelica.Thermal.FluidHeatFlow.Media.Water(cp=4177.0, cv=4000.0), constantAmbientPressure=p_atm_fhf, constantAmbientTemperature=T_amb, usePressureInput=false, useTemperatureInput=false)",
+                       ],
+                       eqs=B1_EQS + [("a1.flowPort", "a2.flowPort")])
+        self.assertRefused(self.lint(bad_water), "RF-MODIFIER-BANNED")
+
+    def test_blocker5_loops_and_subscripts_and_should_fixes(self):
+        # Empty loop 1:0 and oversized loop -10000:1 must be refused; spurious subscript on scalar refused.
+        empty_loop = b1(eqs=B1_EQS[:-1]).replace("  annotation(", "  for i in 1:0 loop\n    connect(rad.port_b, amb.port);\n  end for;\n  annotation(")
+        self.assertRefused(self.lint(empty_loop), "RF-STRUCTURE")
+        big_loop = b1(eqs=B1_EQS[:-1]).replace("  annotation(", "  for i in -10000:1 loop\n    connect(rad.port_b, amb.port);\n  end for;\n  annotation(")
+        self.assertRefused(self.lint(big_loop), "RF-STRUCTURE")
+        self.assertRefused(self.lint(b1(eqs=B1_EQS[:-1] + [("rad.port_b[1]", "amb.port")])), "RF-STRUCTURE")
+        # RF-NODE blocks direct Pipe.heatPort -> PhaseChangeBody.port.
+        p_pipe_pcm = PIPE_PARAMS + [
+            P("m_p", "Mass", "0.1", "kg"), P("L_p", "SpecificEnthalpy", "334000.0", "J/kg"),
+            P("c_s", "SpecificHeatCapacity", "2100.0", "J/(kg.K)"), P("c_l", "SpecificHeatCapacity", "4200.0", "J/(kg.K)"),
+            P("T_m", "Temperature", "273.15", "K"), P("T_min", "Temperature", "250.0", "K"),
+            P("T_max", "Temperature", "380.0", "K"), P("H0", "Energy", "0.0", "J"),
+        ]
+        c_pipe_pcm = PIPE_COMPS[:-2] + [
+            "PhysLab.Pack.PhaseChangeBody pcm(m=m_p, L=L_p, c_s=c_s, c_l=c_l, T_m=T_m, T_min=T_min, T_max=T_max, H(start=H0, fixed=true))",
+        ]
+        e_pipe_pcm = PIPE_EQS[:3] + [("pipe.heatPort", "pcm.port")]
+        self.assertRefused(self.lint(build("PipePCM", p_pipe_pcm, c_pipe_pcm, e_pipe_pcm), allow_pack=True), "RF-NODE")
+        # IdealGasCylinder e=0 refused; Error: never matches record warning; S3 scope isolation; S5 math.pow.
+        bad_e = b1(params=B1_PARAMS + [
+            P("p_amb", "AbsolutePressure", "100000.0", "Pa"), P("n_m", "AmountOfSubstance", "1.0", "mol"),
+            P("C_v", "MolarHeatCapacity", "20.8", "J/(mol.K)"), P("R_g", "MolarHeatCapacity", "8.314", "J/(mol.K)"),
+            P("A", "Area", "0.01", "m2"), P("V_0", "Volume", "0.001", "m3"), P("s_0", "Position", "0.05", "m"),
+            P("V_min", "Volume", "0.0005", "m3"), P("V_max", "Volume", "0.002", "m3"),
+            P("T_min", "Temperature", "250.0", "K"), P("T_max", "Temperature", "400.0", "K"),
+        ], comps=B1_COMPS + [
+            "PhysLab.Pack.IdealGasCylinder gas(n=n_m, C_v=C_v, R=R_g, A=A, V_0=V_0, s_0=s_0, e=0, p_amb=p_amb, V_min=V_min, V_max=V_max, T_min=T_min, T_max=T_max, T(start=T_i, fixed=true))",
+            "Modelica.Thermal.HeatTransfer.Sources.FixedHeatFlow q0(Q_flow=0.0, alpha=0)",
+        ], eqs=B1_EQS + [("ground.flange", "gas.flange_a"), ("body.flange_a", "gas.flange_b"), ("q0.port", "gas.heatPort")])
+        self.assertRefused(self.lint(bad_e, allow_pack=True), "RF-BOUND")
+        err_alias = REG.classify_warning("Error: The model contains alias variables with redundant start and/or conflicting nominal values. It is recommended to resolve the conflicts, because otherwise the system could be hard to solve. To print the conflicting alias sets and the chosen candidates please use -d=aliasConflicts.")
+        self.assertEqual(err_alias["disposition"], "fatal")
+        with self.assertRaises(KeyError):
+            eval_expr("$.p_amb", {"p_amb": 1e5}, instance_env={})
+        with self.assertRaises(ValueError):
+            eval_expr("x ** 0.5", {"x": -4.0})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

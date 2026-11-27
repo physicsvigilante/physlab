@@ -273,6 +273,7 @@ ports = [{ name = "port_a", connector = "HeatPort", must_connect = true },
          { name = "port_b", connector = "HeatPort", must_connect = true }]
 mandatory = ["G"]
 bounds = { G = "G >= 0" }   # P-08: zero-coefficient controls admitted; stranded nodes caught by B-07
+finite_resistance_ok = true
 overridable = ["G"]
 traps = ["K1"]
 [class.ledger]
@@ -298,6 +299,7 @@ ports = [{ name = "solid", connector = "HeatPort", must_connect = true },
          { name = "fluid", connector = "HeatPort", must_connect = true },
          { name = "Gc", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
 traps = ["K1"]
+finite_resistance_ok = true
 notes = ["Gc is a RealInput (h*A) driven by a tier-B source, not a parameter"]
 [class.ledger]
 role = "transfer"
@@ -322,6 +324,7 @@ ports = [{ name = "port_a", connector = "HeatPort", must_connect = true },
          { name = "port_b", connector = "HeatPort", must_connect = true }]
 mandatory = ["Gr"]
 bounds = { Gr = "Gr >= 0" }
+finite_resistance_ok = true
 overridable = ["Gr"]
 traps = ["K1"]
 notes = ["Gr is an effective area in m2 (e.g. A/(1/e1+1/e2-1)), not an emissivity"]
@@ -398,6 +401,7 @@ mandatory = ["Q_flow"]
 optional = ["alpha", "T_ref"]
 required_values = { alpha = 0 }
 literal_ok = ["alpha", "Q_flow"]   # FixedHeatFlow(Q_flow=0) is the canonical adiabatic closure
+finite_resistance_ok = true
 overridable = ["Q_flow"]
 traps = ["K1", "K2"]
 [class.ledger]
@@ -424,6 +428,7 @@ ports = [{ name = "port", connector = "HeatPort", must_connect = true },
 optional = ["alpha", "T_ref"]
 required_values = { alpha = 0 }
 literal_ok = ["alpha"]
+finite_resistance_ok = true
 traps = ["K2"]
 [class.ledger]
 role = "boundary"
@@ -507,6 +512,7 @@ ports = [{ name = "flange_a", connector = "Flange", must_connect = true },
 mandatory = ["d", "useHeatPort"]
 required_values = { useHeatPort = true }   # P-08: required even when d = 0
 bounds = { d = "d >= 0" }
+finite_resistance_ok = true
 overridable = ["d"]
 traps = ["K1", "K3"]
 [class.ledger]
@@ -555,6 +561,7 @@ source = { file = "Mechanics/Translational/Sources/ConstantForce.mo", lines = "3
 ports = [{ name = "flange", connector = "Flange", must_connect = true },
          { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
 mandatory = ["f_constant", "useSupport"]
+force_source = true
 observables = { applied_force = "$.f_constant" }   # receipt never reports $.f (= -f_constant), trap T04
 traps = ["K1", "K5", "K6"]
 [class.ledger]
@@ -580,6 +587,7 @@ ports = [{ name = "flange", connector = "Flange", must_connect = true },
          { name = "f", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] },
          { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
 mandatory = ["useSupport"]
+force_source = true
 traps = ["K6"]
 [class.ledger]
 role = "boundary"
@@ -757,6 +765,7 @@ ports = [{ name = "flowPort", connector = "FlowPort", must_connect = true }]
 mandatory = ["medium", "constantAmbientPressure", "constantAmbientTemperature", "usePressureInput", "useTemperatureInput"]
 required_values = { usePressureInput = false, useTemperatureInput = false }
 datum = { constantAmbientPressure = "p_atm_fhf" }   # P-01: atmosphere = p_atm_fhf, reservoir tag = p_atm_fhf + dp_j
+reservoir_allowed = true
 traps = ["K1"]
 [class.ledger]
 role = "boundary"
@@ -780,6 +789,8 @@ status = "active"
 kind = "media"
 source = { file = "Thermal/FluidHeatFlow/Media/Water.mo", lines = "3-8" }
 fields = { rho = 995.6, cp = 4177.0, cv = 4177.0, lambda = 0.615, nu = 0.8e-6 }
+field_bounds = "value > 0"
+equal_fields = [["cp", "cv"]]
 notes = ["water at 30 degC, 1 bar; constant properties"]
 [class.ledger]
 role = "data"
@@ -921,7 +932,6 @@ status = "active"
 source = { file = "Blocks/Sources.mo", lines = "1378-1388" }
 ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
 mandatory = ["table", "offset", "startTime", "timeScale", "shiftTime"]
-optional = ["extrapolation"]
 literal_table = ["table"]   # literal numeric matrix only; CombiTimeTable/tableOnFile banned in A0
 literal_ok = ["table", "offset", "startTime", "timeScale", "shiftTime"]
 traps = ["K2", "K10"]
@@ -997,8 +1007,9 @@ ports = []
 inner_required = true
 mandatory = ["g", "p_ambient", "T_ambient"]
 optional = ["use_eps_Re", "dp_small", "energyDynamics", "massDynamics", "allowFlowReversal"]
-required_values = { energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+required_values = { energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", use_eps_Re = false }
 literal_ok = ["dp_small"]
+bounds = { dp_small = "dp_small > 0" }
 datum = { g = "g", p_ambient = "p_amb" }
 traps = ["K2", "K4", "K7", "K9"]
 [class.ledger]
@@ -1114,10 +1125,11 @@ status = "comparator"
 source = { file = "Fluid/Sources.mo", lines = "126-269" }
 ports = [{ name = "ports", connector = "FluidPort", must_connect = true, array = true }]
 mandatory = ["Medium", "nPorts", "use_p_in", "use_T_in", "p", "T"]
-required_values = { use_p_in = false, use_T_in = false }
+required_values = { nPorts = 1, use_p_in = false, use_T_in = false }
 literal_ok = ["nPorts"]
-redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater", "Modelica.Media.Air.SimpleAir"] }
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater"] }
 datum = { p = "p_amb" }
+reservoir_allowed = true
 traps = ["K2"]
 [class.ledger]
 role = "boundary"
@@ -1215,7 +1227,7 @@ ports = [{ name = "flange_a", connector = "Flange", type = "Flange_a", must_conn
 mandatory = ["n", "C_v", "R", "A", "V_0", "s_0", "e", "p_amb", "V_min", "V_max", "T_min", "T_max"]
 literal_ok = ["e"]
 datum = { p_amb = "p_amb" }   # P-02 DATUM-P-GAS
-bounds = { n = "n > 0", C_v = "C_v > 0", R = "R > 0", A = "A > 0", V_0 = "V_0 > 0", V_min = "V_min > 0 and V_min < V_0", V_max = "V_max > V_0", T_min = "T_min > 0", T_max = "T_max > T_min" }
+bounds = { n = "n > 0", C_v = "C_v > 0", R = "R > 0", A = "A > 0", V_0 = "V_0 > 0", e = "e == 1 or e == -1", V_min = "V_min > 0 and V_min < V_0", V_max = "V_max > V_0", T_min = "T_min > 0", T_max = "T_max > T_min" }
 init = { vars = ["T"], required = [["T"]], alias = { T = ["heatPort"] } }
 traps = ["K8"]
 [class.ledger]
