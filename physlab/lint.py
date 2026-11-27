@@ -1074,11 +1074,14 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
         for k, expr in row.get("bounds", {}).items():
             if k in cenv and lint.val(expr, cenv) is False:
                 add("B-04", "RF-BOUND", f"{name}: resolved {k}={cenv[k]:g} violates {expr}")
-    for ep, exists in lint.port_exists.items():  # B-05 effective conditional ports
+    for ep, exists in lint.port_exists.items():  # B-05 effective conditional ports & flattened component evidence
         comp, _, port = ep.partition(".")
         spec = lint.port_row(ep)[3]
         if flat and spec and spec.get("exists_if") and exists != (f"{comp}.{port}." in flat):
             add("B-05", "RF-PORT", f"conditional port {ep}: authored={exists}, flattened={not exists}")
+    for cname, cobj in pm.components.items():
+        if flat and not cobj.is_inner and f"{cname}." not in flat:
+            add("B-05", "RF-FLAT", f"component {cname} absent from flattened model")
     fatal = False
     for text in _messages(out):
         c = reg.classify_warning(text)

@@ -110,13 +110,16 @@ class LedgerMath(unittest.TestCase):
                                    array_size=None)
         parsed = SimpleNamespace(components=[conductor], connections=[])
         cols = {"time": [0., 1.], "link.port_a.Q_flow": [-1., -1.],
-                "link.port_b.Q_flow": [1., 1.], "link.port_a.T": [310., 310.], "link.port_b.T": [290., 290.]}
-        report = evaluate_ledger(parsed, FixtureRegistry(), cols)
+                "link.port_b.Q_flow": [1., 1.], "link.Q_flow": [-1., -1.],
+                "link.port_a.T": [310., 310.], "link.port_b.T": [290., 290.]}
+        reg = registry_for_tests()
+        report = evaluate_ledger(parsed, reg, cols)
         self.assertEqual(report["refusal"], "RF-LEDGER-ENTROPY")
         # S1 regression: long horizon (1e5 s) must not hide a pointwise negative sigma (W/K).
         long_cols = {"time": [0., 5e4, 1e5], "link.port_a.Q_flow": [1., 1., -0.5],
-                     "link.port_b.Q_flow": [-1., -1., 0.5], "link.port_a.T": [310., 310., 310.], "link.port_b.T": [290., 290., 290.]}
-        self.assertEqual(evaluate_ledger(parsed, FixtureRegistry(), long_cols)["refusal"], "RF-LEDGER-ENTROPY")
+                     "link.port_b.Q_flow": [-1., -1., 0.5], "link.Q_flow": [1., 1., -0.5],
+                     "link.port_a.T": [310., 310., 310.], "link.port_b.T": [290., 290., 290.]}
+        self.assertEqual(evaluate_ledger(parsed, reg, long_cols)["refusal"], "RF-LEDGER-ENTROPY")
 
     def test_canonical_digest_and_force_sign(self):
         a = {"schema": "mp-receipt/1", "answer": 3.125, "created_at": "ignored"}
@@ -130,7 +133,7 @@ class LedgerMath(unittest.TestCase):
             self.assertEqual(json.loads(path.read_bytes())["receipt_sha256"], digest)
         parsed = fixture_parse(FIXTURES / "B2_FiniteWallFreeMotion.mo")
         parsed.trace["observables"] = [{"name": "force", "unit": "N", "expr": "preload.f"}]
-        observed = evaluate_observables(parsed, FixtureRegistry(), {"time": [0.], "preload.f": [200.]},
+        observed = evaluate_observables(parsed, registry_for_tests(), {"time": [0.], "preload.f": [200.]},
                                         {"preload.f_constant": -200.})
         self.assertEqual(observed["force"]["values"], [-200.])
 

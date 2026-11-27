@@ -562,7 +562,7 @@ ports = [{ name = "flange", connector = "Flange", must_connect = true },
          { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
 mandatory = ["f_constant", "useSupport"]
 force_source = true
-observables = { applied_force = "$.f_constant" }   # receipt never reports $.f (= -f_constant), trap T04
+observables = { applied_force = "$.f_constant", f = "$.f_constant" }   # receipt never reports $.f (= -f_constant), trap T04
 traps = ["K1", "K5", "K6"]
 [class.ledger]
 role = "boundary"
@@ -658,7 +658,7 @@ W_amb = { hydraulic = "$.pAmbient * delta($.m) / $.medium.rho" }
 W_exp = "0"
 D = "0"
 U_unacc = "0"
-sigma = "pos($.flowPort.m_flow) * $.medium.cp * ($.flowPort.h / ($.medium.cp * $.T) - 1 - ln($.flowPort.h / ($.medium.cp * $.T)))"
+sigma = "pos($.flowPort.m_flow) * $.medium.cp * ($.T_port / $.T - 1 - ln($.T_port / $.T))"
 mass = "$.m"
 
 [[class]]
@@ -688,7 +688,7 @@ W_amb = "0"
 W_exp = "0"
 D = "$.dp * $.V_flow"
 U_unacc = "(1 - $.frictionLoss) * $.dp * $.V_flow"
-sigma = "abs($.flowPort_a.m_flow) * $.medium.cp * ln($.T / upwind($.V_flow, $.T_a, $.T_b))"
+sigma = "$.frictionLoss * $.dp * $.V_flow / $.T + abs($.flowPort_a.m_flow) * $.medium.cp * (upwind($.V_flow, $.T_a, $.T_b) / $.T - 1 - ln(upwind($.V_flow, $.T_a, $.T_b) / $.T))"
 mass = "0"
 
 [[class]]
@@ -714,15 +714,15 @@ init = { vars = ["T"], required = [], alias = { T = ["heatPort"] }, param_fixed 
 traps = ["K1", "K2", "K3", "K9", "T23"]
 [class.ledger]
 role = "transfer"
-E = "$.m * $.medium.cv * $.T"
-S = "$.m * $.medium.cv * ln($.T)"
+E = "$.m * $.medium.cp * $.T"
+S = "$.m * $.medium.cp * ln($.T)"
 W_in = "0"
 S_in = "0"
 W_amb = "0"
 W_exp = { hydraulic = "integral($.medium.rho * $.g * $.h_g * $.V_flow)" }
 D = "$.pressureDrop * $.V_flow"
 U_unacc = "(1 - $.frictionLoss) * $.pressureDrop * $.V_flow"
-sigma = "$.Q_friction / $.T + abs($.flowPort_a.m_flow) * $.medium.cp * (upwind($.V_flow, $.T_a, $.T_b) / $.T - 1 - ln(upwind($.V_flow, $.T_a, $.T_b) / $.T))"
+sigma = "$.frictionLoss * $.pressureDrop * $.V_flow / $.T + abs($.flowPort_a.m_flow) * $.medium.cp * (upwind($.V_flow, $.T_a, $.T_b) / $.T - 1 - ln(upwind($.V_flow, $.T_a, $.T_b) / $.T))"
 mass = "$.m"
 
 [[class]]
@@ -751,7 +751,7 @@ W_amb = "0"
 W_exp = "0"
 D = "0"
 U_unacc = "0"
-sigma = "pos($.flowPort.m_flow) * $.medium.cp * ($.flowPort.h / ($.medium.cp * $.T) - 1 - ln($.flowPort.h / ($.medium.cp * $.T)))"
+sigma = "pos($.flowPort.m_flow) * $.medium.cp * ($.T_port / $.T - 1 - ln($.T_port / $.T))"
 mass = "$.medium.rho * $.A * $.s"
 
 [[class]]

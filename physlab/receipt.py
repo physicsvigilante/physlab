@@ -191,7 +191,9 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
     path = Path(mo_path).resolve()
     registry = registry if registry is not None else load_registry()
     lesson = lesson_fidelity if lesson_fidelity in {"verified", "failed"} else "pending_review"
-    receipt = dict(schema="mp-receipt/1", tier="V", verdict_physical="refused", verdict_lesson=lesson,
+    receipt = dict(schema="mp-receipt/1", tier="V",
+                   tier_definition="Verified point trajectory: passed G-lint, 10x refinement and G-ledger closure; not certified.",
+                   verdict_physical="refused", verdict_lesson=lesson,
                    verdict="refused", refusal=None, toolchain={}, model={"file": path.name, "profile": profile},
                    constants_echo={}, overrides=[], lint={}, messages=[], run={}, refinement={},
                    ledger={}, observables={}, answers=[])
@@ -314,6 +316,17 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         receipt["refinement"] = evaluate_refinement(frames[0][0], frames[1][0], checks, rtol=rtol)
         if receipt["run"]["base"]["termination"]["reason"] != receipt["run"]["refined"]["termination"]["reason"]:
             receipt["refinement"].update(ok=False, verdict="fail", refusal="RF-REFINEMENT")
+        # S6 (§4.3): ledger residual must not grow beyond absolute + rounding floor under 10x refinement.
+        if ledgers["base"].get("ok") and ledgers["refined"].get("ok"):
+            def _grew(b, r, floor):
+                return r["max_abs_residual"] > max(b["max_abs_residual"] * 1.1, floor + 1e-10 * r["scale"])
+            grew = (any(_grew(ledgers["base"]["first_law"][f], ledgers["refined"]["first_law"][f], 1e-4)
+                        for f in ("thermal", "mechanical", "hydraulic", "combined"))
+                    or _grew(ledgers["base"]["second_law"]["closure"], ledgers["refined"]["second_law"]["closure"], 1e-7)
+                    or _grew(ledgers["base"]["mass"]["global"], ledgers["refined"]["mass"]["global"], 1e-7))
+            receipt["refinement"]["ledger_non_growing"] = not grew
+            if grew:
+                receipt["refinement"].update(ok=False, verdict="fail", refusal="RF-REFINEMENT")
         receipt["constants_echo"] = {k: v for k, v in init.items()
             if k in {"g", "g_acc", "p_amb", "p_atm_fhf", "system.p_ambient", "system.g"}
             or k.endswith((".medium.rho", ".medium.cp", ".medium.cv", ".medium.nu", ".medium.lambda", ".medium.R_s"))}
