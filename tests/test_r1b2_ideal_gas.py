@@ -452,7 +452,7 @@ class IdealGasQualification(unittest.TestCase):
                 tau = 1/(G*(1/capacity+1/liquid))
                 exhaustion = -capacity/G * math.log1p(-latent/(capacity*(T0-Tm)))
                 v0 = 25 * 8.314 * T0 / 2e5
-                stop = exhaustion + 5*tau
+                stop = float(math.ceil(exhaustion + 5*tau))
                 _, runs = self.qualify(model, stop=stop, shortest=min(tau, exhaustion), intervals=1000)
                 for label, f in runs.items():
                     times = f["time"]
