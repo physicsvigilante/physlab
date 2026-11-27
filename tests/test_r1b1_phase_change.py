@@ -101,26 +101,26 @@ class PhaseChangeQualification(unittest.TestCase):
         return receipt, cols, events
 
     def accept_protocol_grid(self, name, cols, key, exact_fn, unit, metrics, r=R_EXACT, scale=None, n_pts=201):
-        """Protocol §1: evaluate oracle on endpoints, both event sides, and n_pts equally spaced points per smooth span."""
+        """Protocol §1: evaluate oracle on endpoints, both event sides, and 201 interior points per smooth span."""
         t, y = cols["time"], cols[key]
         splits = [i for i in range(1, len(t)) if t[i] == t[i - 1]]
         spans = list(zip([0, *splits], [*splits, len(t)]))
         sim_vals, exact_vals = [], []
-        for lo, hi in spans:
+        for span_i, (lo, hi) in enumerate(spans):
             t0, t1 = t[lo], t[hi - 1]
             # Endpoints + both event sides
             for idx in (lo, hi - 1):
                 sim_vals.append(y[idx])
-                exact_vals.append(exact_fn(t[idx], idx))
+                exact_vals.append(exact_fn(t[idx], span_i))
             if t1 > t0:
                 j = lo
-                for k in range(1, n_pts - 1):
-                    tk = t0 + (t1 - t0) * k / (n_pts - 1)
+                for k in range(1, n_pts + 1):
+                    tk = t0 + (t1 - t0) * k / (n_pts + 1)
                     while j + 1 < hi - 1 and t[j + 1] < tk:
                         j += 1
                     w = (tk - t[j]) / (t[j + 1] - t[j]) if t[j + 1] > t[j] else 0.0
                     sim_vals.append(y[j] + w * (y[j + 1] - y[j]))
-                    exact_vals.append(exact_fn(tk, None))
+                    exact_vals.append(exact_fn(tk, span_i))
         return self.accept(name, sim_vals, exact_vals, unit, metrics, r=r, scale=scale)
 
     def accept(self, name, simulated, exact, unit, metrics, r=R_EXACT, scale=None):
@@ -212,7 +212,9 @@ class PhaseChangeQualification(unittest.TestCase):
         h_fn = lambda x, _i: -2100.0 + 100.0 * min(x, 380.0) - 100.0 * max(x - 380.0, 0.0)
         for tag, c in (("base", base_cols), ("refined", cols)):
             self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", h_fn, "J", metrics)
-            self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, i: temperature(h_fn(x, i)), "K", metrics)
+            self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, s: temperature(h_fn(x, s)), "K", metrics)
+            self.accept_protocol_grid(f"f_grid_{tag}", c, "pcm.f_liq", lambda x, s: fraction(h_fn(x, s)), "1", metrics)
+            self.accept_protocol_grid(f"q_grid_{tag}_w", c, "pcm.port.Q_flow", lambda x, s: 100.0 if s < 3 else -100.0, "W", metrics)
         # Signed fluxes on both sides of the reversal: +100 W into the store, then -100 W.
         sides = [i for i in range(1, len(t)) if t[i] == t[i - 1] and abs(t[i] - 380.0) < 1e-3]
         self.assertEqual(len(sides), 1)
@@ -247,7 +249,9 @@ class PhaseChangeQualification(unittest.TestCase):
         h_fn = lambda x, _i: J / 2 + 100.0 * min(x, 60.0) - 100.0 * max(x - 60.0, 0.0)
         for tag, c in (("base", base_cols), ("refined", cols)):
             self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", h_fn, "J", metrics)
-            self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, i: temperature(h_fn(x, i)), "K", metrics)
+            self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, s: temperature(h_fn(x, s)), "K", metrics)
+            self.accept_protocol_grid(f"f_grid_{tag}", c, "pcm.f_liq", lambda x, s: fraction(h_fn(x, s)), "1", metrics)
+            self.accept_protocol_grid(f"q_grid_{tag}_w", c, "pcm.port.Q_flow", lambda x, s: 100.0 if s < 1 else -100.0, "W", metrics)
         # Reversal inside the plateau leaves T = T_m on both sides and flips df/dt from +1/334 to -1/334 s^-1.
         i = next(k for k in range(1, len(t)) if t[k] == t[k - 1] and abs(t[k] - 60.0) < 1e-3)
         self.assertLessEqual(max(abs(temp[i - 1] - T_M), abs(temp[i] - T_M)), FLOOR["K"])
@@ -294,9 +298,13 @@ class PhaseChangeQualification(unittest.TestCase):
                 self.accept_events(base_events, [167.0], {})
                 for tag, c in (("base", base_cols), ("refined", cols)):
                     self.accept_protocol_grid(f"H1_grid_{tag}_j", c, "pcm1.H",
-                        lambda x, _i: J / 2 + 100.0 * x if x <= 167.0 else J + C_L * theta(max(x - 167.0, 0.0)), "J", metrics)
+                        lambda x, _s: J / 2 + 100.0 * x if x <= 167.0 else J + C_L * theta(max(x - 167.0, 0.0)), "J", metrics)
+                    self.accept_protocol_grid(f"T1_grid_{tag}_k", c, "pcm1.T",
+                        lambda x, _s: T_M + theta(max(x - 167.0, 0.0)), "K", metrics)
                     self.accept_protocol_grid(f"H2_grid_{tag}_j", c, "pcm2.H",
-                        lambda x, _i: h2_exact(max(x - 167.0, 0.0)), "J", metrics, scale=max(h2_exact(100.0) - J / 3, 1.0))
+                        lambda x, _s: h2_exact(max(x - 167.0, 0.0)), "J", metrics, scale=max(h2_exact(100.0) - J / 3, 1.0))
+                    self.accept_protocol_grid(f"q12_grid_{tag}_w", c, "link_12.Q_flow",
+                        lambda x, _s: g12 * theta(max(x - 167.0, 0.0)), "W", metrics, scale=g12 * theta(100.0))
                 # Before exhaustion: both reservoir fluxes nonzero and summing to +100 W, zero inter-store flux.
                 self.accept("pre_hot_flux_err_w", [qh[i] for i in pre], [120.0] * len(pre), "W", metrics, scale=120.0)
                 self.accept("pre_cold_flux_err_w", [qc[i] for i in pre], [20.0] * len(pre), "W", metrics, scale=20.0)
@@ -342,8 +350,11 @@ class PhaseChangeQualification(unittest.TestCase):
                 self.accept("q_err_w", q, [-2.0 * (temperature(x) - T_M) for x in h_exact], "W", metrics)
                 base_cols, _ = self._last_base
                 for tag, c in (("base", base_cols), ("refined", cols)):
-                    self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H",
-                        lambda x, _i: edge + (h0 - edge) * math.exp(-x / tau), "J", metrics)
+                    h_p3 = lambda x, _s: edge + (h0 - edge) * math.exp(-x / tau)
+                    self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", h_p3, "J", metrics)
+                    self.accept_protocol_grid(f"T_grid_{tag}_k", c, "pcm.T", lambda x, s: temperature(h_p3(x, s)), "K", metrics)
+                    self.accept_protocol_grid(f"q_grid_{tag}_w", c, "pcm.port.Q_flow",
+                        lambda x, s: -2.0 * (temperature(h_p3(x, s)) - T_M), "W", metrics)
                 if below:
                     metrics["H_max_j"] = max(h)
                     self.assertLessEqual(metrics["H_max_j"], 1e-6)
@@ -386,8 +397,14 @@ class PhaseChangeQualification(unittest.TestCase):
                     vs = -(4.0 / w) * math.exp(-decay * s) * math.sin(w * s)
                     return J / 2 + (4.0 - (0.5 * 2.0 * vs * vs + 0.5 * 8.0 * xs * xs)) + q_in * s
                 for tag, c in (("base", base_cols), ("refined", cols)):
+                    self.accept_protocol_grid(f"x_grid_{tag}_m", c, "body.s",
+                        lambda s, _i: math.exp(-decay * s) * (math.cos(w * s) + decay / w * math.sin(w * s)), "m", metrics)
+                    self.accept_protocol_grid(f"v_grid_{tag}_m_s", c, "body.v",
+                        lambda s, _i: -(4.0 / w) * math.exp(-decay * s) * math.sin(w * s), "m/s", metrics)
                     self.accept_protocol_grid(f"H_grid_{tag}_j", c, "pcm.H", _h_x1, "J", metrics,
                                               scale=max(4.0 + abs(q_in) * 20.0, 4.0))
+                    self.accept_protocol_grid(f"q_leak_grid_{tag}_w", c, "leak.Q_flow",
+                        lambda _s, _i: -q_in, "W", metrics, scale=max(abs(q_in), 1.0))
                 self.accept("leak_flux_err_w", q_leak, [-q_in] * len(t), "W", metrics, scale=max(abs(q_in), 1.0))
                 metrics["plateau_T_max_dev_k"] = max(abs(y - T_M) for y in temp)
                 self.assertLessEqual(metrics["plateau_T_max_dev_k"], FLOOR["K"])
