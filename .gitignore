@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Isolated OpenModelica scratch & runtime outputs
+.physlab_tmp/
+*.exe
+*.o
+*.c
+*.h
+*.makefile
+*.libs
+*.log
+*.json.tmp
+*_res.csv
+*_res.mat
+*_init.xml
+*_info.json
+*.fmu
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
