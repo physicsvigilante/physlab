@@ -1,0 +1,1292 @@
+# physlab Wave-1 registry (schema 1): the single source of physics knowledge for G-lint and G-ledger.
+# Python (registry.py / lint.py / ledger.py) holds zero MSL class names; every rule below is data.
+# Reconciled per docs/r0/development-plan.md §3 (P-01..P-14) and §4.1, and docs/r1a_runtime_findings.md.
+#
+# Row conventions
+#   status        : active | comparator | pack | inactive (lint admits comparator only under profile
+#                   "comparator", pack only with allow_pack=True, never inactive).
+#   ports         : name, connector (registry connector name), must_connect, exists_if (modifier expr),
+#                   driven_by_tier (signal inputs), array (port is an array, e.g. Fluid `ports`).
+#   mandatory     : modifiers that must be authored.   optional : further admitted modifiers.
+#   required_values: if authored, must equal this value (also mandatory when listed in `mandatory`).
+#   banned        : { modifier = "<expr that is true when the authored value is banned>" }.
+#   banned_modifiers: modifiers that may never be authored.  final_required: must be authored as `final`.
+#   required_if   : [{ when = expr, require = expr }] over the instance's evaluated modifiers.
+#   literal_ok    : modifiers that may carry a bare numeric literal (all other numbers via traced params).
+#   bounds        : A-08 / B-04 expressions over the instance env; bound_waivers = { key = "<trace tag>" }.
+#   init          : vars (fixed/initial-equation admissible), required (groups owned exactly once unless
+#                   exempt by A-11b), alias (var -> ports whose potential it equals), param_fixed (var -> flag).
+#   datum         : { modifier = role } with role in g | p_atm_fhf | p_amb (A-09).
+#   ledger        : role + E, S, W_in, S_in, W_amb, W_exp, D, U_unacc, sigma (+ mass). "$." is the instance
+#                   prefix; integral/stieltjes/delta are event-split quadratures (registry.eval_expr).
+#                   Multi-family terms are inline tables { thermal = ..., hydraulic = ... }.
+#                   For storage rows `mass` is stored mass; for boundary rows it is cumulative mass delivered.
+
+[meta]
+schema = 1
+msl_version = "4.1.0"
+omc_version = "1.27.1"
+omc_sha256 = "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5"
+msl_archive_sha256 = "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6"
+active_wave = 1
+profiles = ["teach", "comparator"]
+max_bytes = 65536
+n_max = 200
+
+[meta.lex]
+# A0-02 custody tokens (identifiers, dotted-path prefixes and string-literal substrings) -> RF-CUSTODY.
+banned_tokens = ["external", "ExternalObject", "tableOnFile", "fileName", "loadResource", "CombiTimeTable",
+                 "CombiTable1D", "CombiTable1Ds", "CombiTable2D", "CombiTable2Ds", "setState_psX",
+                 "Modelica.Utilities", "ModelicaServices", "Modelica.Blocks.Tables"]
+banned_string_fragments = ["modelica://", "file://", "loadResource", ".csv\"", ".mat\"", ".txt\"", ".dll\"", ".so\""]
+# A0-03 structural keywords -> RF-STRUCTURE.
+banned_keywords = ["function", "algorithm", "when", "connector", "package", "record", "block", "class", "type",
+                   "operator", "extends", "import", "replaceable", "outer", "encapsulated", "partial",
+                   "expandable", "stream", "flow", "protected", "constant", "reinit", "pre", "edge", "sample",
+                   "assert", "terminate", "noEvent", "smooth", "delay", "homotopy", "cardinality", "Clock",
+                   "while", "elsewhen", "discrete", "input", "public", "inStream", "actualStream"]
+uses_exact = 'uses(Modelica(version="4.1.0"))'
+annotations = ["experiment", "Documentation", "__multiphysics", "uses", "Icon", "Diagram", "Placement", "Line"]
+experiment_keys = ["StartTime", "StopTime", "Interval", "Tolerance"]
+var_attributes = ["start", "fixed", "nominal", "displayUnit"]
+
+[meta.expr]
+# A-06a admitted names inside parameter expressions (beyond traced top-level parameters).
+constants = { "Modelica.Constants.pi" = "pi", "Modelica.Constants.sigma" = "sigma", "Modelica.Constants.R" = "R" }
+functions = { sqrt = "sqrt", exp = "exp", log = "log", abs = "abs", min = "min", max = "max", "Modelica.Math.log" = "log", "Modelica.Math.exp" = "exp" }
+enum_prefixes = ["Modelica.Fluid.Types.Dynamics.", "Modelica.Fluid.Types.CvTypes.", "Modelica.Blocks.Types.Extrapolation."]
+banned_constants = ["Modelica.Constants.g_n", "g_n"]
+param_types = ["Real", "Integer", "Boolean", "String"]
+param_type_prefixes = ["Modelica.Units.SI."]
+
+# A-12b traced-unit table: unit = [scale, offset, SI dimension];  SI(value) = value*scale + offset.
+[units]
+"1" = [1.0, 0.0, "1"]
+K = [1.0, 0.0, "K"]
+degC = [1.0, 273.15, "K"]
+Pa = [1.0, 0.0, "Pa"]
+kPa = [1e3, 0.0, "Pa"]
+MPa = [1e6, 0.0, "Pa"]
+bar = [1e5, 0.0, "Pa"]
+m = [1.0, 0.0, "m"]
+km = [1e3, 0.0, "m"]
+cm = [1e-2, 0.0, "m"]
+mm = [1e-3, 0.0, "m"]
+m2 = [1.0, 0.0, "m2"]
+cm2 = [1e-4, 0.0, "m2"]
+mm2 = [1e-6, 0.0, "m2"]
+m3 = [1.0, 0.0, "m3"]
+L = [1e-3, 0.0, "m3"]
+mL = [1e-6, 0.0, "m3"]
+cm3 = [1e-6, 0.0, "m3"]
+kg = [1.0, 0.0, "kg"]
+g = [1e-3, 0.0, "kg"]
+s = [1.0, 0.0, "s"]
+min = [60.0, 0.0, "s"]
+h = [3600.0, 0.0, "s"]
+Hz = [1.0, 0.0, "Hz"]
+W = [1.0, 0.0, "W"]
+kW = [1e3, 0.0, "W"]
+J = [1.0, 0.0, "J"]
+kJ = [1e3, 0.0, "J"]
+"J/K" = [1.0, 0.0, "J/K"]
+"kJ/K" = [1e3, 0.0, "J/K"]
+"W/K" = [1.0, 0.0, "W/K"]
+N = [1.0, 0.0, "N"]
+kN = [1e3, 0.0, "N"]
+"N/m" = [1.0, 0.0, "N/m"]
+"kN/m" = [1e3, 0.0, "N/m"]
+"N.s/m" = [1.0, 0.0, "N.s/m"]
+"m/s" = [1.0, 0.0, "m/s"]
+"m/s2" = [1.0, 0.0, "m/s2"]
+"kg/m3" = [1.0, 0.0, "kg/m3"]
+"m3/s" = [1.0, 0.0, "m3/s"]
+"L/s" = [1e-3, 0.0, "m3/s"]
+"L/min" = [1.6666666666666667e-5, 0.0, "m3/s"]
+"kg/s" = [1.0, 0.0, "kg/s"]
+"J/(kg.K)" = [1.0, 0.0, "J/(kg.K)"]
+"kJ/(kg.K)" = [1e3, 0.0, "J/(kg.K)"]
+"J/(mol.K)" = [1.0, 0.0, "J/(mol.K)"]
+mol = [1.0, 0.0, "mol"]
+"m2/s" = [1.0, 0.0, "m2/s"]
+"W/(m.K)" = [1.0, 0.0, "W/(m.K)"]
+"J/kg" = [1.0, 0.0, "J/kg"]
+"kJ/kg" = [1e3, 0.0, "J/kg"]
+
+# SI type (last path segment of Modelica.Units.SI.*) -> dimension, for the A-12b dimension check.
+[si_types]
+Temperature = "K"
+Pressure = "Pa"
+AbsolutePressure = "Pa"
+Mass = "kg"
+Length = "m"
+Position = "m"
+Height = "m"
+Distance = "m"
+Diameter = "m"
+Radius = "m"
+Area = "m2"
+Volume = "m3"
+Time = "s"
+Frequency = "Hz"
+HeatCapacity = "J/K"
+ThermalConductance = "W/K"
+HeatFlowRate = "W"
+Power = "W"
+Energy = "J"
+Force = "N"
+Velocity = "m/s"
+Acceleration = "m/s2"
+TranslationalSpringConstant = "N/m"
+TranslationalDampingConstant = "N.s/m"
+Density = "kg/m3"
+VolumeFlowRate = "m3/s"
+MassFlowRate = "kg/s"
+SpecificHeatCapacity = "J/(kg.K)"
+AmountOfSubstance = "mol"
+MolarHeatCapacity = "J/(mol.K)"
+KinematicViscosity = "m2/s"
+ThermalConductivity = "W/(m.K)"
+SpecificEnthalpy = "J/kg"
+SpecificEnergy = "J/kg"
+
+# ------------------------------------------------------------------ connectors
+[[connector]]
+name = "HeatPort"
+path = "Modelica.Thermal.HeatTransfer.Interfaces.HeatPort"
+family = "thermal"
+status = "active"
+potential = ["T"]
+flow = ["Q_flow"]
+power_in = "integral($.Q_flow)"
+entropy_in = "integral($.Q_flow / $.T)"
+
+[[connector]]
+name = "Flange"
+path = "Modelica.Mechanics.Translational.Interfaces.Flange"
+family = "translational"
+status = "active"
+potential = ["s"]
+flow = ["f"]
+power_in = "stieltjes($.f, $.s)"
+
+[[connector]]
+name = "FlowPort"
+path = "Modelica.Thermal.FluidHeatFlow.Interfaces.FlowPort"
+family = "fhf"
+status = "active"
+potential = ["p", "h"]
+flow = ["m_flow", "H_flow"]
+same_param = ["medium"]
+power_in = { hydraulic = "integral($.p * $.m_flow / $.medium.rho)", thermal = "integral($.H_flow)" }
+
+[[connector]]
+name = "FluidPort"
+path = "Modelica.Fluid.Interfaces.FluidPort"
+family = "fluid"
+status = "comparator"
+potential = ["p"]
+flow = ["m_flow"]
+same_param = ["Medium"]
+power_in = { hydraulic = "integral($.p * $.m_flow / 995.586)" }
+
+[[connector]]
+name = "RealInput"
+path = "Modelica.Blocks.Interfaces.RealInput"
+family = "signal"
+direction = "input"
+status = "active"
+potential = []
+flow = []
+
+[[connector]]
+name = "RealOutput"
+path = "Modelica.Blocks.Interfaces.RealOutput"
+family = "signal"
+direction = "output"
+status = "active"
+potential = []
+flow = []
+
+# Inactive Wave-3 seam connectors (data only; zero rule-logic change for scalar-connector domains).
+[[connector]]
+name = "Pin"
+path = "Modelica.Electrical.Analog.Interfaces.Pin"
+family = "electrical"
+status = "inactive"
+potential = ["v"]
+flow = ["i"]
+power_in = "integral($.v * $.i)"
+
+[[connector]]
+name = "Rotational.Flange"
+path = "Modelica.Mechanics.Rotational.Interfaces.Flange"
+family = "rotational"
+status = "inactive"
+potential = ["phi"]
+flow = ["tau"]
+power_in = "stieltjes($.tau, $.phi)"
+
+[[connector]]
+name = "MagneticPort"
+path = "Modelica.Magnetic.FluxTubes.Interfaces.MagneticPort"
+family = "magnetic"
+status = "inactive"
+potential = ["V_m"]
+flow = ["Phi"]
+power_in = "stieltjes($.V_m, $.Phi)"
+
+# ================================================================== Tier H: Thermal.HeatTransfer (8)
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Components.HeatCapacitor"
+id = "W1-H01"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Components/HeatCapacitor.mo", lines = "3,5,9,14-16" }
+ports = [{ name = "port", connector = "HeatPort", must_connect = true }]
+mandatory = ["C"]
+bounds = { C = "C > 0" }
+overridable = ["C"]
+init = { vars = ["T"], required = [["T"]], alias = { T = ["port"] } }
+traps = ["K1", "K4"]
+[class.ledger]
+role = "storage"
+E = "$.C * $.T"
+S = "$.C * ln($.T)"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Components.ThermalConductor"
+id = "W1-H02"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Components/ThermalConductor.mo", lines = "4-5,9" }
+ports = [{ name = "port_a", connector = "HeatPort", must_connect = true },
+         { name = "port_b", connector = "HeatPort", must_connect = true }]
+mandatory = ["G"]
+bounds = { G = "G >= 0" }   # P-08: zero-coefficient controls admitted; stranded nodes caught by B-07
+overridable = ["G"]
+traps = ["K1"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "$.Q_flow * (1 / $.port_b.T - 1 / $.port_a.T)"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Components.Convection"
+id = "W1-H03"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Components/Convection.mo", lines = "4-6,12-20" }
+ports = [{ name = "solid", connector = "HeatPort", must_connect = true },
+         { name = "fluid", connector = "HeatPort", must_connect = true },
+         { name = "Gc", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
+traps = ["K1"]
+notes = ["Gc is a RealInput (h*A) driven by a tier-B source, not a parameter"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "$.Q_flow * (1 / $.fluid.T - 1 / $.solid.T)"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Components.BodyRadiation"
+id = "W1-H04"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Components/BodyRadiation.mo", lines = "4,7" }
+ports = [{ name = "port_a", connector = "HeatPort", must_connect = true },
+         { name = "port_b", connector = "HeatPort", must_connect = true }]
+mandatory = ["Gr"]
+bounds = { Gr = "Gr >= 0" }
+overridable = ["Gr"]
+traps = ["K1"]
+notes = ["Gr is an effective area in m2 (e.g. A/(1/e1+1/e2-1)), not an emissivity"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "$.Q_flow * (1 / $.port_b.T - 1 / $.port_a.T)"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Sources.FixedTemperature"
+id = "W1-H05"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Sources/FixedTemperature.mo", lines = "4-5,8" }
+ports = [{ name = "port", connector = "HeatPort", must_connect = true }]
+mandatory = ["T"]
+bounds = { T = "T >= 150" }
+bound_waivers = { T = "cryogenic" }
+ideal_boundary = true
+overridable = ["T"]
+traps = ["K1"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.port.Q_flow)"
+S_in = "integral(-$.port.Q_flow / $.port.T)"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Sources.PrescribedTemperature"
+id = "W1-H06"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Sources/PrescribedTemperature.mo", lines = "5,7,10" }
+ports = [{ name = "port", connector = "HeatPort", must_connect = true },
+         { name = "T", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
+ideal_boundary = true
+traps = ["K1"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.port.Q_flow)"
+S_in = "integral(-$.port.Q_flow / $.port.T)"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Sources.FixedHeatFlow"
+id = "W1-H07"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Sources/FixedHeatFlow.mo", lines = "3,5,7,12" }
+ports = [{ name = "port", connector = "HeatPort", must_connect = true }]
+mandatory = ["Q_flow"]
+optional = ["alpha", "T_ref"]
+required_values = { alpha = 0 }
+literal_ok = ["alpha", "Q_flow"]   # FixedHeatFlow(Q_flow=0) is the canonical adiabatic closure
+overridable = ["Q_flow"]
+traps = ["K1", "K2"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.port.Q_flow)"
+S_in = "integral(-$.port.Q_flow / $.port.T)"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Thermal.HeatTransfer.Sources.PrescribedHeatFlow"
+id = "W1-H08"
+tier = "H"
+wave = 1
+status = "active"
+source = { file = "Thermal/HeatTransfer/Sources/PrescribedHeatFlow.mo", lines = "3,5,7,12,15" }
+ports = [{ name = "port", connector = "HeatPort", must_connect = true },
+         { name = "Q_flow", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
+optional = ["alpha", "T_ref"]
+required_values = { alpha = 0 }
+literal_ok = ["alpha"]
+traps = ["K2"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.port.Q_flow)"
+S_in = "integral(-$.port.Q_flow / $.port.T)"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+# ================================================================== Tier M: Mechanics.Translational (7)
+[[class]]
+path = "Modelica.Mechanics.Translational.Components.Mass"
+id = "W1-M01"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Components/Mass.mo", lines = "3,6-8,13-15" }
+ports = [{ name = "flange_a", connector = "Flange", must_connect = false },
+         { name = "flange_b", connector = "Flange", must_connect = false }]
+must_connect_any = ["flange_a", "flange_b"]
+rigid = [["flange_a", "flange_b"]]
+mandatory = ["m"]
+optional = ["L"]
+literal_ok = ["L"]
+bounds = { m = "m > 0" }
+overridable = ["m"]
+init = { vars = ["s", "v"], required = [["s"], ["v"]], alias = { s = ["flange_a", "flange_b"], v = ["flange_a", "flange_b"] } }
+traps = ["K1", "K4"]
+[class.ledger]
+role = "storage"
+E = "0.5 * $.m * $.v ** 2"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Mechanics.Translational.Components.Spring"
+id = "W1-M02"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Components/Spring.mo", lines = "4,6,9" }
+ports = [{ name = "flange_a", connector = "Flange", must_connect = true },
+         { name = "flange_b", connector = "Flange", must_connect = true }]
+mandatory = ["c", "s_rel0"]
+literal_ok = ["s_rel0"]
+bounds = { c = "c >= 0" }   # P-08
+overridable = ["c"]
+traps = ["K1", "K2"]
+[class.ledger]
+role = "storage"
+E = "0.5 * $.c * ($.s_rel - $.s_rel0) ** 2"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Mechanics.Translational.Components.Damper"
+id = "W1-M03"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Components/Damper.mo", lines = "4,6-7,9-10" }
+ports = [{ name = "flange_a", connector = "Flange", must_connect = true },
+         { name = "flange_b", connector = "Flange", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["d", "useHeatPort"]
+required_values = { useHeatPort = true }   # P-08: required even when d = 0
+bounds = { d = "d >= 0" }
+overridable = ["d"]
+traps = ["K1", "K3"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.lossPower"
+U_unacc = "0"
+sigma = "$.lossPower / $.heatPort.T"
+
+[[class]]
+path = "Modelica.Mechanics.Translational.Components.Fixed"
+id = "W1-M04"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Components/Fixed.mo", lines = "3,9" }
+ports = [{ name = "flange", connector = "Flange", must_connect = true }]
+mandatory = ["s0"]
+literal_ok = ["s0"]
+ideal_boundary = true
+traps = ["K2"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Mechanics.Translational.Sources.ConstantForce"
+id = "W1-M05"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Sources/ConstantForce.mo", lines = "3-4,7" }
+ports = [{ name = "flange", connector = "Flange", must_connect = true },
+         { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
+mandatory = ["f_constant", "useSupport"]
+observables = { applied_force = "$.f_constant" }   # receipt never reports $.f (= -f_constant), trap T04
+traps = ["K1", "K5", "K6"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "$.f_constant * delta($.s)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Mechanics.Translational.Sources.Force"
+id = "W1-M06"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Sources/Force.mo", lines = "4-5,10" }
+ports = [{ name = "flange", connector = "Flange", must_connect = true },
+         { name = "f", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] },
+         { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
+mandatory = ["useSupport"]
+traps = ["K6"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "stieltjes($.f, $.flange.s)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Mechanics.Translational.Sources.Position"
+id = "W1-M07"
+tier = "M"
+wave = 1
+status = "active"
+source = { file = "Mechanics/Translational/Sources/Position.mo", lines = "7,10,13-20,28-42" }
+ports = [{ name = "flange", connector = "Flange", must_connect = true },
+         { name = "s_ref", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] },
+         { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
+mandatory = ["exact", "useSupport"]
+required_values = { exact = true }
+banned_observables = ["v", "a"]   # Trap T21: dummy derivatives when exact = true
+ideal_boundary = true
+c2_rule = { with = ["Modelica.Mechanics.Translational.Components.Mass"], input = "s_ref", drivers = ["Modelica.Blocks.Sources.Sine", "Modelica.Blocks.Sources.Constant"] }
+traps = ["K2", "K6", "K7"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "stieltjes(-$.flange.f, $.flange.s)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+# ================================================================== Tier F: Thermal.FluidHeatFlow (5 + 2 media)
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Components.OpenTank"
+id = "W1-F01"
+tier = "F"
+wave = 1
+status = "active"
+source = { file = "Thermal/FluidHeatFlow/Components/OpenTank.mo", lines = "3,5-9,11,16,20,32-47" }
+ports = [{ name = "flowPort", connector = "FlowPort", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+outputs_observer_only = ["level", "TTank"]
+cutoff_positive = ["level"]
+mandatory = ["hTank", "ATank", "pAmbient", "g", "useHeatPort", "medium", "T0", "T0fixed"]
+required_values = { T0fixed = true }
+datum = { pAmbient = "p_atm_fhf", g = "g" }
+bounds = { ATank = "ATank > 0", hTank = "hTank > 0" }
+init = { vars = ["level", "T"], required = [["level"], ["T"]], alias = { T = ["heatPort"] }, param_fixed = { T = "T0fixed" } }
+traps = ["K1", "K2", "K3", "K4", "K8", "K9", "T22"]
+notes = ["single bottom port (Trap T22)", "no initial-level parameter: initialize level explicitly"]
+[class.ledger]
+role = "storage"
+E = { thermal = "$.m * $.medium.cp * $.T", hydraulic = "$.m * $.g * $.level / 2" }
+S = "$.m * $.medium.cp * ln($.T)"
+W_in = "0"
+S_in = "0"
+W_amb = { hydraulic = "$.pAmbient * delta($.m) / $.medium.rho" }
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "pos($.flowPort.m_flow) * $.medium.cp * ($.flowPort.h / ($.medium.cp * $.T) - 1 - ln($.flowPort.h / ($.medium.cp * $.T)))"
+mass = "$.m"
+
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Components.Valve"
+id = "W1-F02"
+tier = "F"
+wave = 1
+status = "active"
+source = { file = "Thermal/FluidHeatFlow/Components/Valve.mo", lines = "3,5,9,11,14,17,19,22,32,43,45,47" }
+ports = [{ name = "flowPort_a", connector = "FlowPort", must_connect = true },
+         { name = "flowPort_b", connector = "FlowPort", must_connect = true },
+         { name = "y", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
+mandatory = ["medium", "m", "T0", "T0fixed", "LinearCharacteristic", "y1", "Kv1", "kv0", "dp0", "rho0", "frictionLoss"]
+required_values = { m = 0, T0fixed = false, frictionLoss = 1 }   # P-03 / P-05
+banned_modifiers = ["tapT"]   # Valve.mo:3 declares final tapT = 1
+literal_ok = ["m", "frictionLoss", "y1", "kv0"]
+bounds = { Kv1 = "Kv1 > 0", dp0 = "dp0 > 0", rho0 = "rho0 > 0", kv0 = "kv0 > 0 and kv0 < 1", y1 = "y1 > 0" }
+overridable = ["Kv1"]
+traps = ["K1", "K11"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.dp * $.V_flow"
+U_unacc = "(1 - $.frictionLoss) * $.dp * $.V_flow"
+sigma = "abs($.flowPort_a.m_flow) * $.medium.cp * ln($.T / upwind($.V_flow, $.T_a, $.T_b))"
+mass = "0"
+
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Components.Pipe"
+id = "W1-F03"
+tier = "F"
+wave = 1
+status = "active"
+source = { file = "Thermal/FluidHeatFlow/Components/Pipe.mo", lines = "3-4,6,8,10-11,16-18,20-23" }
+ports = [{ name = "flowPort_a", connector = "FlowPort", must_connect = true },
+         { name = "flowPort_b", connector = "FlowPort", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["medium", "m", "T0", "T0fixed", "useHeatPort", "frictionLoss", "tapT", "h_g", "g",
+             "V_flowLaminar", "dpLaminar", "V_flowNominal", "dpNominal"]
+required_values = { frictionLoss = 1, tapT = 1 }
+final_required = ["tapT"]   # Trap T23: non-final tapT tears 1/(1-tapT) at init (findings §1.1)
+required_if = [{ when = "m == 0", require = "T0fixed == false" },
+               { when = "m > 0", require = "T0fixed == true" }]
+datum = { g = "g" }
+literal_ok = ["m", "frictionLoss", "tapT", "h_g"]
+bounds = { m = "m >= 0", V_flowLaminar = "V_flowLaminar > 0", V_flowNominal = "V_flowNominal > V_flowLaminar", dpLaminar = "dpLaminar > 0", dpNominal = "dpNominal >= dpLaminar * V_flowNominal / V_flowLaminar" }
+init = { vars = ["T"], required = [], alias = { T = ["heatPort"] }, param_fixed = { T = "T0fixed" } }
+traps = ["K1", "K2", "K3", "K9", "T23"]
+[class.ledger]
+role = "transfer"
+E = "$.m * $.medium.cv * $.T"
+S = "$.m * $.medium.cv * ln($.T)"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = { hydraulic = "integral($.medium.rho * $.g * $.h_g * $.V_flow)" }
+D = "$.pressureDrop * $.V_flow"
+U_unacc = "(1 - $.frictionLoss) * $.pressureDrop * $.V_flow"
+sigma = "$.Q_friction / $.T + abs($.flowPort_a.m_flow) * $.medium.cp * (upwind($.V_flow, $.T_a, $.T_b) / $.T - 1 - ln(upwind($.V_flow, $.T_a, $.T_b) / $.T))"
+mass = "$.m"
+
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Components.Cylinder"
+id = "W1-F04"
+tier = "F"
+wave = 1
+status = "active"
+source = { file = "Thermal/FluidHeatFlow/Components/Cylinder.mo", lines = "4,6-7,8-11,16-22" }
+ports = [{ name = "flowPort", connector = "FlowPort", must_connect = true },
+         { name = "flange", connector = "Flange", must_connect = true },
+         { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
+mandatory = ["A", "L", "useSupport", "medium", "T0", "T0fixed"]
+required_values = { T0fixed = true }
+no_face_compensation = true   # P-01: flowPort.p*A = -f uses gauge datum; ambient face forces banned
+bounds = { A = "A > 0", L = "L > 0" }
+init = { vars = ["s", "T"], required = [["T"]], alias = { s = ["flange"] }, param_fixed = { T = "T0fixed" } }
+traps = ["K1", "K2", "K4", "K6", "K8"]
+[class.ledger]
+role = "transducer"
+E = "$.medium.rho * $.A * $.s * $.medium.cp * $.T"
+S = "$.medium.rho * $.A * $.s * $.medium.cp * ln($.T)"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "pos($.flowPort.m_flow) * $.medium.cp * ($.flowPort.h / ($.medium.cp * $.T) - 1 - ln($.flowPort.h / ($.medium.cp * $.T)))"
+mass = "$.medium.rho * $.A * $.s"
+
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Sources.Ambient"
+id = "W1-F05"
+tier = "F"
+wave = 1
+status = "active"
+source = { file = "Thermal/FluidHeatFlow/Sources/Ambient.mo", lines = "4-7,8,11,14,17,43-50" }
+ports = [{ name = "flowPort", connector = "FlowPort", must_connect = true }]
+mandatory = ["medium", "constantAmbientPressure", "constantAmbientTemperature", "usePressureInput", "useTemperatureInput"]
+required_values = { usePressureInput = false, useTemperatureInput = false }
+datum = { constantAmbientPressure = "p_atm_fhf" }   # P-01: atmosphere = p_atm_fhf, reservoir tag = p_atm_fhf + dp_j
+traps = ["K1"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = { hydraulic = "integral(-$.flowPort.p * $.flowPort.m_flow / $.medium.rho)", thermal = "integral(-$.flowPort.H_flow)" }
+S_in = "integral(-$.flowPort.m_flow * $.medium.cp * ln(upwind(-$.flowPort.m_flow, $.TAmbient, $.flowPort.h / $.medium.cp)))"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "integral(-$.flowPort.m_flow)"
+
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Media.Water"
+id = "W1-F06"
+tier = "F"
+wave = 1
+status = "active"
+kind = "media"
+source = { file = "Thermal/FluidHeatFlow/Media/Water.mo", lines = "3-8" }
+fields = { rho = 995.6, cp = 4177.0, cv = 4177.0, lambda = 0.615, nu = 0.8e-6 }
+notes = ["water at 30 degC, 1 bar; constant properties"]
+[class.ledger]
+role = "data"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Thermal.FluidHeatFlow.Media.Medium"
+id = "W1-F07"
+tier = "F"
+wave = 1
+status = "active"
+kind = "media"
+source = { file = "Thermal/FluidHeatFlow/Media/Medium.mo", lines = "4-12" }
+required_fields = ["rho", "cp", "cv", "lambda", "nu"]   # Medium() defaults every field to 1 (trap T08)
+field_bounds = "value > 0"
+equal_fields = [["cp", "cv"]]   # liquid-only rule (TwoPort stores cv*T, transports cp*T)
+traps = ["K2"]
+[class.ledger]
+role = "data"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+# ================================================================== Tier B: Blocks (7)
+[[class]]
+path = "Modelica.Blocks.Sources.Constant"
+id = "W1-B01"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "164-170" }
+ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
+mandatory = ["k"]
+literal_ok = ["k"]
+traps = ["K1"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Blocks.Sources.Step"
+id = "W1-B02"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "204-210" }
+ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
+mandatory = ["height", "offset", "startTime"]
+literal_ok = ["offset", "startTime"]
+traps = ["K2"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Blocks.Sources.Ramp"
+id = "W1-B03"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "244-253" }
+ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
+mandatory = ["height", "duration", "offset", "startTime"]
+literal_ok = ["offset", "startTime"]
+bounds = { duration = "duration >= 0" }
+traps = ["K1", "K2"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Blocks.Sources.Pulse"
+id = "W1-B04"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "773-798" }
+ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
+mandatory = ["amplitude", "width", "period", "nperiod", "offset", "startTime"]
+literal_ok = ["width", "nperiod", "offset", "startTime"]
+bounds = { period = "period > 0", width = "width >= 0 and width <= 100" }
+traps = ["K1", "K2"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Blocks.Sources.TimeTable"
+id = "W1-B05"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "1378-1388" }
+ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
+mandatory = ["table", "offset", "startTime", "timeScale", "shiftTime"]
+optional = ["extrapolation"]
+literal_table = ["table"]   # literal numeric matrix only; CombiTimeTable/tableOnFile banned in A0
+literal_ok = ["table", "offset", "startTime", "timeScale", "shiftTime"]
+traps = ["K2", "K10"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Blocks.Logical.TerminateSimulation"
+id = "W1-B06"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Logical.mo", lines = "966-977" }
+ports = []
+mandatory = ["condition", "terminationText"]
+binding_ok = { condition = "relational" }   # the only non-parameter value binding (A-06c)
+outputs_unconnectable = ["condition"]
+traps = ["T18"]
+[class.ledger]
+role = "observer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Blocks.Sources.Sine"
+id = "W1-B07"
+tier = "B"
+wave = 1
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "Sine" }
+ports = [{ name = "y", connector = "RealOutput", must_connect = true }]
+mandatory = ["amplitude", "f", "phase", "offset", "startTime", "continuous"]   # P-07
+literal_ok = ["phase", "startTime"]
+bounds = { f = "f > 0" }
+traps = ["K2"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+# ================================================================== Tier C: Modelica.Fluid comparator (5 + 2 media)
+[[class]]
+path = "Modelica.Fluid.System"
+id = "W1-C01"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/System.mo", lines = "8,11,14,19,22-27,44,47,60,63" }
+ports = []
+inner_required = true
+mandatory = ["g", "p_ambient", "T_ambient"]
+optional = ["use_eps_Re", "dp_small", "energyDynamics", "massDynamics", "allowFlowReversal"]
+required_values = { energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+literal_ok = ["dp_small"]
+datum = { g = "g", p_ambient = "p_amb" }
+traps = ["K2", "K4", "K7", "K9"]
+[class.ledger]
+role = "environment"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Fluid.Machines.SweptVolume"
+id = "W1-C02"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Machines.mo", lines = "5-32" }
+ports = [{ name = "flange", connector = "Flange", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "use_HeatTransfer" }]
+mandatory = ["Medium", "pistonCrossArea", "clearance", "nPorts", "use_portsData", "use_HeatTransfer",
+             "p_start", "use_T_start", "T_start", "energyDynamics", "massDynamics"]
+required_values = { nPorts = 0, use_portsData = false, use_T_start = true, massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+literal_ok = ["nPorts"]
+redeclare_ok = { Medium = ["Modelica.Media.Air.SimpleAir"] }
+banned_redeclare = ["HeatTransfer"]
+connected_value_rule = { param = "energyDynamics", port = "heatPort", if_connected_to = ["Modelica.Thermal.HeatTransfer.Sources.FixedTemperature", "Modelica.Thermal.HeatTransfer.Sources.PrescribedTemperature"], then = "Modelica.Fluid.Types.Dynamics.DynamicFreeInitial", else = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+bounds = { pistonCrossArea = "pistonCrossArea > 0", clearance = "clearance > 0" }
+traps = ["K1", "K3", "K4", "K8"]
+[class.ledger]
+role = "storage"
+E = "$.U"
+S = "$.m * (1005.45 * ln($.medium.T) - $.medium.R_s * ln($.medium.p))"   # SimpleAir cp_const = 1005.45
+W_in = "0"
+S_in = "0"
+W_amb = "system.p_ambient * delta($.V)"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "$.m"
+
+[[class]]
+path = "Modelica.Fluid.Vessels.OpenTank"
+id = "W1-C03"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Vessels.mo", lines = "47-182" }
+ports = [{ name = "ports", connector = "FluidPort", must_connect = true, array = true }]
+cutoff_positive = ["level"]
+mandatory = ["Medium", "nPorts", "use_portsData", "crossArea", "height", "level_start", "p_ambient",
+             "massDynamics", "energyDynamics", "use_T_start", "T_start"]
+optional = ["use_HeatTransfer"]
+required_values = { nPorts = 1, use_portsData = false, use_T_start = true, use_HeatTransfer = false, massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+literal_ok = ["nPorts"]
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater"] }
+datum = { p_ambient = "p_amb" }
+bounds = { crossArea = "crossArea > 0", height = "height > 0", level_start = "level_start > 0 and level_start <= height" }
+traps = ["K1", "K2", "K3"]
+[class.ledger]
+role = "storage"
+E = { thermal = "$.U", hydraulic = "$.m * system.g * $.level / 2" }
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "$.p_ambient * delta($.V)"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "$.m"
+
+[[class]]
+path = "Modelica.Fluid.Valves.ValveIncompressible"
+id = "W1-C04"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Valves.mo", lines = "5-56,484-546,649-651" }
+ports = [{ name = "port_a", connector = "FluidPort", must_connect = true },
+         { name = "port_b", connector = "FluidPort", must_connect = true },
+         { name = "opening", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
+mandatory = ["Medium", "CvData", "Av", "dp_nominal", "m_flow_nominal", "rho_nominal", "checkValve",
+             "allowFlowReversal", "filteredOpening", "use_Re"]
+required_values = { CvData = "Modelica.Fluid.Types.CvTypes.Av", use_Re = false, checkValve = false, allowFlowReversal = false, filteredOpening = false }
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater"] }
+bounds = { Av = "Av > 0", dp_nominal = "dp_nominal > 0", m_flow_nominal = "m_flow_nominal > 0", rho_nominal = "rho_nominal > 0" }
+notes = ["P-04: Av = sqrt(2)*Cd*a", "isenthalpic: hydraulic-only comparator, U_unacc = D documented sink"]
+traps = ["K1", "K7", "K11"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.dp * $.m_flow / 995.586"
+U_unacc = "$.dp * $.m_flow / 995.586"
+sigma = "0"
+mass = "0"
+
+[[class]]
+path = "Modelica.Fluid.Sources.Boundary_pT"
+id = "W1-C05"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Sources.mo", lines = "126-269" }
+ports = [{ name = "ports", connector = "FluidPort", must_connect = true, array = true }]
+mandatory = ["Medium", "nPorts", "use_p_in", "use_T_in", "p", "T"]
+required_values = { use_p_in = false, use_T_in = false }
+literal_ok = ["nPorts"]
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater", "Modelica.Media.Air.SimpleAir"] }
+datum = { p = "p_amb" }
+traps = ["K2"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = { hydraulic = "integral(-$.ports[1].p * $.ports[1].m_flow / 995.586)" }
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "integral(-$.ports[1].m_flow)"
+
+[[class]]
+path = "Modelica.Media.Air.SimpleAir"
+id = "W1-C06"
+tier = "C"
+wave = 1
+status = "comparator"
+kind = "media"
+source = { file = "Media/Air/SimpleAir.mo", lines = "2-14" }
+fields = { cp_const = 1005.45, MM_const = 0.0289651159, T_min = 273.15, T_max = 373.15 }
+banned_functions = ["setState_psX"]   # Media/package.mo:6280-6281 defect, confirmed live (findings §1.4)
+[class.ledger]
+role = "data"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Media.Water.ConstantPropertyLiquidWater"
+id = "W1-C07"
+tier = "C"
+wave = 1
+status = "comparator"
+kind = "media"
+source = { file = "Media/Water/package.mo", lines = "34-65" }
+fields = { cp_const = 4184.0, cv_const = 4184.0, d_const = 995.586 }
+[class.ledger]
+role = "data"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+# ================================================================== R1b custom pack stubs (status = "pack")
+[[class]]
+path = "PhysLab.Pack.PhaseChangeBody"
+id = "W1-P01"
+tier = "P"
+wave = 1
+status = "pack"
+source = { file = "physlab/pack/PhaseChangeBody.mo", lines = "R1b-1" }
+ports = [{ name = "port", connector = "HeatPort", type = "HeatPort_a", must_connect = true }]
+mandatory = ["m", "L", "c_s", "c_l", "T_m", "T_min", "T_max"]
+bounds = { m = "m > 0", L = "L > 0", c_s = "c_s > 0", c_l = "c_l > 0", T_m = "T_m > 0", T_min = "T_min > 0 and T_min < T_m", T_max = "T_max > T_m" }
+init = { vars = ["H"], required = [["H"]], alias = {} }   # P-10: T = T_m start is balanced-but-singular (N1)
+node_policy = "finite_resistance_only"   # RF-NODE
+traps = ["N1"]
+[class.ledger]
+role = "storage"
+E = "$.H"
+S = "$.m * $.c_s * ln(min($.T, $.T_m) / $.T_m) + min(pos($.H), $.m * $.L) / $.T_m + $.m * $.c_l * ln(max($.T, $.T_m) / $.T_m)"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "$.m"
+
+[[class]]
+path = "PhysLab.Pack.IdealGasCylinder"
+id = "W1-P02"
+tier = "P"
+wave = 1
+status = "pack"
+source = { file = "physlab/pack/IdealGasCylinder.mo", lines = "R1b-2" }
+ports = [{ name = "flange_a", connector = "Flange", type = "Flange_a", must_connect = true },
+         { name = "flange_b", connector = "Flange", type = "Flange_b", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", type = "HeatPort_a", must_connect = true }]
+mandatory = ["n", "C_v", "R", "A", "V_0", "s_0", "e", "p_amb", "V_min", "V_max", "T_min", "T_max"]
+literal_ok = ["e"]
+datum = { p_amb = "p_amb" }   # P-02 DATUM-P-GAS
+bounds = { n = "n > 0", C_v = "C_v > 0", R = "R > 0", A = "A > 0", V_0 = "V_0 > 0", V_min = "V_min > 0 and V_min < V_0", V_max = "V_max > V_0", T_min = "T_min > 0", T_max = "T_max > T_min" }
+init = { vars = ["T"], required = [["T"]], alias = { T = ["heatPort"] } }
+traps = ["K8"]
+[class.ledger]
+role = "storage"
+E = "$.n * $.C_v * $.T"
+S = "$.n * $.C_v * ln($.T) + $.n * $.R * ln($.V)"
+W_in = "0"
+S_in = "0"
+W_amb = "$.p_amb * delta($.V)"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "0"
+
+# ================================================================== Inactive Wave-3 seam rows (data only)
+[[class]]
+path = "Modelica.Electrical.Analog.Basic.Resistor"
+id = "W3-E01"
+tier = "E"
+wave = 3
+status = "inactive"
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["R", "useHeatPort", "alpha", "T_ref"]
+required_values = { useHeatPort = true }
+[class.ledger]
+role = "transfer"
+D = "$.LossPower"
+sigma = "$.LossPower / $.heatPort.T"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+U_unacc = "0"
+
+# ================================================================== closed-world warning classification (B-06)
+# Matched against each OMC diagnostic body (file-position prefix and "Warning:"/"Error:" stripped).
+# mode = "exact": the whole body must equal `match`; mode = "regex": re.search. Unmatched -> fatal.
+[[warning]]
+id = "W-ALIAS-MSL"
+mode = "exact"
+match = "The model contains alias variables with redundant start and/or conflicting nominal values. It is recommended to resolve the conflicts, because otherwise the system could be hard to solve. To print the conflicting alias sets and the chosen candidates please use -d=aliasConflicts."
+disposition = "record"
+evidence = "docs/r1a_runtime_findings.md §1.6 (B2 and all three B3 models, OMC 1.27.1)"
+
+[[warning]]
+id = "W-PARAM-START"
+mode = "regex"
+match = "has no value, and is fixed during initialization|has neither value nor start value"
+disposition = "fatal"
+refusal = "RF-WARNING"
+
+[[warning]]
+id = "W-INIT-UNDER"
+mode = "regex"
+match = "initial conditions are not fully specified|[Aa]ssuming fixed start value"
+disposition = "fatal"
+refusal = "RF-INIT"
+
+[[warning]]
+id = "W-INIT-OVER"
+mode = "regex"
+match = "initial conditions are over specified|over-?determined initial|initialization problem is (?:over|inconsistent)"
+disposition = "fatal"
+refusal = "RF-INIT"
+
+[[warning]]
+id = "W-UNIT-AUTH"
+mode = "regex"
+match = "INCONSISTENT due to specified unit information|units of following sub-expressions need to be equal"
+disposition = "fatal"
+refusal = "RF-WARNING"
