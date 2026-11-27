@@ -1,6 +1,6 @@
-# Milestone Packet — physlab (rev 0)
+# Milestone Packet — physlab (rev 1)
 
-- **Packet metadata:** `rev 0` | Updated `2026-11-27 23:46 IST` | Location `packets/milestone-packet.md` | Storage: **Git-versioned** (`https://github.com/physicsvigilante/physlab`, branch `main`)
+- **Packet metadata:** `rev 1` | Updated `2026-11-28 00:05 IST` | Location `packets/milestone-packet.md` | Storage: **Git-versioned** (`https://github.com/physicsvigilante/physlab`, branch `main`)
 - **Framework adopted:** Multiagent Framework v0.2 (`framework/`, exact 5-file copy from `physicsvigilante/multiagent@dd091fed2c1efdc398ec1c8124283e374f029e55`, tree `5e2bcb45b5e62b9b7946ab6ac18f1cd0af1287e8`; see [framework/PROVENANCE.md](../framework/PROVENANCE.md)).
 - **Research origin:** Approved Static `R0` baseline from `physicsvigilante/multiphysics@a75c2c8b816c8c1c841258f9f67bb59e6df37ced` (see [docs/r0/PROVENANCE.md](../docs/r0/PROVENANCE.md) and [docs/r0/development-plan.md](../docs/r0/development-plan.md)).
 
@@ -30,8 +30,8 @@
 ## 2. Project Binding, Live Issue & Toolchain Pins
 
 - **Repository:** `C:\Users\samee\Documents\physlab` | Remote: `origin` = `https://github.com/physicsvigilante/physlab.git` (private) | Branch: `main`
-- **T3 Project:** `physlab` (ID recorded upon `t3_project_create` in `rev 1`)
-- **Live Status Issue:** `"Live Project Status & Owner Decisions"` (URL recorded upon creation in `rev 1`)
+- **T3 Project:** `physlab` (`id: mcp:321bedde-d020-44cb-9744-b804fb6e772a`, verified via `t3_project_read`: `workspaceRoot = C:\Users\samee\Documents\physlab`, `repositoryIdentity = github.com/physicsvigilante/physlab`)
+- **Live Status Issue:** [Live Project Status & Owner Decisions (#1)](https://github.com/physicsvigilante/physlab/issues/1) (linked to coordination thread)
 - **Pinned Toolchain & Read-Only Dependencies (zero writes outside `C:\Users\samee\Documents\physlab`):**
 
 | Resource | Path | Pin / Integrity | Access Mode |
@@ -56,8 +56,9 @@
 - **Stage Work Table:**
   | Stage | Deliverable & Exit Gate | Status |
   | --- | --- | --- |
-  | `0. Bootstrap` | Private repo `physicsvigilante/physlab`, T3 project `physlab`, Framework v0.2, transferred `docs/r0/`, live GitHub issue, verified isolated OMC smoke run & roster | `in_progress` |
-  | `R1a` | Isolated OMC runner + 3 pure-MSL benchmarks qualified early (`thermomechanical+radiation`, `SweptVolume` + `setState_psX` probe, `FluidHeatFlow` drain/pipe + `Fluid` hydraulic comparator) + provisional `G-lint`/`G-ledger`/`G-receipt` + planted-trap battery + independent peer review | `pending` |
+  | `0. Bootstrap` | Private repo `physicsvigilante/physlab`, T3 project `physlab`, Framework v0.2, transferred `docs/r0/`, live GitHub issue, verified isolated OMC smoke run & roster | `passed` (`d6327495`, issue `#1`, OMC 1.27.1 offline verified) |
+  | `R1a-1` | Isolated OMC runner (`physlab/omc.py`) + all 3 pure-MSL benchmarks (11 runs) + OMC 1.27.1 probes (`--unitChecking`, `SimpleAir.setState_psX` bug confirmed, `Trap T23` `final tapT=1` caught, warning baseline verified) | `passed` (committed in `rev 1`) |
+  | `R1a-2` | Provisional `allowlist.toml`, `registry.py`, `lint.py` (`Opus`) + `ledger.py`, `receipt.py`, `cli.py`, `R1a` qualification & trap battery (`Sol`) + independent cross-review | `ready for physlab T3 thread` |
   | `R1b-1` | `PhaseChangeBody` (`≤ 60 LOC` Modelica) + multi-topology & threshold-chatter qualification + `N1`/`RF-NODE` negatives + independent review | `pending` |
   | `R1b-2` | `IdealGasCylinder` (`≤ 80 LOC` Modelica) + `SweptVolume` overlap, `I4.25`/3-chamber, stepped-area, moving-housing, `MB-1`/`MB-2`/`MB-4`, public `X3`/`X4` pre-qualification + independent review | `pending` |
   | `Owner Gate R1b` | **STOP & present `R1a` + `R1b` runtime evidence, budgets, and `R2` readiness for separate `R2` authorization** | `pending` |
@@ -67,3 +68,4 @@
 ## 4. Revision Log
 
 - **rev 0 (2026-11-27 23:46 IST):** Initialized `physlab` repository, private GitHub remote `physicsvigilante/physlab`, exact 5-file Multiagent Framework v0.2 (`dd091fed`), transferred approved `R0` specs and Stage B reviews from `multiphysics@a75c2c8b`, and documented Owner Gate R0 decisions (`OD-1`–`OD-6`). Preparing T3 project registration, live GitHub issue creation, and isolated OpenModelica verification.
+- **rev 1 (2026-11-28 00:08 IST):** Verified T3 project binding (`mcp:321bedde-d020-44cb-9744-b804fb6e772a`), created & linked live GitHub issue `#1`, and established live offline OpenModelica 1.27.1 + MSL 4.1.0 runtime physics (`physlab/omc.py`, `benchmarks/r1a/*.mo`, `scripts/r1a_runtime_probes.py`, `docs/r1a_runtime_findings.md`). All 11 pure-MSL `R1a` benchmark simulations passed at `10⁻⁸`–`10⁻¹⁶` accuracy with zero side effects on protected repos; caught real OMC 1.27.1 tearing bug `Trap T23` (`Pipe(m=0)` requires `final tapT=1`), confirmed `SimpleAir.setState_psX` bug (`4.86e-26 K` at `p/p_ref=0.8`), confirmed `--unitChecking`, and verified the exact single benign MSL `aliasConflicts` warning baseline. Stopping cleanly at safe checkpoint (`docs/HANDOFF_TO_PHYSLAB_THREAD.md`) before any `Sol` or `Opus` dispatch so all subsequent development, delegation, and reviews run from the dedicated `physlab` T3 project thread.
