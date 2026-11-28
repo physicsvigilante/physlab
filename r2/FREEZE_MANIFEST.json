@@ -1,0 +1,85 @@
+{
+  "allowlist_sha256": "a94f37d9596f6842f94cc4254121c4dfdaea71533b62da7c1c5e7dc5bbefed0c",
+  "escrow_sha256": {
+    "blinding_salt.txt": "797d7a1f6860375df097ab23b24ebb94abbd1ac599a545b743ff86e075e37c8e",
+    "tasks_controls.py": "f009ad1d95d2a71b80f09576e152183580972926decc26e59865db700a305694",
+    "tasks_fx.py": "2039053a544da8bfb062ca4f91c382c2c53a8e8c0e39a8132c04313eee269cc4",
+    "tasks_ht.py": "52a79028ed8aef885f1918ef7f845c821521a171cab1b778c38614ba7f04908c",
+    "verify_setter_escrow.py": "7916559caf65ef416d2503ca36a6ff0e15d57a1e8abfda7c1daf54d9c9c0ab93"
+  },
+  "evaluator_files": {
+    "r2/__init__.py": "75e9da1b426865d004882d1bd5605ab95d3cd553df95f3de6d5d86e79f137885",
+    "r2/_rode_runner.py": "fc38e8dccf2162f29c3fd0fa54c60727520f3c0c435560bb4020f95bf64051a6",
+    "r2/docs_for_authors.md": "af2b22aad534fad8c8a9513382112213b87f0770f15a34df4e76690aa478f936",
+    "r2/grader.py": "99e9c66f9e7cacd7c3527fbbbd848175a24fcf6e08be77697a100f07f6d9ca0a",
+    "r2/harness.py": "8077808bf370d87b7b940ded7db038657bfd38030f6a885e8efe7e6dfc119324",
+    "r2/mutants.py": "5641850e29646ada64d39e13f77c4fe5c214403f4906c314443ab004dd388f6d",
+    "tests/test_r2_mutants.py": "5c98d97c85f82ffce4e411e8ad0212f3063afb67d949754a0e26e1efa1de0f81"
+  },
+  "mutant_fixtures": {
+    "benchmarks/r1a/w1_compose/B1_DampedThermal.mo": "0dd46a4f4ef8b38f29d90653311497508e7aaebbae4d45b272280f685be66bf9",
+    "benchmarks/r1a/w1_compose/B2_AdiabaticPiston.mo": "d49f65e9a0b3d15bcbb7e69280b2374ae78d7c2d332046700ec2d59a41a66343",
+    "benchmarks/r1a/w1_compose/B2_FiniteWallForced.mo": "acd82c1685baf7c0635e0c3331943a9a20d2cd93b7708866a0f121670c8ae9fb",
+    "benchmarks/r1a/w1_compose/B2_FiniteWallFreeMotion.mo": "b1c4145708314e5606a75a9fa69d5805c3090f355418c6de1c3c47a8b8e6f1e0",
+    "benchmarks/r1a/w1_compose/B2_IsothermalPiston.mo": "1c134c13292d8d8381519b725c032e5789e41ca2c39e01683f58fe00a1adca12",
+    "benchmarks/r1a/w1_compose/B3_DrainingTankFHF.mo": "d2fedd67b5d6f0627d42c06dbfce8ac838257c2aa18e968e4f78f55fe83b0658",
+    "benchmarks/r1a/w1_compose/B3_DrainingTankFluidComparator.mo": "56eee3f5686af97aa49ad2da22c3fab92112c4193b7e9ac8c89d693f69fe0661",
+    "benchmarks/r1a/w1_compose/B3_HeatedPipeFHF.mo": "d4d261c2ef559db2e9738d5693c585468e8e7fdb8a5760cdf271f7122eba6552",
+    "benchmarks/r1b/ideal_gas/Gas_AdiabaticPiston.mo": "9e6ad993eb2a588daf6bf69525f5e57f53b0e2f37ac43f9151a280fd474effe2",
+    "benchmarks/r1b/ideal_gas/Gas_FiniteWallForced.mo": "32e82946fbbef0dbc2602717bcd76eae57ba8c7d1fabf3d572ec59af4e2634a3",
+    "benchmarks/r1b/ideal_gas/Gas_IsothermalPiston.mo": "61c3772a3c30ef00c1567e0546790d58516f90befb48a6f3a22b2e03d46a7708",
+    "benchmarks/r1b/ideal_gas/I416_RigidBulb.mo": "073d5dfa3bd0a6c8f2a07fe5ea803002053fc87cd960f47b02dbd080dc57ca3e",
+    "benchmarks/r1b/ideal_gas/I425_MasslessDivider.mo": "4b150a30fce3646ec8f02b5a92dab40d0b6ad95c17b5ab2ad88b58592b143deb",
+    "benchmarks/r1b/ideal_gas/MB1_TwoRigidBulbs.mo": "732341684e2539a52409c6ce4ddeff70fe64d6d70ef916e58afbe8d361481100",
+    "benchmarks/r1b/ideal_gas/MB2_GasPhaseChange.mo": "0db07a83d1a030dbd29a2c95fc1a4c511c5a191780bc1581844e3d6a3910d989",
+    "benchmarks/r1b/ideal_gas/MB2_GasPhaseChange_Isobaric.mo": "e1d87dd0a582bf7bac2b8d490e782d7240c83152629feaa9cb4b39ecf213419e",
+    "benchmarks/r1b/ideal_gas/MB4_ClampedWallForced.mo": "7607f88f52250625cb9331bc789b85e9eece4162199a1973728ccba4a3a29e7a",
+    "benchmarks/r1b/ideal_gas/MB4_UTube.mo": "f1d8f4d4b035185894caa0cec0874f3a719eb6a071aa3703142bdcf6e112e26e",
+    "benchmarks/r1b/ideal_gas/MovingHousing.mo": "171b20c0319a47c00774e5039fbd68258000035945d693560306acec259a333e",
+    "benchmarks/r1b/ideal_gas/SteppedPiston.mo": "0f10a4b7093c036bdcb6950b17464b788294bc39d9633db8576dfa7d2e4a04a8",
+    "benchmarks/r1b/ideal_gas/ThreeChambers_left.mo": "dfc8f413998b0dd5771ed06cfac615246a7195886bdcef0874d4447ca279d447",
+    "benchmarks/r1b/ideal_gas/ThreeChambers_middle.mo": "53c00e179ba1878a84a4774ed079b62bf56e2407a49748f9d243ffbfb2fbbba0",
+    "benchmarks/r1b/ideal_gas/X3_GasHydraulic.mo": "6bf410afe771cf183401d4c5dd3db6990bda1c4a50ed752febdcc7d8860e9883",
+    "benchmarks/r1b/ideal_gas/X4_HeatedSupplyDrain.mo": "73e8792280edb1bc2d990b826bb82414dfbda550265aa4c538d1b0b77f560a4b",
+    "benchmarks/r1b/phase_change/M0_MSLCapacitorCycle.mo": "0b098c9cfa37ca08cf5e9e7eef9c3c043fd7094dd8f61259f12a86835e63d096",
+    "benchmarks/r1b/phase_change/P1_PrescribedCycle.mo": "a870fd22c10f92bcc7e002888a435c6220478f1dc0809f1ad5b4d73336d79a85",
+    "benchmarks/r1b/phase_change/P2_TwoStoreLinks.mo": "e43dbcc15acd23864b046927a040d39fcb1930ae0bf214706051bcab5569ebbb",
+    "benchmarks/r1b/phase_change/P3_ThresholdApproach.mo": "c3c60bd0af373e16ed4fa863f1bd9ac896346e1299d58f6b6d48da411c887472",
+    "benchmarks/r1b/phase_change/X1_DamperIntoPhaseChange.mo": "a7b2ac25e026a130487bca9bf9d67dad35cd764438c919d7bedfc0b36fd5c8f4"
+  },
+  "pack_modelica": {
+    "physlab/pack/PhysLab/Pack/IdealGasCylinder.mo": "bf6acd0cc788577b5abff4057b67376a38ba986f2448a57c4b504f4220f59c6b",
+    "physlab/pack/PhysLab/Pack/PhaseChangeBody.mo": "487944ededf30c7193fb57f4107bd3c087e32c28c2b70f8fe9de303b8e09ef7b",
+    "physlab/pack/PhysLab/Pack/package.mo": "f4618a524827068cd6acc09c355e7de2fdd11150771d9ce5dd9f34e1308001fa",
+    "physlab/pack/PhysLab/package.mo": "de9b119ad65ee498c9600e47bd4d0d10e3a23b8a902a99085eb2b1289a4bbe2b"
+  },
+  "pack_modelica_loc": 79,
+  "product_python": {
+    "__init__.py": "4153ccb97fdc1aabe7dd6d2e3f241d8c0a0ad0020ed4bd859e81e0bf6009fa91",
+    "cli.py": "113c03c0e8bdc8c30beddda163a9a008c32d6bdb6d099835af0fd03a8a623d40",
+    "ledger.py": "e29d70b80283da429f6860f02b9249de407d0d9d50a124722fe7542d56cf1905",
+    "lint.py": "a6f2cb4e335ab994795bcac490a3ac82c19aba3effd5791f763b0c03bc38777e",
+    "omc.py": "9cbf4646c410b5dac6bc8df688f4896ff6a24edc49d92378eeb350e93e1db52f",
+    "receipt.py": "eb7f75d53d648fb0c5f6d8e693916fae2baee569236a494fa9166963ad60ebef",
+    "registry.py": "4aa186ef44a4e844c8257284fa3a8fcdc01eb28d09060871529769f6cd336a75"
+  },
+  "product_python_loc": 2495,
+  "schema": "r2-freeze/2",
+  "toolchain": {
+    "msl_archive_sha256": "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6",
+    "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+    "r_ode_packages": {
+      "numpy": {
+        "record_sha256": "6724a7f9e5e568c0f52b7138723039b6296577685f1103b97cde13155b01b045",
+        "version": "2.3.5"
+      },
+      "scipy": {
+        "record_sha256": "6f876fa4fcab782058aca80eaa7de00a6458dd026b0d36b11bb2a31da674c48f",
+        "version": "1.17.0"
+      }
+    },
+    "r_ode_python": "C:\\Users\\samee\\miniconda3\\envs\\simheat-use\\python.exe",
+    "r_ode_python_sha256": "80f84e36be5f074a534dfcaef9b88eb929a4cf531254ecf1d2a469050b24eda7",
+    "registry_sha256": "cd2e9c78fbfdaf506887d1df39b333d58b18b27487f5a8e8b6f66d9bab32c74a"
+  }
+}

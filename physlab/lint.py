@@ -808,6 +808,8 @@ class _Lint:
                     continue
                 if len(toks) == 1 and toks[0].kind == "id" and toks[0].val in pm.parameters:
                     refs[role].add(toks[0].val)
+                    if role == "p_amb" and toks[0].val not in self.overridden and self.penv.get(toks[0].val) == 0 and "vacuum" not in tags:
+                        add("A-09", "RF-DATUM", f"DATUM-P-GAS: zero ambient datum {toks[0].val} requires trace tag 'vacuum'")
                 elif role == "p_amb" and self.val(text, {}) == 0 and "vacuum" in tags:
                     refs[role].add("0")
                 else:
