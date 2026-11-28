@@ -1,6 +1,6 @@
-# Milestone Packet — physlab (rev 4)
+# Milestone Packet — physlab (rev 5)
 
-- **Packet metadata:** `rev 4` | Updated `2026-11-28 03:40 IST` | Location `packets/milestone-packet.md` | Storage: **Git-versioned** (`https://github.com/physicsvigilante/physlab`, branch `main`)
+- **Packet metadata:** `rev 5` | Updated `2026-11-28 09:24 IST` | Location `packets/milestone-packet.md` | Storage: **Git-versioned** (`https://github.com/physicsvigilante/physlab`, branch `main`)
 - **Framework adopted:** Multiagent Framework v0.2 (`framework/`, exact 5-file copy from `physicsvigilante/multiagent@dd091fed2c1efdc398ec1c8124283e374f029e55`, tree `5e2bcb45b5e62b9b7946ab6ac18f1cd0af1287e8`; see [framework/PROVENANCE.md](../framework/PROVENANCE.md)).
 - **Research origin:** Approved Static `R0` baseline from `physicsvigilante/multiphysics@a75c2c8b816c8c1c841258f9f67bb59e6df37ced` (see [docs/r0/PROVENANCE.md](../docs/r0/PROVENANCE.md) and [docs/r0/development-plan.md](../docs/r0/development-plan.md)).
 
@@ -8,20 +8,20 @@
 
 ## 1. Current Mandate, Authorized Roster & Stop Point
 
-- **Active Phase:** **Bootstrap Verification → Stage `R1a` (Pure-MSL Runtime & Guardrail Qualification) → Staged `R1b` (`R1b-1` `PhaseChangeBody`, `R1b-2` `IdealGasCylinder`)**.
+- **Active Phase:** **Stage `R2` — Frozen, Blinded 16-Family Evaluation (`R-mo` vs `R-ode`)** *(Owner accepted `R1b` and authorized `R2` on `2026-11-28 09:22 IST`)*
 - **Operating Tier:** **Tier 2 — Consequential scientific software development** (independent scientific review and multi-agent architectural discussion preserved across `Neon`, `Sol`, and `Opus`).
 - **Authorized Scope:**
-  - *In scope:* Verify repo, T3 project binding, live GitHub issue (`"Live Project Status & Owner Decisions"`), agent roster, and isolated OpenModelica execution environment → establish & qualify `R1a` pure-MSL runtime physics and guardrails/ledger → qualify `R1b-1` (`PhaseChangeBody`) and `R1b-2` (`IdealGasCylinder`) sequentially with demonstrated scientific necessity and public `X3`/`X4` pre-qualification.
-  - *Out of scope:* **`R2` execution (requires separate owner authorization after `R1b`)**; general mechanics/electrical/magnetism (`R3`); modifying `multiphysics`, `pin-001` snapshots, or any active engine checkout.
-  - *Mandatory stop point:* **Owner Gate R1b** — stop after `R1b` qualification and present runtime results, code budgets, and `R2` readiness before starting `R2`.
+  - *In scope:* Pre-qualify & freeze `R2` 16-family slate + revisions (`OD-4: A`), 7-group seeded mutant battery, negative & uncommon-valid controls, and segregated evaluator/oracle escrow → execute blinded 2-arm (`R-mo` vs `R-ode`), 2-replicate `R2` trial → run deterministic oracle/ledger grading + independent `Opus` blind fidelity review (`OD-2: A`) → evaluate pre-committed `GO`/`NARROW`/`STRUCTURE`/`STOP` gate.
+  - *Out of scope:* **`R3` expansion (requires separate owner authorization at Owner Gate `R2`)**; unrequested `R-struct` arm (`OD-3: A+1`); modifying `multiphysics`, `pin-001` snapshots, or any protected active checkout.
+  - *Mandatory stop point:* **Owner Gate `R2`** — stop after `R2` evaluation, audit, and decision report before any `R3` promotion or retest.
 - **Authorized Roster (exact owner-approved models & reasoning settings — never auto-failover or substitute under Row K):**
 
 | Handle | Provider instance ID | Driver | Model | Explicit options | Roles | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `Neon` | `antigravity` (account `ag024`) | `antigravity` | `gemini-4-neon` | `thought_level=high` | `lead, coordinator, architect, implementer, reviewer` | `active` |
-| `Sol` | `codex` | `codex` | `gpt-6.2-sol` | `reasoningEffort=high, serviceTier=default, cyberAccessProgram=standard` | `architect, implementer, independent reviewer` | `active` |
-| `Opus` | `claudeAgent` | `claudeAgent` | `claude-opus-5-5` | `effort=high, ultracode=false, fastMode=false` | `architect, implementer, independent reviewer` | `active` |
-| *Excluded* | `antigravity_aggnus`, `antigravity_2`, `codex_codex_personal_cli`, all other instances & models | — | — | — | `none` | `excluded` |
+| `Neon` | `antigravity` (account `ag024`) | `antigravity` | `gemini-4-neon` | `thought_level=high` | `lead, coordinator, independent setter & evaluator harness` | `active` |
+| `Sol` | `codex_codex_personal_cli` (`Codex Personal CLI`) | `codex` | `gpt-6.2-sol` | `reasoningEffort=high, serviceTier=default, cyberAccessProgram=standard` | `blinded R2 authoring (R-mo & R-ode fresh contexts), architect, reviewer` | `active` |
+| `Opus` | `claudeAgent` | `claudeAgent` | `claude-opus-5-5` | `effort=high, ultracode=false, fastMode=false` | `independent blind fidelity reviewer (OD-2: A), harness/gate auditor` | `active` |
+| *Excluded* | `codex` (regular Codex — replaced by `codex_codex_personal_cli`, **no auto-fallback**), `antigravity_aggnus`, `antigravity_2`, all other instances & models | — | — | — | `none` | `excluded` |
 
 - **Telemetry rule (Row G1/G2):** Report host `executedModel` verbatim on every delegated run; treat unexposed host applied-effort fields as `configured, not verified at runtime`.
 
@@ -61,7 +61,9 @@
   | `R1a-2` | Provisional `allowlist.toml`, `registry.py`, `lint.py` (`Opus`) + `ledger.py`, `receipt.py`, `cli.py`, `R1a` qualification & trap battery (`Sol`) + finalized `S2`/`S6`/`B-01`/`B-05` hardening + independent re-review sign-offs (`Opus` APPROVE, `Sol` APPROVE at `b90c58d`, `45/45` live OMC tests green, `2,490 / 2,500` Product Python LOC) | `passed` (**R1a FORMALLY CLOSED**) |
   | `R1b-1` | `PhaseChangeBody` (`31 LOC` Modelica) + multi-topology & threshold-chatter qualification + `N1`/`RF-NODE` negatives + 201-interior-point two-grid oracles (`9/9` live OMC tests green) + independent `Sol` **`APPROVE`** (`4bcaec7`) | `passed` (**R1b-1 CLOSED**) |
   | `R1b-2` | `IdealGasCylinder` (`40 LOC` Modelica) + `SweptVolume` overlap, moving housing, stepped-area annulus, `I4.16` variations, `I4.25`/3-chamber, `MB-1`, coupled `MB-2` (exhaustion + triple-mass + load/ambient split), `MB-4` (U-tube + clamped-wall contrast + loss peak), bidirectional `X3`, 3-regime `X4` (`12/12` live OMC tests green) + independent `Opus` **`APPROVE`** (`3fac14e`) | `passed` (**R1b-2 CLOSED**) |
-  | `Owner Gate R1b` | **HARD STOP — presenting `R1a` + `R1b` runtime evidence, `OD-6` code budgets, protected-repo audit, and `R2` readiness for separate `R2` authorization** | `awaiting_owner_gate` |
+  | `Owner Gate R1b` | **Owner accepted `R1b` and authorized `R2` (`2026-11-28 09:22 IST`); switched `Sol` to `codex_codex_personal_cli` (no auto-fallback to `codex`)** | `passed` |
+  | `R2` | Frozen, blinded 16-family × 2-phase × 2-replicate `R-mo` vs `R-ode` evaluation + 5 negatives + uncommon valid probes + 7-group seeded mutants + independent `Opus` blind fidelity review (`OD-2: A`, `OD-3: A+1`, `OD-4: A`) | `in_progress` |
+  | `Owner Gate R2` | **HARD STOP — present `R2` scorecard, cost ratio, blind fidelity audit, and pre-committed `GO`/`NARROW`/`STRUCTURE`/`STOP` outcome before any `R3` work** | `pending` |
 
 ---
 
@@ -74,3 +76,4 @@
   - **`R1b-1` (`PhaseChangeBody`, 31 LOC Modelica):** Merged `Opus`'s `20468eb` (`ec31f12`), remediated `Sol`'s review (`98e2787` → `4bcaec7`: explicit `start=` required with `fixed=true`, singular `der(H)=0` banned via `no_der`, exact 201-interior-point protocol §1 grid enforced across all P1/P2/P3/X1 observables on both `base` and `refined` solver grids, updated pack `source.file` paths). Verified **9/9** live OMC tests green; **`Sol` APPROVE** (`4bcaec7`).
   - **`R1b-2` (`IdealGasCylinder`, 40 LOC Modelica):** Merged `Sol`'s `f94003fe` (`1fb81af`), resolved OMC 1.27.1 `+1 stepSize` overshoot on coupled `MB-2` isobaric (`4dc4d03`), remediated `Opus`'s review (`3fac14e`: `MB-2` triple-mass incomplete melt + explicit isobaric `p dV` load/ambient split, `I4.16` `T_i` + `heater_rate` variations, `X4` zero-net-flow window, `X3` bidirectional perturbations, direct ledger `W_amb` checks on `SteppedPiston` outbound half-cycle & `B2` throughput ratio, `MB-4` clamped-wall 3×3 vs finite-wall 4×4 contrast, live `I4.16`/`I4.25` vs `SimpleAir` `T_max` witness, tightened `V_min < V_0 < V_max` assert). Verified **12/12** live OMC tests green (including coupled `MB-2` rigid & isobaric); **`Opus` APPROVE** (`3fac14e`).
   - **Final `OD-6` Budgets:** Product Python = **2,493 / 2,500 LOC** hard cap; Custom Modelica (`physlab/pack`) = **79 / 300 LOC** R1b cap (`PhaseChangeBody.mo` 31, `IdealGasCylinder.mo` 40, two `package.mo` files 8); Qualification Tests & Probe Scripts = **3,041 LOC** (tracked separately: `tests/` 2,666, `scripts/` 375). Total test battery = **66/66** passing (`32` lint/registry + `13` R1a live OMC + `9` R1b-1 live OMC + `12` R1b-2 live OMC). All 6 protected active git checkouts + all 3 `pin-001` snapshots verified untouched. **STOPPING HERE pending separate Owner Gate `R1b` review and `R2` authorization.**
+- **rev 5 (2026-11-28 09:24 IST):** **Owner Gate `R1b` PASSED; Stage `R2` AUTHORIZED.** Recorded authorized provider change: `Sol` (`gpt-6.2-sol`, `reasoningEffort=high, serviceTier=default, cyberAccessProgram=standard`) switched from `codex` to **`codex_codex_personal_cli`** (`Codex Personal CLI`), verified available via `orchestrator_capabilities` (`canRunChildTask=true`, zero constraints); regular `codex` moved to `excluded` with **zero auto-fallback** (Row K). `Neon` (`antigravity` / `ag024`) and `Opus` (`claudeAgent`) unchanged. Beginning `R2-0` pre-freeze topology qualification, seeded mutant verification, evaluator harness & escrow freeze.
