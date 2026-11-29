@@ -1,0 +1,291 @@
+{
+  "Electrical/Analog/Basic/Ground.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [],
+    "params": [],
+    "eqs": [
+      "p.v = 0;"
+    ]
+  },
+  "Electrical/Analog/Basic/Resistor.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.OnePort",
+      "Modelica.Electrical.Analog.Interfaces.ConditionalHeatPort"
+    ],
+    "params": [
+      "  parameter SI.Temperature T_ref=300.15 \"Reference temperature\";"
+    ],
+    "eqs": [
+      "v = R_actual*i;",
+      "LossPower = v*i;",
+      "visible=useHeatPort,"
+    ]
+  },
+  "Electrical/Analog/Basic/Capacitor.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.OnePort"
+    ],
+    "params": [
+      "  parameter SI.Capacitance C(start=1) \"Capacitance\";"
+    ],
+    "eqs": [
+      "i = C*der(v);"
+    ]
+  },
+  "Electrical/Analog/Basic/Inductor.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.OnePort"
+    ],
+    "params": [
+      "  parameter SI.Inductance L(start=1) \"Inductance\";"
+    ],
+    "eqs": [
+      "L*der(i) = v;",
+      "<p>The linear inductor connects the branch voltage <em>v</em> with the branch current <em>i</em> by <em>v = L * di/dt</em>. The Inductance <em>L</em> is allowed to be positive, or zero.</p>"
+    ]
+  },
+  "Electrical/Analog/Basic/Transformer.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.TwoPort"
+    ],
+    "params": [
+      "  parameter SI.Inductance L1(start=1) \"Primary inductance\";",
+      "  parameter SI.Inductance L2(start=1) \"Secondary inductance\";",
+      "  parameter SI.Inductance M(start=1) \"Coupling inductance\";"
+    ],
+    "eqs": [
+      "parameter SI.Inductance L1(start=1) \"Primary inductance\";",
+      "v1 = L1*der(i1) + M*der(i2);",
+      "v2 = M*der(i1) + L2*der(i2);",
+      "If L1 = L2 = M, then this model has one state less. However,",
+      "dv = (L1 - M)*der(i1) + (M - L2)*der(i2);",
+      "| v1 |         | L1   M  |  | i1&#39; |",
+      "<p><em>L1</em>, <em>L2</em>, and <em>M</em> are the primary, secondary, and coupling inductances respectively.</p>",
+      "textString=\"L1\","
+    ]
+  },
+  "Electrical/Analog/Basic/TranslationalEMF.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [],
+    "params": [],
+    "eqs": [
+      "v = p.v - n.v;",
+      "vel = der(s);",
+      "f = -k*i;",
+      "f = flange.f;"
+    ]
+  },
+  "Electrical/Analog/Ideal/IdealTransformer.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.TwoPort"
+    ],
+    "params": [
+      "  parameter Real n(start=1) \"Turns ratio primary:secondary voltage\";"
+    ],
+    "eqs": [
+      "v1 = der(psim1);",
+      "v1 = der(psim1)  \\\"Primary voltage\\\";",
+      "Taking primary <code>L1sigma</code> and secondary <code>L2ssigma</code> leakage inductances into account,",
+      "L1 = L1sigma + M*n \\\"Primary inductance at secondary no-load\\\";"
+    ]
+  },
+  "Electrical/Analog/Ideal/IdealClosingSwitch.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.IdealSwitch"
+    ],
+    "params": [],
+    "eqs": [
+      "off = not control;",
+      "The switching behaviour of the ideal closing switch is controlled by the input signal control: off = not control.<br>",
+      "visible=useHeatPort,"
+    ]
+  },
+  "Electrical/Analog/Ideal/IdealOpeningSwitch.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.IdealSwitch"
+    ],
+    "params": [],
+    "eqs": [
+      "off = control;",
+      "The switching behaviour of the ideal opening switch is controlled by the input signal control: off = control.<br>",
+      "visible=useHeatPort,"
+    ]
+  },
+  "Electrical/Analog/Ideal/IdealCommutingSwitch.mo": {
+    "exists": false
+  },
+  "Electrical/Analog/Ideal/IdealDiode.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.IdealSemiconductor"
+    ],
+    "params": [],
+    "eqs": [
+      "off = s < 0;",
+      "The diode is conducting if voltage &gt; Vknee.<br>",
+      "The diode is locking if current &lt; Vknee*Goff.",
+      "by Christoph Clauss and Anton Haumer<br> Vknee added<br>"
+    ]
+  },
+  "Electrical/Analog/Sources/ConstantVoltage.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.OnePort",
+      "Modelica.Electrical.Analog.Icons.VoltageSource"
+    ],
+    "params": [
+      "  parameter SI.Voltage V(start=1) \"Value of constant voltage\";"
+    ],
+    "eqs": [
+      "v = V;"
+    ]
+  },
+  "Electrical/Analog/Sources/ConstantCurrent.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.OnePort",
+      "Modelica.Electrical.Analog.Icons.CurrentSource"
+    ],
+    "params": [
+      "  parameter SI.Current I(start=1) \"Value of constant current\";"
+    ],
+    "eqs": []
+  },
+  "Electrical/Analog/Sources/SineVoltage.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.VoltageSource"
+    ],
+    "params": [
+      "  parameter SI.Voltage V(start=1) \"Amplitude of sine wave\";",
+      "  parameter SI.Angle phase=0 \"Phase of sine wave\";",
+      "  parameter SI.Frequency f(start=1) \"Frequency of sine wave\";"
+    ],
+    "eqs": []
+  },
+  "Electrical/Analog/Sources/StepVoltage.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.VoltageSource"
+    ],
+    "params": [
+      "  parameter SI.Voltage V(start=1) \"Height of step\";"
+    ],
+    "eqs": []
+  },
+  "Electrical/Analog/Sources/PulseVoltage.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Interfaces.VoltageSource"
+    ],
+    "params": [
+      "  parameter SI.Voltage V(start=1) \"Amplitude of pulse\";"
+    ],
+    "eqs": []
+  },
+  "Electrical/Analog/Sensors/CurrentSensor.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Icons.RoundSensor"
+    ],
+    "params": [],
+    "eqs": [
+      "p.v = n.v;"
+    ]
+  },
+  "Electrical/Analog/Sensors/VoltageSensor.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Icons.RoundSensor"
+    ],
+    "params": [],
+    "eqs": [
+      "v = p.v - n.v;"
+    ]
+  },
+  "Electrical/Analog/Interfaces/IdealSwitch.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.OnePort",
+      "Modelica.Electrical.Analog.Interfaces.ConditionalHeatPort"
+    ],
+    "params": [],
+    "eqs": [
+      "parameter SI.Resistance Ron(final min=0) = 1e-5",
+      "parameter SI.Conductance Goff(final min=0) = 1e-5",
+      "v = (s*unitCurrent)*(if off then 1 else Ron);",
+      "i = (s*unitVoltage)*(if off then Goff else 1);",
+      "LossPower = v*i;",
+      "switch has a (very low) conductance Goff",
+      "and the closed switch has a (very low) resistance Ron.",
+      "The limiting case is also allowed, i.e., the resistance Ron of the",
+      "closed switch could be exactly zero and the conductance Goff of the",
+      "where a description with zero Ron or zero Goff is not possible.",
+      "In case of useHeatPort=true the temperature dependence of the electrical",
+      "visible=useHeatPort,"
+    ]
+  },
+  "Electrical/Analog/Interfaces/IdealSemiconductor.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [
+      "Modelica.Electrical.Analog.Interfaces.OnePort",
+      "Modelica.Electrical.Analog.Interfaces.ConditionalHeatPort"
+    ],
+    "params": [],
+    "eqs": [
+      "parameter SI.Resistance Ron(final min=0) = 1e-5",
+      "parameter SI.Conductance Goff(final min=0) = 1e-5",
+      "parameter SI.Voltage Vknee(final min=0) = 0",
+      "v = (s*unitCurrent)*(if off then 1 else Ron) + Vknee;",
+      "i = (s*unitVoltage)*(if off then Goff else 1) + Goff*Vknee;",
+      "LossPower = v*i;",
+      "The parameter <em>Vknee</em> which is the forward threshold voltage, allows to displace",
+      "the knee point<br> along  the <em>Gon</em>-characteristic until <em>v = Vknee</em>.",
+      "In case of useHeatPort=true the temperature dependence of the electrical",
+      "by Christoph Clauss and Anton Haumer<br> Vknee added<br>",
+      "visible=useHeatPort,",
+      "textString=\"Vknee\"),Text("
+    ]
+  },
+  "Electrical/Analog/Interfaces/ConditionalHeatPort.mo": {
+    "exists": true,
+    "has_external": false,
+    "extends": [],
+    "params": [],
+    "eqs": [
+      "parameter Boolean useHeatPort = false \"= true, if heatPort is enabled\"",
+      "\"Fixed device temperature if useHeatPort = false\" annotation(Dialog(enable=not useHeatPort));",
+      "Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPort(final T=T_heatPort, final Q_flow=-LossPower) if useHeatPort",
+      "SI.Power LossPower \"Loss power leaving component via heatPort\";",
+      "if not useHeatPort then",
+      "<li> If <strong>useHeatPort</strong> is set to <strong>false</strong> (default), no heat port is available, and the thermal",
+      "<li> If <strong>useHeatPort</strong> is set to <strong>true</strong>, a heat port is available.</li>"
+    ]
+  }
+}

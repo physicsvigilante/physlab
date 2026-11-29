@@ -1,0 +1,40 @@
+model R3aProbe
+  parameter Modelica.Units.SI.Voltage V_s = 12.0;
+  parameter Modelica.Units.SI.Resistance R0 = 2.0;
+  parameter Modelica.Units.SI.LinearTemperatureCoefficient alpha_R = 0.004;
+  parameter Modelica.Units.SI.Temperature T_ref = 300.0;
+  parameter Modelica.Units.SI.Temperature T_i = 300.0;
+  parameter Modelica.Units.SI.HeatCapacity C_th = 50.0;
+  parameter Modelica.Units.SI.Capacitance C_e = 0.05;
+  parameter Modelica.Units.SI.Inductance L_e = 0.1;
+  parameter Modelica.Units.SI.Mass m_bar = 0.5;
+  parameter Real k_emf(unit="N/A") = 0.8;
+  parameter Modelica.Units.SI.Resistance R_on = 1e-3;
+  parameter Modelica.Units.SI.Conductance G_off = 1e-9;
+  parameter Modelica.Units.SI.Time t_sw = 0.2;
+
+  Modelica.Electrical.Analog.Basic.Ground gnd;
+  Modelica.Electrical.Analog.Sources.ConstantVoltage src(V=V_s);
+  Modelica.Electrical.Analog.Ideal.IdealClosingSwitch sw(Ron=R_on, Goff=G_off, useHeatPort=true);
+  Modelica.Blocks.Sources.BooleanStep sw_cmd(startTime=t_sw, startValue=false);
+  Modelica.Electrical.Analog.Basic.Resistor res(R=R0, T_ref=T_ref, alpha=alpha_R, useHeatPort=true);
+  Modelica.Electrical.Analog.Basic.Inductor ind(L=L_e, i(start=0.0, fixed=true));
+  Modelica.Electrical.Analog.Basic.Capacitor cap(C=C_e, v(start=0.0, fixed=true));
+  Modelica.Electrical.Analog.Basic.TranslationalEMF emf(k=k_emf, useSupport=false);
+  Modelica.Mechanics.Translational.Components.Mass bar(m=m_bar, s(start=0.0, fixed=true), v(start=0.0, fixed=true));
+  Modelica.Thermal.HeatTransfer.Components.HeatCapacitor bath(C=C_th, T(start=T_i, fixed=true));
+equation
+  connect(gnd.p, src.n);
+  connect(src.p, sw.p);
+  connect(sw_cmd.y, sw.control);
+  connect(sw.n, res.p);
+  connect(res.n, ind.p);
+  connect(ind.n, emf.p);
+  connect(emf.n, gnd.p);
+  connect(ind.n, cap.p);
+  connect(cap.n, gnd.p);
+  connect(emf.flange, bar.flange_a);
+  connect(res.heatPort, bath.port);
+  connect(sw.heatPort, bath.port);
+  annotation(experiment(StartTime=0, StopTime=1));
+end R3aProbe;
