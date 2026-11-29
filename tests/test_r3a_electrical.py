@@ -124,13 +124,17 @@ class OraclesR3a(unittest.TestCase):
         for cid in ("E3_SlidingRodPCM", "E5_RailGunLauncher", "E5b_EmfCapCoupled"):
             with self.subTest(case=cid):
                 math_doc = json.loads((self.results[cid][1] / "math.json").read_text(encoding="utf-8"))
-                texts = {e["text"] for e in math_doc["equations"]}
-                self.assertIn("emf.f = (-emf.k) * emf.i", texts)
-                self.assertIn("emf.k * emf.vel = emf.v", texts)
-                if cid != "E5b_EmfCapCoupled":
+                # OMC alias elimination picks the representative (emf.i vs -res.i, emf.v vs cap.v), so match the
+                # constitutive shape rather than one spelling: f = (+/-)k * <current>, k * vel = <voltage>.
+                texts = [e["text"] for e in math_doc["equations"]]
+                self.assertTrue(any(t.startswith("emf.f = ") and "emf.k" in t for t in texts), texts)
+                self.assertTrue(any(t.startswith("emf.k * emf.vel = ") for t in texts), texts)
+                if cid != "E5b_EmfCapCoupled":  # E5b declares no force observable
                     rel = next(r for r in math_doc["observable_relationships"] if r["name"] == "f_elec")
                     self.assertTrue(rel["convention"])
-                    self.assertTrue(any("fElectrical" in eq for eq in rel["defining_equations"]), rel)
+                    self.assertIn({"var": "emf.fElectrical", "target": "emf.f", "sign": -1},
+                                  [{k: a[k] for k in ("var", "target", "sign")} for a in rel["alias_chain"]])
+                    self.assertTrue(any(eq.startswith("emf.f = ") for eq in rel["defining_equations"]), rel)
 
 
 HEAD = "\n".join([
