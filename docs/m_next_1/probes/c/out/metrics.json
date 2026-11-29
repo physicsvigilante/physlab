@@ -1,0 +1,226 @@
+{
+ "H1_base": {
+  "class": "LumpedBodyHeating",
+  "compile_s": 2.77,
+  "flat_lines": 34,
+  "view1": {
+   "statements": 12,
+   "aliases_collapsed": 5,
+   "asserts_dropped": 0,
+   "flow_balances": 2,
+   "component_eqs": 5,
+   "if_blocks": 0,
+   "components": 2
+  },
+  "view2": {
+   "states": 1,
+   "causal_eqs": 4,
+   "loop_eqs": 0,
+   "index_reduced_der_uses": 0
+  },
+  "view3": {
+   "observables": 2
+  },
+  "md_lines": {
+   "v1": 21,
+   "v2": 10,
+   "v3": 6
+  }
+ },
+ "T3_rev": {
+  "class": "ThreeGasChambers",
+  "compile_s": 3.02,
+  "flat_lines": 190,
+  "view1": {
+   "statements": 60,
+   "aliases_collapsed": 18,
+   "asserts_dropped": 9,
+   "flow_balances": 8,
+   "component_eqs": 25,
+   "if_blocks": 0,
+   "components": 7
+  },
+  "view2": {
+   "states": 4,
+   "causal_eqs": 32,
+   "loop_eqs": 13,
+   "index_reduced_der_uses": 3
+  },
+  "view3": {
+   "observables": 7
+  },
+  "md_lines": {
+   "v1": 61,
+   "v2": 41,
+   "v3": 16
+  }
+ },
+ "F3_rev_att1_correct": {
+  "class": "CoupledLiquidCylinders",
+  "compile_s": 2.96,
+  "flat_lines": 259,
+  "view1": {
+   "statements": 77,
+   "aliases_collapsed": 12,
+   "asserts_dropped": 14,
+   "flow_balances": 15,
+   "component_eqs": 36,
+   "if_blocks": 1,
+   "components": 6
+  },
+  "view2": {
+   "states": 3,
+   "causal_eqs": 34,
+   "loop_eqs": 3,
+   "index_reduced_der_uses": 1
+  },
+  "view3": {
+   "observables": 5
+  },
+  "md_lines": {
+   "v1": 76,
+   "v2": 42,
+   "v3": 12
+  }
+ },
+ "F3_rev_att2_signflip": {
+  "class": "CoupledLiquidCylinders",
+  "compile_s": 2.92,
+  "flat_lines": 260,
+  "view1": {
+   "statements": 77,
+   "aliases_collapsed": 12,
+   "asserts_dropped": 14,
+   "flow_balances": 15,
+   "component_eqs": 36,
+   "if_blocks": 1,
+   "components": 6
+  },
+  "view2": {
+   "states": 3,
+   "causal_eqs": 34,
+   "loop_eqs": 3,
+   "index_reduced_der_uses": 1
+  },
+  "view3": {
+   "observables": 5
+  },
+  "md_lines": {
+   "v1": 76,
+   "v2": 42,
+   "v3": 12
+  }
+ },
+ "F4_base": {
+  "class": "LaminarWaterPipe",
+  "compile_s": 2.98,
+  "flat_lines": 184,
+  "view1": {
+   "statements": 49,
+   "aliases_collapsed": 13,
+   "asserts_dropped": 10,
+   "flow_balances": 7,
+   "component_eqs": 19,
+   "if_blocks": 1,
+   "components": 3
+  },
+  "view2": {
+   "states": 0,
+   "causal_eqs": 15,
+   "loop_eqs": 4,
+   "index_reduced_der_uses": 0
+  },
+  "view3": {
+   "observables": 2
+  },
+  "md_lines": {
+   "v1": 45,
+   "v2": 20,
+   "v3": 6
+  }
+ },
+ "X1_rev": {
+  "class": "SpringLoadedGasWallPhaseChange",
+  "compile_s": 2.88,
+  "flat_lines": 156,
+  "view1": {
+   "statements": 50,
+   "aliases_collapsed": 17,
+   "asserts_dropped": 5,
+   "flow_balances": 6,
+   "component_eqs": 22,
+   "if_blocks": 0,
+   "components": 7
+  },
+  "view2": {
+   "states": 3,
+   "causal_eqs": 26,
+   "loop_eqs": 6,
+   "index_reduced_der_uses": 1
+  },
+  "view3": {
+   "observables": 5
+  },
+  "md_lines": {
+   "v1": 54,
+   "v2": 34,
+   "v3": 12
+  }
+ },
+ "X3_rev": {
+  "class": "GasDrivenHydraulicCylinders",
+  "compile_s": 3.02,
+  "flat_lines": 313,
+  "view1": {
+   "statements": 96,
+   "aliases_collapsed": 19,
+   "asserts_dropped": 17,
+   "flow_balances": 14,
+   "component_eqs": 46,
+   "if_blocks": 1,
+   "components": 8
+  },
+  "view2": {
+   "states": 5,
+   "causal_eqs": 45,
+   "loop_eqs": 8,
+   "index_reduced_der_uses": 0
+  },
+  "view3": {
+   "observables": 4
+  },
+  "md_lines": {
+   "v1": 91,
+   "v2": 55,
+   "v3": 10
+  }
+ },
+ "X4_rev": {
+  "class": "HeatedGasTankDrain",
+  "compile_s": 3.14,
+  "flat_lines": 523,
+  "view1": {
+   "statements": 157,
+   "aliases_collapsed": 32,
+   "asserts_dropped": 37,
+   "flow_balances": 18,
+   "component_eqs": 70,
+   "if_blocks": 1,
+   "components": 11
+  },
+  "view2": {
+   "states": 6,
+   "causal_eqs": 75,
+   "loop_eqs": 16,
+   "index_reduced_der_uses": 0
+  },
+  "view3": {
+   "observables": 5
+  },
+  "md_lines": {
+   "v1": 124,
+   "v2": 86,
+   "v3": 13
+  }
+ }
+}

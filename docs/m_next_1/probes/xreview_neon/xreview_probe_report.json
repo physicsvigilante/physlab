@@ -1,0 +1,421 @@
+{
+ "section_b": {
+  "B1_T1_override_fixed_start_T_i": {
+   "ok": [
+    true,
+    true
+   ],
+   "warn": [],
+   "echo_cold": {
+    "T_i": 350.0,
+    "T_min": 175.0,
+    "T_max": 808.2511426509502,
+    "cylinder.T": 458.25114265094095
+   },
+   "echo_warm": {
+    "T_i": 350.0,
+    "T_min": 175.0,
+    "T_max": 808.2511426509502,
+    "cylinder.T": 458.25114265094095
+   },
+   "T0_cold_warm": [
+    350.0,
+    350.0
+   ],
+   "logw_tail": "",
+   "compare": {
+    "rows": 2002,
+    "cols": 23,
+    "t_end": [
+     20.0,
+     20.0
+    ],
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst": null,
+    "missing": []
+   }
+  },
+  "B2_F1_override_initial_eq_h_i": {
+   "ok": [
+    true,
+    true
+   ],
+   "warn": [
+    "LOG_STDOUT        | info    | Simulation call terminate() at time 77.754747"
+   ],
+   "echo_cold": {
+    "h_i": 1.1,
+    "dp0": 10732.417080000001,
+    "Kv1": 0.005181894572451277,
+    "tank.level": 0.24999999987499386
+   },
+   "echo_warm": {
+    "h_i": 1.1,
+    "dp0": 10732.417080000001,
+    "Kv1": 0.005181894572451277,
+    "tank.level": 0.24999999987499386
+   },
+   "h0_cold_warm": [
+    1.1,
+    1.1
+   ],
+   "logw_tail": "",
+   "compare": {
+    "rows": 781,
+    "cols": 40,
+    "t_end": [
+     77.75474734171985,
+     77.75474734171985
+    ],
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst": null,
+    "missing": []
+   }
+  },
+  "B3_T1_nonzero_to_zero_Q_in": {
+   "ok": [
+    true,
+    true
+   ],
+   "warn": [
+    "LOG_STDOUT        | warning | You are overriding Q_in with a small value or zero."
+   ],
+   "echo_cold": {
+    "Q_in": 0.0,
+    "heatCommand.amplitude": 0.0,
+    "T_max": 620.0
+   },
+   "echo_warm": {
+    "Q_in": 0.0,
+    "heatCommand.amplitude": 0.0,
+    "T_max": 620.0
+   },
+   "compare": {
+    "rows": 2002,
+    "cols": 23,
+    "t_end": [
+     20.0,
+     20.0
+    ],
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst": null,
+    "missing": []
+   },
+   "classified_warn": [
+    {
+     "id": "W-UNMATCHED",
+     "disposition": "fatal",
+     "refusal": "RF-WARNING",
+     "text": "LOG_STDOUT        | warning | You are overriding Q_in with a small value or zero."
+    }
+   ]
+  },
+  "B4_F1_combined_patched_init_and_override": {
+   "ok": [
+    true,
+    true
+   ],
+   "warn_cold": [
+    "LOG_STDOUT        | info    | Simulation call terminate() at time 39.854753"
+   ],
+   "warn_warm": [
+    "LOG_STDOUT        | info    | Simulation call terminate() at time 39.854753"
+   ],
+   "echo_cold": {
+    "a1": 0.0027,
+    "Kv1": 0.006832709430379723
+   },
+   "echo_warm": {
+    "a1": 0.0027,
+    "Kv1": 0.006832709430379723
+   },
+   "compare": {
+    "rows": 3989,
+    "cols": 40,
+    "t_end": [
+     39.85475260985825,
+     39.85475260985825
+    ],
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst": null,
+    "missing": []
+   }
+  },
+  "B5_equilibrium_and_stoptime": {
+   "F4_eq": {
+    "ok": [
+     true,
+     true
+    ],
+    "warn": [],
+    "compare": {
+     "rows": 2,
+     "cols": 30,
+     "t_end": [
+      0.0,
+      0.0
+     ],
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   },
+   "T1_eq": {
+    "ok": [
+     true,
+     true
+    ],
+    "warn": [],
+    "compare": {
+     "rows": 2,
+     "cols": 23,
+     "t_end": [
+      0.0,
+      0.0
+     ],
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   },
+   "T1_stopTime_10_on_20_exe": {
+    "ok": [
+     true,
+     true
+    ],
+    "warn": [],
+    "compare": {
+     "rows": 1002,
+     "cols": 23,
+     "t_end": [
+      10.0,
+      10.0
+     ],
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   }
+  },
+  "B6_X1_event_shift": {
+   "G_gw_20": {
+    "ok": [
+     true,
+     true
+    ],
+    "warn": [],
+    "compare": {
+     "rows": 3004,
+     "cols": 51,
+     "t_end": [
+      300.0,
+      300.0
+     ],
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   },
+   "m_pcm_0.09": {
+    "ok": [
+     true,
+     true
+    ],
+    "warn": [],
+    "echo_cold": {
+     "m_pcm": 0.09,
+     "pcm.J": 30060.0,
+     "pcm.H": 34254.53908886983
+    },
+    "echo_warm": {
+     "m_pcm": 0.09,
+     "pcm.J": 30060.0,
+     "pcm.H": 34254.53908886983
+    },
+    "compare": {
+     "rows": 3004,
+     "cols": 51,
+     "t_end": [
+      300.0,
+      300.0
+     ],
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   }
+  },
+  "B7_warnings_and_changeable": {
+   "m_attrs": {
+    "Kv1": {
+     "variability": "parameter",
+     "causality": "calculatedParameter",
+     "isValueChangeable": "false"
+    },
+    "a1": {
+     "variability": "parameter",
+     "causality": "parameter",
+     "isValueChangeable": "true"
+    },
+    "h_i": {
+     "variability": "parameter",
+     "causality": "parameter",
+     "isValueChangeable": "true"
+    },
+    "m": {
+     "variability": "parameter",
+     "causality": "calculatedParameter",
+     "isValueChangeable": "false"
+    },
+    "p_atm_fhf": {
+     "variability": "parameter",
+     "causality": "parameter",
+     "isValueChangeable": "true"
+    },
+    "valve.m": {
+     "variability": "parameter",
+     "causality": "calculatedParameter",
+     "isValueChangeable": "false"
+    }
+   },
+   "classify_not_possible": {
+    "id": "W-UNMATCHED",
+    "disposition": "fatal",
+    "refusal": "RF-WARNING",
+    "text": "LOG_STDOUT        | warning | It is not possible to override the following quantity: m"
+   },
+   "classify_small_zero": {
+    "id": "W-UNMATCHED",
+    "disposition": "fatal",
+    "refusal": "RF-WARNING",
+    "text": "LOG_STDOUT        | warning | You are overriding Q_in with a small value or zero."
+   }
+  },
+  "B8_merged_lint_and_build_s": {
+   "T1": 3.388,
+   "X1": 3.595
+  }
+ },
+ "section_e": {
+  "eval_expr_lambda": "SyntaxError: invalid syntax (<unknown>, line 1)",
+  "lint_source_lambda_findings": [
+   [
+    "A-08",
+    "RF-BOUND",
+    "Modelica.Thermal.FluidHeatFlow.Media.Medium: field lambda must be positive and finite"
+   ],
+   [
+    "A-08",
+    "RF-BOUND",
+    "Modelica.Thermal.FluidHeatFlow.Media.Medium: field lambda must be positive and finite"
+   ],
+   [
+    "A-08",
+    "RF-BOUND",
+    "Modelica.Thermal.FluidHeatFlow.Media.Medium: field lambda must be positive and finite"
+   ]
+  ],
+  "cli_check_allow_pack": {
+   "rc": 1,
+   "stdout": "{\"findings\": [{\"line\": null, \"message\": \"checkModel failed or unbalanced: \", \"refusal\": \"RF-FLAT\", \"rule\": \"B-02\", \"severity\": \"error\"}, {\"line\": null, \"message\": \"instantiateModel produced no flattened output\", \"refusal\": \"RF-FLAT\", \"rule\": \"B-02\", \"severity\": \"error\"}, {\"line\": null, \"message\": \"W-ERROR: Class PhysLab.Pack.IdealGasCylinder not found in scope RigidHeatedCylinder.\", \"refusal\": \"RF-FLAT\", \"rule\": \"B-06\", \"severity\": \"error\"}], \"ok\": false, \"refusal\": \"RF-FLAT\"}",
+   "stderr": ""
+  },
+  "lint_file_bom_findings": [
+   [
+    "A0-01",
+    "RF-STRUCTURE",
+    "tokenizer: line 1: unexpected character '\\ufeff'"
+   ]
+  ],
+  "friction_audit": {
+   "total_sessions": 58,
+   "mapped_sessions": 53,
+   "unmapped_sessions": 5,
+   "unmapped_details": [
+    {
+     "file": "rollout-2026-11-28T11-14-15-01a220ae-c917-7b63-a9a1-5f67273aa66f.jsonl",
+     "cwd": "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-1426fc51-46bbb457f4c3b143",
+     "calls_total": 0,
+     "prompt_snippet": "ecuting a blinded Stage R2 trial (Arm R-mo \u2014 Guarded Direct Modelica `physlab`).\n\n### Read First (Frozen Contract & Allowlist)\n1. Read `r2/docs_for_authors.md` (Common Rules + Arm R-mo contract).\n2. Read `physlab/allowlist.toml` (only permitted MSL components and pack primitives).\n3. You may also inspect `physlab/pack/PhysLab/Pack/` to see exact po"
+    },
+    {
+     "file": "rollout-2026-11-28T11-14-26-01a220ae-eac6-7e33-a332-60fe33162494.jsonl",
+     "cwd": "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-f8257abd-53668818f96dd575",
+     "calls_total": 0,
+     "prompt_snippet": "ecuting a blinded Stage R2 trial (Arm R-mo \u2014 Guarded Direct Modelica `physlab`).\n\n### Read First (Frozen Contract & Allowlist)\n1. Read `r2/docs_for_authors.md` (Common Rules + Arm R-mo contract).\n2. Read `physlab/allowlist.toml` (only permitted MSL components and pack primitives).\n3. You may also inspect `physlab/pack/PhysLab/Pack/` to see exact po"
+    },
+    {
+     "file": "rollout-2026-11-28T11-14-26-01a220ae-ec7a-7e82-83b7-40d09c758165.jsonl",
+     "cwd": "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-3b245e93-d9671c9243da8760",
+     "calls_total": 0,
+     "prompt_snippet": "ecuting a blinded Stage R2 trial (Arm R-mo \u2014 Guarded Direct Modelica `physlab`).\n\n### Read First (Frozen Contract & Allowlist)\n1. Read `r2/docs_for_authors.md` (Common Rules + Arm R-mo contract).\n2. Read `physlab/allowlist.toml` (only permitted MSL components and pack primitives).\n3. You may also inspect `physlab/pack/PhysLab/Pack/` to see exact po"
+    },
+    {
+     "file": "rollout-2026-11-28T11-14-27-01a220ae-f0c4-7033-800d-2dbe7cf8a584.jsonl",
+     "cwd": "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-06e5dd94-7406b90d12f23b26",
+     "calls_total": 0,
+     "prompt_snippet": "ecuting a blinded Stage R2 trial (Arm R-mo \u2014 Guarded Direct Modelica `physlab`).\n\n### Read First (Frozen Contract & Allowlist)\n1. Read `r2/docs_for_authors.md` (Common Rules + Arm R-mo contract).\n2. Read `physlab/allowlist.toml` (only permitted MSL components and pack primitives).\n3. You may also inspect `physlab/pack/PhysLab/Pack/` to see exact po"
+    },
+    {
+     "file": "rollout-2026-11-28T11-14-37-01a220af-1586-7352-b1ca-ef1a8b67ce00.jsonl",
+     "cwd": "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-22676e96-4f58c194607dabf9",
+     "calls_total": 0,
+     "prompt_snippet": "ecuting a blinded Stage R2 trial (Arm R-mo \u2014 Guarded Direct Modelica `physlab`).\n\n### Read First (Frozen Contract & Allowlist)\n1. Read `r2/docs_for_authors.md` (Common Rules + Arm R-mo contract).\n2. Read `physlab/allowlist.toml` (only permitted MSL components and pack primitives).\n3. You may also inspect `physlab/pack/PhysLab/Pack/` to see exact po"
+    }
+   ],
+   "fired_combos": {
+    "('A-08', 'RF-BOUND')": 9,
+    "('A-12b', 'RF-TRACE')": 7,
+    "('B-02', 'B-06', 'RF-FLAT')": 4,
+    "('A0-01', 'RF-STRUCTURE')": 3,
+    "('A-06', 'RF-BINDING')": 3,
+    "('A-08', 'A-12b', 'RF-BOUND', 'RF-TRACE')": 2,
+    "('A-06', 'A-08', 'RF-BINDING', 'RF-BOUND')": 1,
+    "('G-trace', 'RF-TRACE')": 1
+   },
+   "exact_disjoint_causes": {
+    "('lambda_bug',)": 9,
+    "('A-12b',)": 7,
+    "('pack_cli_bug',)": 4,
+    "('bom_bug',)": 3,
+    "('A-06_unit',)": 3,
+    "('lambda_bug', 'A-12b')": 2,
+    "('lambda_bug', 'A-06_unit')": 1,
+    "('G-trace',)": 1
+   },
+   "any_of_3_bugs_count": 19,
+   "only_of_3_bugs_count": 16,
+   "missed_failures": [
+    {
+     "kind": "other_exec",
+     "file": "rollout-2026-11-28T11-08-17-01a220a9-5241-70c2-a58c-e41396699591.jsonl",
+     "family": "T1/base/r1/a1",
+     "cmd": "text(await tools.exec_command({cmd:\"& 'C:\\\\Users\\\\samee\\\\miniconda3\\\\envs\\\\simheat-use\\\\python.exe' -c \\\"from pathlib import Path; from physlab.lint import lint_file; pack = Path('",
+     "out": "[{\"type\": \"input_text\", \"text\": \"Script completed\\nWall time 3.0 seconds\\nOutput:\\n\"}, {\"type\": \"input_text\", \"text\": \"{\"chunk_id\":\"a43a74\",\"wall_time_seconds\":2.8463743,\"exit_code\":1,\"original_token_count\":396,\"output\":\"False RF-FLAT [LintFinding(rule='B-02', refusal='RF-FLAT', severity='error', me"
+    },
+    {
+     "kind": "check_or_sim",
+     "file": "rollout-2026-11-29T02-27-25-01a223f2-d23a-70b2-bd83-d98c2ab581cc.jsonl",
+     "family": "T3/base/r2/a1",
+     "cmd": "text(await tools.exec_command({cmd:`& 'C:\\\\Users\\\\samee\\\\miniconda3\\\\envs\\\\simheat-use\\\\python.exe' -c 'from pathlib import Path; from r2.harness import run_rmo_submission; from ph",
+     "out": "[{\"type\": \"input_text\", \"text\": \"Script completed\\nWall time 1.3 seconds\\nOutput:\\n\"}, {\"type\": \"input_text\", \"text\": \"{\"chunk_id\":\"51def0\",\"wall_time_seconds\":1.1153267,\"exit_code\":1,\"original_token_count\":136,\"output\":\"Traceback (most recent call last):\\r\\n  File \"<string>\", line 1, in <module>\\r\\"
+    }
+   ],
+   "missed_failures_total": 2
+  }
+ },
+ "section_a_msf": {
+  "flat_len": 8148,
+  "external_hits": [],
+  "table_hits": []
+ }
+}

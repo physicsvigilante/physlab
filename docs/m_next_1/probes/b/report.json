@@ -1,0 +1,157 @@
+{
+ "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+ "cases": {
+  "F1_drain_final_dep": {
+   "build_base_s": 3.3257451000008587,
+   "build_ref_s": 3.059226600000329,
+   "run_base_s": 0.09227310000096622,
+   "run_ref_s": 0.23052180000013323,
+   "run_warm_ref_s": 0.05042250000042259,
+   "ok": [
+    true,
+    true,
+    true
+   ],
+   "warm_override_log": [
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: stepSize",
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: tolerance"
+   ],
+   "warm_vs_cold_refined": {
+    "rows": [
+     5982,
+     601
+    ],
+    "max_abs": Infinity,
+    "max_rel": Infinity,
+    "worst": null
+   },
+   "warm_ref_vs_cold_base_rows": 601,
+   "perturbation": {
+    "param": "a1",
+    "value": 0.0027,
+    "build_s": 2.963098700000046,
+    "ok": [
+     true,
+     true
+    ],
+    "override_log": [],
+    "param_isValueChangeable": {
+     "a1": "true"
+    },
+    "parameter_readback_mismatches_warm_vs_cold": {},
+    "trajectory_warm_vs_cold": {
+     "rows": 402,
+     "cols": 40,
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   }
+  },
+  "T1_gas_pulse_dep": {
+   "build_base_s": 2.9228644000013446,
+   "build_ref_s": 2.8958593999996083,
+   "run_base_s": 0.07668620000004012,
+   "run_ref_s": 0.21279179999874032,
+   "run_warm_ref_s": 0.05301830000098562,
+   "ok": [
+    true,
+    true,
+    true
+   ],
+   "warm_override_log": [
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: stepSize",
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: tolerance"
+   ],
+   "warm_vs_cold_refined": {
+    "rows": [
+     20002,
+     2002
+    ],
+    "max_abs": Infinity,
+    "max_rel": Infinity,
+    "worst": null
+   },
+   "warm_ref_vs_cold_base_rows": 2002,
+   "perturbation": {
+    "param": "Q_in",
+    "value": 675.0,
+    "build_s": 2.879775499999596,
+    "ok": [
+     true,
+     true
+    ],
+    "override_log": [],
+    "param_isValueChangeable": {
+     "Q_in": "true"
+    },
+    "parameter_readback_mismatches_warm_vs_cold": {},
+    "trajectory_warm_vs_cold": {
+     "rows": 2002,
+     "cols": 23,
+     "max_abs": 0.0,
+     "max_rel": 0.0,
+     "worst": null,
+     "missing": []
+    }
+   }
+  },
+  "X1_gas_pcm_coupled": {
+   "build_base_s": 2.958963199998834,
+   "build_ref_s": 2.956334999998944,
+   "run_base_s": 0.1532867999994778,
+   "run_ref_s": 0.9609319000010146,
+   "run_warm_ref_s": 0.15118830000028538,
+   "ok": [
+    true,
+    true,
+    true
+   ],
+   "warm_override_log": [
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: stepSize",
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: tolerance"
+   ],
+   "warm_vs_cold_refined": {
+    "rows": [
+     30004,
+     3004
+    ],
+    "max_abs": Infinity,
+    "max_rel": Infinity,
+    "worst": null
+   },
+   "warm_ref_vs_cold_base_rows": 3004
+  },
+  "F3_cyl_rev": {
+   "build_base_s": 3.2395921999996062,
+   "build_ref_s": 2.8804486000008183,
+   "run_base_s": 0.08159100000011676,
+   "run_ref_s": 0.23000870000032592,
+   "run_warm_ref_s": 0.044887500000186265,
+   "ok": [
+    true,
+    true,
+    true
+   ],
+   "warm_override_log": [
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: stepSize",
+    "LOG_STDOUT        | warning | simulation_input_xml.c: override variable name not found in model: tolerance"
+   ],
+   "warm_vs_cold_refined": {
+    "rows": [
+     5002,
+     502
+    ],
+    "max_abs": Infinity,
+    "max_rel": Infinity,
+    "worst": null
+   },
+   "warm_ref_vs_cold_base_rows": 502
+  }
+ },
+ "msl_load_only_s": [
+  1.098680200000672,
+  0.9313698000005388
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "F1_drain_final_dep": {
+  "ok": true,
+  "log": [],
+  "warm_f_vs_cold_refined": {
+   "rows": 5982,
+   "cols": 40,
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "worst": null,
+   "missing": []
+  },
+  "cold_refined_rerun_selfdiff": 0.0
+ },
+ "T1_gas_pulse_dep": {
+  "ok": true,
+  "log": [],
+  "warm_f_vs_cold_refined": {
+   "rows": 20002,
+   "cols": 23,
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "worst": null,
+   "missing": []
+  },
+  "cold_refined_rerun_selfdiff": 0.0
+ },
+ "X1_gas_pcm_coupled": {
+  "ok": true,
+  "log": [],
+  "warm_f_vs_cold_refined": {
+   "rows": 30004,
+   "cols": 51,
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "worst": null,
+   "missing": []
+  },
+  "cold_refined_rerun_selfdiff": 0.0
+ },
+ "F3_cyl_rev": {
+  "ok": true,
+  "log": [],
+  "warm_f_vs_cold_refined": {
+   "rows": 5002,
+   "cols": 69,
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "worst": null,
+   "missing": []
+  },
+  "cold_refined_rerun_selfdiff": 0.0
+ },
+ "zero_and_structural": {
+  "p_atm_fhf": {
+   "ok": true,
+   "log": [
+    "LOG_STDOUT        | warning | You are overriding p_atm_fhf with a small value or zero."
+   ],
+   "vs_base": 0.0
+  },
+  "m": {
+   "ok": true,
+   "log": [
+    "LOG_STDOUT        | warning | It is not possible to override the following quantity: m"
+   ],
+   "vs_base": 0.0
+  },
+  "m_to_0.5_structural": {
+   "ok": true,
+   "log": [
+    "LOG_STDOUT        | warning | It is not possible to override the following quantity: m"
+   ],
+   "vs_base_max_abs": 0.0
+  }
+ }
+}

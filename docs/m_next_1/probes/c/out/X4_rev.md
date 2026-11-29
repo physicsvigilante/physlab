@@ -1,0 +1,229 @@
+# G-eq prototype — X4_rev (`HeatedGasTankDrain`)
+
+Source: `X4/rev/rep1/att1/model.mo`
+
+### View 3 — observable sign & alias chains (from *_init.xml + *_info.json)
+
+- **T_gas** [K] := `gas.T`
+    - `gas.T`
+- **T_wall** [K] := `wall.T`
+    - `wall.T`
+- **p_gas** [Pa] := `gas.p`
+    - `gas.p = (gas.n * gas.R * gas.T / gas.V)`
+- **h_tank** [m] := `tank.level`
+    - `tank.level = (tank.m / (tank.medium.rho * tank.ATank))`
+- **V_drain** [m3/s] := `valve.V_flow + valve2.V_flow`
+    - `valve.V_flow`
+    - `valve2.V_flow`
+
+### View 1 — declarative component laws (from flat.mo)
+
+**Connection sets (equal potentials):**
+- donor.flange.s = gas.flange_b.s
+- drain.constantAmbientPressure = drain.flowPort.p = drain.pAmbient = valve.flowPort_b.p = valve2.flowPort_b.p
+- drain.T = drain.TAmbient = drain.constantAmbientTemperature
+- gas.F = gas.flange_a.f
+- gas.T = gas.heatPort.T = wallToGas.port_b.T
+- heater.port.T = wall.T = wall.port.T = wallToGas.port_a.T
+- donor.support.s = gas.flange_a.s = housing.flange.s = housing.s0
+- opening.k = opening.y = valve.y = valve2.y
+- pipe.V_flow = pipe.volumeFlow
+- donor.flowPort.h = pipe.flowPort_a.h
+- donor.flowPort.p = pipe.flowPort_a.p
+- pipe.flowPort_b.h = tank.flowPort.h = valve.flowPort_a.h = valve2.flowPort_a.h
+- pipe.flowPort_b.p = tank.flowPort.p = valve.flowPort_a.p = valve2.flowPort_a.p
+- tank.T = tank.TTank
+- drain.flowPort.h = valve.flowPort_b.h = valve2.flowPort_b.h
+- wallToGas.Q_flow = wallToGas.port_a.Q_flow
+
+**Flow balances (Σ flow = 0 at each node):**
+- `wallToGas.port_a.Q_flow + wall.port.Q_flow + heater.port.Q_flow = 0.0`
+- `gas.heatPort.Q_flow + wallToGas.port_b.Q_flow = 0.0`
+- `donor.support.f + gas.flange_a.f + housing.flange.f = 0.0`
+- `donor.flange.f + gas.flange_b.f = 0.0`
+- `pipe.flowPort_a.m_flow + donor.flowPort.m_flow = 0.0`
+- `pipe.flowPort_a.H_flow + donor.flowPort.H_flow = 0.0`
+- `valve2.flowPort_a.m_flow + valve.flowPort_a.m_flow + tank.flowPort.m_flow + pipe.flowPort_b.m_flow = 0.0`
+- `valve2.flowPort_a.H_flow + valve.flowPort_a.H_flow + tank.flowPort.H_flow + pipe.flowPort_b.H_flow = 0.0`
+- `drain.flowPort.m_flow + valve2.flowPort_b.m_flow + valve.flowPort_b.m_flow = 0.0`
+- `drain.flowPort.H_flow + valve2.flowPort_b.H_flow + valve.flowPort_b.H_flow = 0.0`
+- `pipe.Q_flowHeatPort = 0.0`
+- `pipe.flowPort_a.m_flow + pipe.flowPort_b.m_flow = 0.0`
+- `pipe.flowPort_a.H_flow + pipe.flowPort_b.H_flow + pipe.Q_flow = 0.0`
+- `tank.Q_flow = 0.0`
+- `valve.flowPort_a.m_flow + valve.flowPort_b.m_flow = 0.0`
+- `valve.flowPort_a.H_flow + valve.flowPort_b.H_flow + valve.Q_flow = 0.0`
+- `valve2.flowPort_a.m_flow + valve2.flowPort_b.m_flow = 0.0`
+- `valve2.flowPort_a.H_flow + valve2.flowPort_b.H_flow + valve2.Q_flow = 0.0`
+
+**Component equations:**
+- `cutoff`:
+    - `when cutoff.condition then terminate(cutoff.terminationText); end when`
+- `donor`:
+    - `donor.flowPort.p * donor.A = -donor.f`
+    - `donor.m = donor.medium.rho * donor.A * donor.s`
+    - `der(donor.m) = donor.flowPort.m_flow`
+    - `donor.H = donor.m * donor.h`
+    - `der(donor.H) = donor.flowPort.H_flow`
+    - `donor.s = donor.flange.s - donor.s_support`
+    - `donor.T_port = donor.flowPort.h / donor.medium.cp`
+    - `donor.T = donor.h / donor.medium.cp`
+    - `donor.flowPort.H_flow = semiLinear(donor.flowPort.m_flow, donor.flowPort.h, donor.h)`
+- `drain`:
+    - `drain.T_port = drain.flowPort.h / drain.medium.cp`
+    - `drain.T = drain.h / drain.medium.cp`
+    - `drain.flowPort.H_flow = semiLinear(drain.flowPort.m_flow, drain.flowPort.h, drain.h)`
+- `gas`:
+    - `gas.u = /*Real*/(gas.e) * (gas.flange_b.s - gas.flange_a.s - gas.s_0)`
+    - `gas.V = gas.V_0 + gas.A * gas.u`
+    - `gas.p * gas.V = gas.n * gas.R * gas.T`
+    - `gas.F = /*Real*/(gas.e) * gas.A * (gas.p - gas.p_amb)`
+    - `gas.flange_b.f = -gas.F`
+    - `gas.n * gas.C_v * der(gas.T) = gas.heatPort.Q_flow - gas.p * der(gas.V)`
+- `heater`:
+    - `heater.port.Q_flow = -heater.Q_flow * (1.0 + heater.alpha * (heater.port.T - heater.T_ref))`
+- `pipe`:
+    - `pipe.dp = pipe.pressureDrop + pipe.medium.rho * pipe.g * pipe.h_g`
+    - `pipe.Q_flow = pipe.Q_flowHeatPort + pipe.Q_friction`
+    - `if pipe.volumeFlow > pipe.V_flowLaminar then pipe.pressureDrop = pipe.dpLaminar / pipe.V_flowLaminar * pipe.volumeFlow + pipe.k * (pipe.volumeFlow - pipe.V_flowLaminar) ^ 2.0; elseif pipe.volumeFlow < (-pipe.V_flowLaminar) then pipe.pressureDrop = pipe.dpLaminar / pipe.V_flowLaminar * pipe.volumeFlow - pipe.k * (pipe.volumeFlow + pipe.V_flowLaminar) ^ 2.0; else pipe.pressureDrop = pipe.dpLaminar / pipe.V_flowLaminar * pipe.volumeFlow; end if`
+    - `pipe.Q_friction = pipe.frictionLoss * pipe.volumeFlow * pipe.pressureDrop`
+    - `pipe.dp = pipe.flowPort_a.p - pipe.flowPort_b.p`
+    - `pipe.V_flow = pipe.flowPort_a.m_flow / pipe.medium.rho`
+    - `pipe.T_a = pipe.flowPort_a.h / pipe.medium.cp`
+    - `pipe.T_b = pipe.flowPort_b.h / pipe.medium.cp`
+    - `pipe.dT = if noEvent(pipe.V_flow >= 0.0) then pipe.T - pipe.T_a else pipe.T_b - pipe.T`
+    - `pipe.h = pipe.medium.cp * pipe.T`
+    - `pipe.T_q = pipe.T - /*Real*/(noEvent(sign(pipe.V_flow))) * (1.0 - pipe.tapT) * pipe.dT`
+    - `pipe.flowPort_a.H_flow = semiLinear(pipe.flowPort_a.m_flow, pipe.flowPort_a.h, pipe.h)`
+    - `pipe.flowPort_b.H_flow = semiLinear(pipe.flowPort_b.m_flow, pipe.flowPort_b.h, pipe.h)`
+- `tank`:
+    - `tank.m = tank.medium.rho * tank.ATank * tank.level`
+    - `der(tank.m) = tank.flowPort.m_flow`
+    - `tank.H = tank.m * tank.h`
+    - `der(tank.H) = tank.flowPort.H_flow + tank.Q_flow`
+    - `tank.flowPort.p = tank.pAmbient + tank.m * tank.g / tank.ATank`
+    - `tank.T_port = tank.flowPort.h / tank.medium.cp`
+    - `tank.T = tank.h / tank.medium.cp`
+    - `tank.flowPort.H_flow = semiLinear(tank.flowPort.m_flow, tank.flowPort.h, tank.h)`
+- `valve`:
+    - `valve.Kv / valve.Kv1 = if valve.LinearCharacteristic then valve.kv0 + (1.0 - valve.kv0) * valve.yLim / valve.y1 else valve.kv0 * exp(Modelica.Math.log(1.0 / valve.kv0) * valve.yLim / valve.y1)`
+    - `valve.dp / valve.dp0 = valve.medium.rho / valve.rho0 * valve.V_flow / valve.Kv * abs(valve.V_flow / valve.Kv)`
+    - `valve.Q_flow = valve.frictionLoss * valve.V_flow * valve.dp`
+    - `valve.dp = valve.flowPort_a.p - valve.flowPort_b.p`
+    - `valve.V_flow = valve.flowPort_a.m_flow / valve.medium.rho`
+    - `valve.T_a = valve.flowPort_a.h / valve.medium.cp`
+    - `valve.T_b = valve.flowPort_b.h / valve.medium.cp`
+    - `valve.dT = if noEvent(valve.V_flow >= 0.0) then valve.T - valve.T_a else valve.T_b - valve.T`
+    - `valve.h = valve.medium.cp * valve.T`
+    - `valve.T_q = valve.T - /*Real*/(noEvent(sign(valve.V_flow))) * (1.0 - valve.tapT) * valve.dT`
+    - `valve.flowPort_a.H_flow = semiLinear(valve.flowPort_a.m_flow, valve.flowPort_a.h, valve.h)`
+    - `valve.flowPort_b.H_flow = semiLinear(valve.flowPort_b.m_flow, valve.flowPort_b.h, valve.h)`
+- `valve2`:
+    - `valve2.Kv / valve2.Kv1 = if valve2.LinearCharacteristic then valve2.kv0 + (1.0 - valve2.kv0) * valve2.yLim / valve2.y1 else valve2.kv0 * exp(Modelica.Math.log(1.0 / valve2.kv0) * valve2.yLim / valve2.y1)`
+    - `valve2.dp / valve2.dp0 = valve2.medium.rho / valve2.rho0 * valve2.V_flow / valve2.Kv * abs(valve2.V_flow / valve2.Kv)`
+    - `valve2.Q_flow = valve2.frictionLoss * valve2.V_flow * valve2.dp`
+    - `valve2.dp = valve2.flowPort_a.p - valve2.flowPort_b.p`
+    - `valve2.V_flow = valve2.flowPort_a.m_flow / valve2.medium.rho`
+    - `valve2.T_a = valve2.flowPort_a.h / valve2.medium.cp`
+    - `valve2.T_b = valve2.flowPort_b.h / valve2.medium.cp`
+    - `valve2.dT = if noEvent(valve2.V_flow >= 0.0) then valve2.T - valve2.T_a else valve2.T_b - valve2.T`
+    - `valve2.h = valve2.medium.cp * valve2.T`
+    - `valve2.T_q = valve2.T - /*Real*/(noEvent(sign(valve2.V_flow))) * (1.0 - valve2.tapT) * valve2.dT`
+    - `valve2.flowPort_a.H_flow = semiLinear(valve2.flowPort_a.m_flow, valve2.flowPort_a.h, valve2.h)`
+    - `valve2.flowPort_b.H_flow = semiLinear(valve2.flowPort_b.m_flow, valve2.flowPort_b.h, valve2.h)`
+- `wall`:
+    - `wall.der_T = der(wall.T)`
+    - `wall.C * der(wall.T) = wall.port.Q_flow`
+- `wallToGas`:
+    - `wallToGas.Q_flow = wallToGas.G * wallToGas.dT`
+    - `wallToGas.dT = wallToGas.port_a.T - wallToGas.port_b.T`
+    - `wallToGas.port_b.Q_flow = -wallToGas.Q_flow`
+
+**Parameters referenced:** donor.A=A_p (=0.025), donor.L=L_c (=0.25), donor.flowPort.medium.cp=donor.medium.cp (=4184.0), donor.flowPort.medium.cv=donor.medium.cv (=4184.0), donor.flowPort.medium.lambda=donor.medium.lambda (=0.6), donor.flowPort.medium.nu=donor.medium.nu (=1e-6), donor.flowPort.medium.rho=donor.medium.rho (=995.586), donor.medium.cp=cp (=4184.0), donor.medium.rho=rho_w (=995.586), drain.constantAmbientPressure=p_atm_fhf (=0.0), drain.constantAmbientTemperature=T_i (=300.0), drain.flowPort.medium.cp=drain.medium.cp (=4184.0), drain.flowPort.medium.cv=drain.medium.cv (=4184.0), drain.flowPort.medium.lambda=drain.medium.lambda (=0.6), drain.flowPort.medium.nu=drain.medium.nu (=1e-6), drain.flowPort.medium.rho=drain.medium.rho (=995.586), drain.medium.cp=cp (=4184.0), gas.A=A_p (=0.025), gas.C_v=Cv_g (=20.785), gas.R=R_g (=8.314), gas.T_max=T_max, gas.T_min=T_min, gas.V_0=V_0 (=0.003), gas.V_max=V_max, gas.V_min=V_min, gas.n=n_g, gas.p_amb=p_amb (=1e5), gas.s_0=s_0 (=0.16), heater.Q_flow=Q_in (=35.0), heater.T_ref=293.15, heater.alpha=0.0, housing.s0=s0 (=0.0), opening.k=y (=1.0), pipe.V_flowLaminar=V_flowLaminar (=0.002), pipe.dpLaminar=dpLaminar (=1e5), pipe.flowPort_a.medium.cp=pipe.medium.cp (=4184.0), pipe.flowPort_a.medium.cv=pipe.medium.cv (=4184.0), pipe.flowPort_a.medium.lambda=pipe.medium.lambda (=0.6), pipe.flowPort_a.medium.nu=pipe.medium.nu (=1e-6), pipe.flowPort_a.medium.rho=pipe.medium.rho (=995.586), pipe.flowPort_b.medium.cp=pipe.medium.cp (=4184.0), pipe.flowPort_b.medium.cv=pipe.medium.cv (=4184.0), pipe.flowPort_b.medium.lambda=pipe.medium.lambda (=0.6), pipe.flowPort_b.medium.nu=pipe.medium.nu (=1e-6), pipe.flowPort_b.medium.rho=pipe.medium.rho (=995.586), pipe.frictionLoss=frictionLoss (=1.0), pipe.g=g (=9.8), pipe.h_g=h_g (=0.0), pipe.k=0.0, pipe.medium.cp=cp (=4184.0), pipe.medium.rho=rho_w (=995.586), pipe.tapT=tapT (=1.0), tank.ATank=A_t (=0.012), tank.flowPort.medium.cp=tank.medium.cp (=4184.0), tank.flowPort.medium.cv=tank.medium.cv (=4184.0), tank.flowPort.medium.lambda=tank.medium.lambda (=0.6), tank.flowPort.medium.nu=tank.medium.nu (=1e-6), tank.flowPort.medium.rho=tank.medium.rho (=995.586), tank.g=g (=9.8), tank.hTank=h_max (=1.8)
+
+### View 2 — causal system the solver integrates (from *_info.json)
+
+**States:**
+- `donor.H` [J] — Enthalpy of medium
+- `gas.T` [K] — 
+- `gas.V` [m3] — 
+- `tank.H` [J] — Enthalpy of medium
+- `tank.m` [kg] — Mass of medium in tank
+- `wall.T` [K] — Temperature of element
+
+**Causal sequence (regular section):**
+- `heater.port.Q_flow := (-heater.Q_flow) * (1.0 + heater.alpha * (wall.T - heater.T_ref))`
+- `wallToGas.dT := wall.T - gas.T`
+- `wallToGas.Q_flow := wallToGas.G * wallToGas.dT`
+- `wall.port.Q_flow := (-wallToGas.Q_flow) - heater.port.Q_flow`
+- `wall.der_T := wall.port.Q_flow / wall.C`
+- `der(wall.T) := wall.der_T`
+- `gas.p := gas.n * gas.R * gas.T / gas.V`
+- `donor.f := (gas.e) * gas.A * (gas.p - gas.p_amb)`
+- `donor.flowPort.p := (-donor.f) / donor.A`
+- `tank.level := tank.m / (tank.medium.rho * tank.ATank)`
+- `$whenCondition1 := tank.level <= h_cut`
+- `cutoff.condition := $whenCondition1`
+- `tank.h := tank.H / tank.m`
+- `tank.T := tank.h / tank.medium.cp`
+- `tank.flowPort.p := tank.pAmbient + tank.m * tank.g / tank.ATank`
+- `valve.dp := tank.flowPort.p - drain.constantAmbientPressure`
+- **[coupled algebraic loop, residual]** ``: `valve.medium.rho * valve.V_flow * abs(valve.V_flow / valve.Kv) * valve.dp0 / (valve.Kv * valve.rho0) - valve.dp`
+- `valve.flowPort_a.m_flow := valve.V_flow * valve.medium.rho`
+- `valve.Q_flow := valve.frictionLoss * valve.V_flow * valve.dp`
+- `valve2.dp := tank.flowPort.p - drain.constantAmbientPressure`
+- **[coupled algebraic loop, residual]** ``: `valve2.medium.rho * valve2.V_flow * abs(valve2.V_flow / valve2.Kv) * valve2.dp0 / (valve2.Kv * valve2.rho0) - valve2.dp`
+- `valve2.flowPort_a.m_flow := valve2.V_flow * valve2.medium.rho`
+- `drain.flowPort.m_flow := valve.flowPort_a.m_flow + valve2.flowPort_a.m_flow`
+- `valve2.Q_flow := valve2.frictionLoss * valve2.V_flow * valve2.dp`
+- `pipe.dp := donor.flowPort.p - tank.flowPort.p`
+- `pipe.pressureDrop := pipe.dp - pipe.medium.rho * pipe.g * pipe.h_g`
+- **[coupled algebraic loop, residual]** ``: `(if pipe.volumeFlow > pipe.V_flowLaminar then pipe.dpLaminar * pipe.volumeFlow / pipe.V_flowLaminar + pipe.k * (pipe.volumeFlow - pipe.V_flowLaminar) ^ 2.0 else if pipe.volumeFlow < (-pipe.V_flowLaminar) then pipe.dpLaminar * pipe.volumeFlow / pipe.V_flowLaminar - pipe.k * (pipe.volumeFlow + pipe.V_flowLaminar) ^ 2.0 else pipe.dpLaminar * pipe.volumeFlow / pipe.V_flowLaminar) - pipe.pressureDrop`
+- `pipe.flowPort_a.m_flow := pipe.volumeFlow * pipe.medium.rho`
+- `der(donor.s) := (-pipe.flowPort_a.m_flow) / (donor.medium.rho * donor.A)`
+- `der(gas.u) := (gas.e) * der(donor.s)`
+- `der(gas.V) := gas.A * der(gas.u)`
+- `der(gas.T) := (wallToGas.Q_flow - gas.p * der(gas.V)) / (gas.n * gas.C_v)`
+- `der(gas.flange_b.s) := der(donor.s)`
+- `tank.flowPort.m_flow := pipe.flowPort_a.m_flow - drain.flowPort.m_flow`
+- `der(tank.m) := tank.flowPort.m_flow`
+- `der(donor.m) := -pipe.flowPort_a.m_flow`
+- `pipe.Q_flow := pipe.frictionLoss * pipe.volumeFlow * pipe.pressureDrop`
+- `gas.u := (gas.V - gas.V_0) / gas.A`
+- `gas.flange_b.s := gas.u / (gas.e) - ((-housing.s0) - gas.s_0)`
+- `donor.s := gas.flange_b.s - housing.s0`
+- `donor.m := donor.medium.rho * donor.A * donor.s`
+- `donor.h := donor.H / donor.m`
+- `donor.T := donor.h / donor.medium.cp`
+- **[coupled algebraic loop, torn]** `pipe.flowPort_b.H_flow`: `-semiLinear(pipe.flowPort_a.m_flow, pipe.h, tank.flowPort.h)`
+- **[coupled algebraic loop, torn]** `valve.flowPort_a.H_flow`: `semiLinear(valve.flowPort_a.m_flow, tank.flowPort.h, valve.h)`
+- **[coupled algebraic loop, torn]** `valve.flowPort_b.H_flow`: `-semiLinear(valve.flowPort_a.m_flow, valve.h, valve2.flowPort_b.h)`
+- **[coupled algebraic loop, torn]** `valve2.flowPort_b.H_flow`: `-semiLinear(valve2.flowPort_a.m_flow, valve2.h, valve2.flowPort_b.h)`
+- **[coupled algebraic loop, torn]** `valve2.flowPort_a.H_flow`: `semiLinear(valve2.flowPort_a.m_flow, tank.flowPort.h, valve2.h)`
+- **[coupled algebraic loop, torn]** `pipe.flowPort_a.H_flow`: `semiLinear(pipe.flowPort_a.m_flow, donor.h, pipe.h)`
+- **[coupled algebraic loop, torn]** `drain.flowPort.H_flow`: `semiLinear(drain.flowPort.m_flow, valve2.flowPort_b.h, drain.h)`
+- **[coupled algebraic loop, torn]** `tank.flowPort.H_flow`: `semiLinear(tank.flowPort.m_flow, tank.flowPort.h, tank.h)`
+- **[coupled algebraic loop, residual]** ``: `valve.flowPort_b.H_flow + valve2.flowPort_b.H_flow + drain.flowPort.H_flow`
+- **[coupled algebraic loop, residual]** ``: `(-valve.Q_flow) - valve2.Q_flow + pipe.flowPort_b.H_flow + tank.flowPort.H_flow + drain.flowPort.H_flow`
+- **[coupled algebraic loop, residual]** ``: `pipe.Q_flow + pipe.flowPort_b.H_flow + pipe.flowPort_a.H_flow`
+- **[coupled algebraic loop, residual]** ``: `pipe.flowPort_b.H_flow + tank.flowPort.H_flow + valve.flowPort_a.H_flow + valve2.flowPort_a.H_flow`
+- **[coupled algebraic loop, residual]** ``: `valve2.Q_flow + valve2.flowPort_b.H_flow + valve2.flowPort_a.H_flow`
+- `der(tank.H) := tank.flowPort.H_flow`
+- `valve2.T_q := valve2.h / valve2.medium.cp`
+- `der(donor.H) := -pipe.flowPort_a.H_flow`
+- `valve.T_b := valve2.flowPort_b.h / valve.medium.cp`
+- `valve2.T_b := valve2.flowPort_b.h / valve2.medium.cp`
+- `drain.T_port := valve2.flowPort_b.h / drain.medium.cp`
+- `valve.T_q := valve.h / valve.medium.cp`
+- `pipe.T_b := tank.flowPort.h / pipe.medium.cp`
+- `tank.T_port := tank.flowPort.h / tank.medium.cp`
+- `valve.T_a := tank.flowPort.h / valve.medium.cp`
+- `valve.dT := if noEvent(valve.V_flow >= 0.0) then valve.T_q - valve.T_a else valve.T_b - valve.T_q`
+- `valve2.T_a := tank.flowPort.h / valve2.medium.cp`
+- `valve2.dT := if noEvent(valve2.V_flow >= 0.0) then valve2.T_q - valve2.T_a else valve2.T_b - valve2.T_q`
+- `pipe.T := pipe.h / pipe.medium.cp`
+- `donor.flowPort.h := if noEvent(pipe.flowPort_a.m_flow >= 0.0) then donor.h else pipe.h`
+- `donor.T_port := donor.flowPort.h / donor.medium.cp`
+- `pipe.T_a := donor.flowPort.h / pipe.medium.cp`
+- `pipe.dT := if noEvent(pipe.volumeFlow >= 0.0) then pipe.T - pipe.T_a else pipe.T_b - pipe.T`
+- `pipe.T_q := pipe.T - (sign(pipe.volumeFlow)) * (1.0 - pipe.tapT) * pipe.dT`

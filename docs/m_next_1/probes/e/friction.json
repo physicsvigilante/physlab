@@ -1,0 +1,932 @@
+{
+ "summary": {
+  "sessions": 58,
+  "sessions_with_any_failed_selfcheck": 21,
+  "failed_selfchecks_total": 30,
+  "selfcheck_calls_total": 148,
+  "by_block[sessions,failed,calls]": {
+   "X": [
+    11,
+    9,
+    38
+   ],
+   "T": [
+    16,
+    6,
+    47
+   ],
+   "U": [
+    4,
+    2,
+    8
+   ],
+   "N": [
+    5,
+    0,
+    0
+   ],
+   "F": [
+    9,
+    8,
+    33
+   ],
+   "?": [
+    5,
+    0,
+    0
+   ],
+   "H": [
+    8,
+    5,
+    22
+   ]
+  },
+  "rules": [
+   [
+    "A-08",
+    12
+   ],
+   [
+    "A-12b",
+    9
+   ],
+   [
+    "B-06",
+    4
+   ],
+   [
+    "B-02",
+    4
+   ],
+   [
+    "A-06",
+    4
+   ],
+   [
+    "A0-01",
+    3
+   ],
+   [
+    "G-trace",
+    1
+   ]
+  ],
+  "refusals": [
+   [
+    "RF-BOUND",
+    12
+   ],
+   [
+    "RF-TRACE",
+    10
+   ],
+   [
+    "RF-FLAT",
+    4
+   ],
+   [
+    "RF-BINDING",
+    4
+   ],
+   [
+    "RF-STRUCTURE",
+    3
+   ]
+  ],
+  "top_messages": [
+   [
+    "Modelica.Thermal.FluidHeatFlow.Media.Medium: field lambda must be positive and finite",
+    39
+   ],
+   [
+    "checkModel failed or unbalanced: ",
+    4
+   ],
+   [
+    "instantiateModel produced no flattened output",
+    4
+   ],
+   [
+    "tokenizer: line #: unexpected character '\\ufeff'",
+    3
+   ],
+   [
+    "trace cv: numeric parameter requires a finite numeric trace value",
+    3
+   ],
+   [
+    "parameter frictionLoss.unit: attribute not admitted",
+    3
+   ],
+   [
+    "trace A_unit: numeric parameter requires a finite numeric trace value",
+    2
+   ],
+   [
+    "trace G_unit: numeric parameter requires a finite numeric trace value",
+    2
+   ],
+   [
+    "trace s_a: numeric parameter requires a finite numeric trace value",
+    2
+   ],
+   [
+    "trace e: numeric parameter requires a finite numeric trace value",
+    2
+   ],
+   [
+    "parameter tapT.unit: attribute not admitted",
+    2
+   ],
+   [
+    "trace y: numeric parameter requires a finite numeric trace value",
+    2
+   ],
+   [
+    "W-ERROR: Class PhysLab.Pack.IdealGasCylinder not found in scope OscillatingUTubeGas.",
+    1
+   ],
+   [
+    "trace T_i: numeric parameter requires a finite numeric trace value",
+    1
+   ],
+   [
+    "trace h_c: unknown unit 'W/(m#.K)'",
+    1
+   ],
+   [
+    "parameter eps_h.unit: attribute not admitted",
+    1
+   ],
+   [
+    "parameter eps_c.unit: attribute not admitted",
+    1
+   ],
+   [
+    "parameter eps_s#.unit: attribute not admitted",
+    1
+   ],
+   [
+    "W-ERROR: Class PhysLab.Pack.IdealGasCylinder not found in scope RigidGasHeating.",
+    1
+   ],
+   [
+    "W-ERROR: Class PhysLab.Pack.IdealGasCylinder not found in scope RigidGasBulbs.",
+    1
+   ],
+   [
+    "trace Q_insulated: numeric parameter requires a finite numeric trace value",
+    1
+   ],
+   [
+    "W-ERROR: Class PhysLab.Pack.IdealGasCylinder not found in scope TwoChamberDivider.",
+    1
+   ],
+   [
+    "trace s_i: numeric parameter requires a finite numeric trace value",
+    1
+   ],
+   [
+    "parameter C_d.unit: attribute not admitted",
+    1
+   ],
+   [
+    "parameter kv#.unit: attribute not admitted",
+    1
+   ]
+  ]
+ },
+ "per_session": [
+  {
+   "file": "rollout-2026-11-28T11-19-20-01a220b3-6e0b-7352-99df-a41c9b904dfd.jsonl",
+   "family": "X1/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-19-22-01a220b3-7869-7a83-b4d3-9386f57263fb.jsonl",
+   "family": "X2/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-19-24-01a220b3-7dc9-7263-b902-3b1c207b1829.jsonl",
+   "family": "X3/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 1,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A0-01",
+     "RF-STRUCTURE"
+    ],
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-28T11-22-17-01a220b6-1e6d-7383-8121-8a962d487927.jsonl",
+   "family": "T1/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-22-18-01a220b6-2238-7362-bcb7-495ab988db7a.jsonl",
+   "family": "T2/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-22-27-01a220b6-4836-7d51-a741-e2cdf7a5a588.jsonl",
+   "family": "T3/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-22-31-01a220b6-579e-7733-9776-9c0b00d13681.jsonl",
+   "family": "T4/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-22-35-01a220b6-68a7-7450-b26b-1c3cfc126c6f.jsonl",
+   "family": "U2/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A0-01",
+     "RF-STRUCTURE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-28T11-22-37-01a220b6-6d36-7782-b656-8c87b0108b10.jsonl",
+   "family": "X4/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 2,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-28T11-25-03-01a220b8-a3a9-74f0-a9a6-47d20b1fd516.jsonl",
+   "family": "N3/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-25-18-01a220b8-e072-7b53-9fc0-0441e5836c99.jsonl",
+   "family": "N4/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-25-28-01a220b8-fe0c-7992-af4e-974316c12fff.jsonl",
+   "family": "N5/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-25-31-01a220b9-037c-7760-bf4e-268cb795ce03.jsonl",
+   "family": "U3/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-30-22-01a220bd-87ae-7e02-8bf1-84487a11729b.jsonl",
+   "family": "X2/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 2,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A0-01",
+     "RF-STRUCTURE"
+    ],
+    [
+     "B-02",
+     "B-06",
+     "RF-FLAT"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-28T11-08-15-01a220a9-4a29-7df2-815b-b02b488b00ab.jsonl",
+   "family": "F3/rev/r1/a2",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 3,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-08-17-01a220a9-5241-70c2-a58c-e41396699591.jsonl",
+   "family": "T1/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-08-19-01a220a9-5b17-7010-91b9-d0b540396409.jsonl",
+   "family": "T2/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-08-22-01a220a9-64c9-7560-8c8f-1104ddf78c0f.jsonl",
+   "family": "T3/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-08-25-01a220a9-6ff6-70a1-b98b-32457a2eb049.jsonl",
+   "family": "T4/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-08-41-01a220a9-ad69-7883-9eb4-321690bade03.jsonl",
+   "family": "N1/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-11-22-01a220ac-2483-71e1-ad57-ddbd00a74e85.jsonl",
+   "family": "U1/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-12-36-01a220ad-4434-7561-8a7f-3a5609039514.jsonl",
+   "family": "N2/base/r1/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-14-15-01a220ae-c917-7b63-a9a1-5f67273aa66f.jsonl",
+   "family": "?",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-14-26-01a220ae-eac6-7e33-a332-60fe33162494.jsonl",
+   "family": "?",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-14-26-01a220ae-ec7a-7e82-83b7-40d09c758165.jsonl",
+   "family": "?",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-14-27-01a220ae-f0c4-7033-800d-2dbe7cf8a584.jsonl",
+   "family": "?",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-28T11-14-37-01a220af-1586-7352-b1ca-ef1a8b67ce00.jsonl",
+   "family": "?",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 0,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-23-59-01a223ef-aabb-7d80-9fb8-b734fe379c07.jsonl",
+   "family": "U3/base/r1/a2",
+   "phase": "repair",
+   "attempt": 2,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-08",
+     "A-12b",
+     "RF-BOUND",
+     "RF-TRACE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-24-02-01a223ef-b5b4-78d0-b48c-4c60b647c52a.jsonl",
+   "family": "H1/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-24-04-01a223ef-c004-7d00-a28c-5886173eb4e9.jsonl",
+   "family": "H2/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-24-06-01a223ef-c7b0-7f61-b0c9-40302de540a2.jsonl",
+   "family": "H3/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 4,
+   "sims": 1,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-12b",
+     "RF-TRACE"
+    ],
+    [
+     "A-12b",
+     "RF-TRACE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-24-09-01a223ef-d118-7250-9ef1-90d63670a253.jsonl",
+   "family": "H4/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-06",
+     "RF-BINDING"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-27-22-01a223f2-c5ce-78f0-a6dc-9d610a5a3a95.jsonl",
+   "family": "T1/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 1,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-12b",
+     "RF-TRACE"
+    ],
+    [
+     "B-02",
+     "B-06",
+     "RF-FLAT"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-27-25-01a223f2-cfbf-7b90-9cd4-fe08b16afc95.jsonl",
+   "family": "T2/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "B-02",
+     "B-06",
+     "RF-FLAT"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-27-25-01a223f2-d23a-70b2-bd83-d98c2ab581cc.jsonl",
+   "family": "T3/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 4,
+   "sims": 2,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-12b",
+     "RF-TRACE"
+    ],
+    [
+     "B-02",
+     "B-06",
+     "RF-FLAT"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-27-27-01a223f2-d987-7b81-9a98-73d4f6903a47.jsonl",
+   "family": "T4/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-29-24-01a223f4-a10c-77b3-99f8-9cccf12ab251.jsonl",
+   "family": "X3/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 4,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-06",
+     "RF-BINDING"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-29-25-01a223f4-a537-7160-a873-5a0fdf57cd11.jsonl",
+   "family": "X4/rev/r1/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 2,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-12b",
+     "RF-TRACE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-29-35-01a223f4-cba2-7de0-88a7-352dad02ced3.jsonl",
+   "family": "F1/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-29-38-01a223f4-d9b7-7f91-a190-670e33c66354.jsonl",
+   "family": "F2/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 1,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-06",
+     "A-08",
+     "RF-BINDING",
+     "RF-BOUND"
+    ],
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-29-41-01a223f4-e2df-7901-b5b0-ce9889e26257.jsonl",
+   "family": "F3/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 1,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-08",
+     "RF-BOUND"
+    ],
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-29-42-01a223f4-e868-7c32-81a7-2314936bd5a8.jsonl",
+   "family": "F4/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 1,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-08",
+     "RF-BOUND"
+    ],
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-30-18-01a223f5-74a2-7033-93ee-b749c36e7555.jsonl",
+   "family": "X2/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-30-19-01a223f5-7838-7c90-8fed-81be35fe4409.jsonl",
+   "family": "X3/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-30-20-01a223f5-7d17-7a01-94ed-9e971cfdec05.jsonl",
+   "family": "X4/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 3,
+   "sims": 2,
+   "failed_selfchecks": 2,
+   "fired": [
+    [
+     "A-08",
+     "A-12b",
+     "RF-BOUND",
+     "RF-TRACE"
+    ],
+    [
+     "A-08",
+     "RF-BOUND"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-30-34-01a223f5-b2ac-7ef0-ad9e-c9f06548a717.jsonl",
+   "family": "X1/base/r2/a1",
+   "phase": "base",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-33-12-01a223f8-1beb-7a41-a509-8c978c71c67d.jsonl",
+   "family": "H1/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-34-57-01a223f9-b433-7e40-a13d-ff1abd625aeb.jsonl",
+   "family": "H2/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-34-57-01a223f9-b5ff-76f0-b584-07b6790293e1.jsonl",
+   "family": "H3/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-12b",
+     "RF-TRACE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-34-59-01a223f9-bcb2-7852-bda8-c9fb8ff07d37.jsonl",
+   "family": "H4/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "G-trace",
+     "RF-TRACE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-36-54-01a223fb-7fb0-7652-b8fe-710f0187292c.jsonl",
+   "family": "T1/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 2,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-12b",
+     "RF-TRACE"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-36-55-01a223fb-81e1-7930-b235-dcd7153f2971.jsonl",
+   "family": "T2/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 5,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-36-56-01a223fb-8864-7bc3-a0a4-e48bd5d2da72.jsonl",
+   "family": "T3/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-36-59-01a223fb-9269-7110-98c3-59239be8109f.jsonl",
+   "family": "T4/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 0,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-40-16-01a223fe-951a-70c0-9dbe-704e133dc6fb.jsonl",
+   "family": "F2/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-40-17-01a223fe-967d-7e91-847b-396653ad8276.jsonl",
+   "family": "F1/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 1,
+   "sims": 1,
+   "failed_selfchecks": 0,
+   "fired": []
+  },
+  {
+   "file": "rollout-2026-11-29T02-40-19-01a223fe-a0fb-7782-b36a-edcc8c40edf1.jsonl",
+   "family": "F3/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 4,
+   "sims": 1,
+   "failed_selfchecks": 1,
+   "fired": [
+    [
+     "A-06",
+     "RF-BINDING"
+    ]
+   ]
+  },
+  {
+   "file": "rollout-2026-11-29T02-40-23-01a223fe-ac69-7e00-a162-58b2eac34530.jsonl",
+   "family": "F4/rev/r2/a1",
+   "phase": "rev",
+   "attempt": 1,
+   "checks": 2,
+   "sims": 2,
+   "failed_selfchecks": 0,
+   "fired": []
+  }
+ ]
+}
