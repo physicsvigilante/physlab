@@ -124,3 +124,18 @@
   - **Final freeze candidate:** [docs/m_next_2/CONTRACT.md](../docs/m_next_2/CONTRACT.md) (blob `a20640a2e169dfb831ca4a8b840b7b25b6b3bbb9`) = reviewed v1 + RC-v1-1..3 (marked `[RC-v1-n]`).
   - **Version chain preserved:** `CONTRACT_v0.md` (`7554d33f`, reviewed) → `CONTRACT_v1_reviewed.md` (`d3545c70`, re-reviewed) → `CONTRACT.md` (`a20640a2`, candidate).
   - **Owner decisions requested at freeze:** (1) freeze `CONTRACT.md` (`a20640a2`) as M-next-2 contract v1 and authorize implementation; (2) **OD-10** — joint recommendation Q2-Hybrid (C-09); (3) optional: `check-relation` backlog item remains deferred unless requested.
+- **rev 12 (2026-11-29): Owner FREEZE of M-next-2 contract v1; OD-10 decided; human-directed workflow; Slice A authorized.**
+  - **Owner decisions (verbatim intent):**
+    - **Freeze.** `docs/m_next_2/CONTRACT.md` (git blob `a20640a2e169dfb831ca4a8b840b7b25b6b3bbb9`) is approved and frozen as **M-next-2 contract v1**. The file is kept byte-identical, its header still reads "FREEZE CANDIDATE", and this entry is the freeze record.
+    - **OD-10.** The jointly recommended **Q2 hybrid** qualification strategy (C-09) is approved. It runs after M-next-2, at its own owner gate and under its own freeze.
+    - **Workflow.** Collaboration becomes **human-directed**, recorded in [docs/m_next_2/WORKFLOW.md](../docs/m_next_2/WORKFLOW.md):
+      - Framework v0.2 technical, architectural and independent-verification principles are retained;
+      - Opus and Neon keep their roles, provider instances (`claudeAgent`; `antigravity_agsamt`) and High settings;
+      - **no automated inter-agent dispatch, thread messaging, API orchestration or account substitution**;
+      - agents exchange information only through local repository files, and the owner starts each agent task in a separate T3 thread;
+      - every handoff ships a self-contained brief path, the exact target commit and a suggested prompt;
+      - fresh-context independent review and blind evidence isolation are preserved.
+
+      The technical scope is unchanged.
+    - **Mandate.** Implement **Slice A** (C-02, C-03, C-04) and its prechecks (C-07 Gate A items 1–8), prepare the independent Gate-A review brief for Neon (C-07 item 9), then **stop for the owner's handoff**. **Slice B must not start.**
+  - **Gate-A baseline.** Before any Slice A code change, the Track-1 replay witness `scripts/m2_replay.py` ran the unmodified code at `9adb89b`, from a frozen worktree, over every R1 benchmark (29) and every archived R2 R-mo submission (71). This records the identical-ledger and identical-observable reference for C-02.3 and C-07 item 3.
