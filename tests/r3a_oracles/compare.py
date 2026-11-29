@@ -11,6 +11,7 @@ Implements:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -49,36 +50,175 @@ def _resolve_run_dir(run_dir: Path, model_class: str) -> Path:
     return run_dir
 
 
-def _load_refined_env(run_dir: Path, model_class: str) -> tuple[dict[str, list[float]], dict[str, float]]:
-    """Read refined CSV + _init.xml and expand OMC aliases identically to physlab.receipt._native_run."""
+def _load_math_env(
+    run_dir: Path,
+    model_class: str,
+    receipt: dict[str, Any],
+) -> tuple[dict[str, float], dict[str, tuple[int, str]]]:
+    """Load and verify OMC-evaluated Real parameters and signed aliases from run_dir/math.json.
+
+    Fails closed if receipt.math metadata is missing, math.json is missing/unreadable/corrupt,
+    its SHA-256 disagrees with receipt['math']['sha256'], schema/provenance invariants fail,
+    or parameter/alias entries are malformed or non-finite.
+    """
+    math_meta = receipt.get("math")
+    if not isinstance(math_meta, dict):
+        raise ValueError("Receipt missing 'math' metadata (physlab-math/1 required)")
+    if math_meta.get("schema") != "physlab-math/1":
+        raise ValueError(f"Unsupported receipt.math schema: {math_meta.get('schema')!r}")
+    rel_path = math_meta.get("path")
+    expected_sha = math_meta.get("sha256")
+    if not isinstance(rel_path, str) or not rel_path or not isinstance(expected_sha, str) or not expected_sha:
+        raise ValueError("Receipt 'math' metadata missing 'path' or 'sha256'")
+
+    root_resolved = run_dir.resolve()
+    math_path = (run_dir / rel_path).resolve()
+    if not math_path.is_relative_to(root_resolved):
+        raise ValueError(f"math.json path escapes run_dir: {rel_path!r}")
+    if not math_path.is_file():
+        raise FileNotFoundError(f"Missing math.json artifact: {math_path}")
+
+    raw = math_path.read_bytes()
+    actual_sha = hashlib.sha256(raw).hexdigest()
+    if actual_sha != expected_sha:
+        raise ValueError(f"math.json SHA-256 mismatch: file={actual_sha}, receipt={expected_sha}")
+
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Malformed math.json: {exc}") from exc
+    if not isinstance(doc, dict) or doc.get("schema") != "physlab-math/1":
+        got = doc.get("schema") if isinstance(doc, dict) else type(doc).__name__
+        raise ValueError(f"Invalid physlab-math/1 document schema: {got!r}")
+
+    prov = doc.get("provenance")
+    if not isinstance(prov, dict):
+        raise ValueError("math.json missing 'provenance' object")
+    if prov.get("model_class") != model_class:
+        raise ValueError(f"math.json model_class mismatch: {prov.get('model_class')!r} != {model_class!r}")
+    if prov.get("evaluated_values") != "run -output echo":
+        raise ValueError(
+            f"math.json parameters were not populated from runtime -output echo: {prov.get('evaluated_values')!r}"
+        )
+    if prov.get("authoritative_extracted_only") is not True or prov.get("contains_llm_derivations") is not False:
+        raise ValueError("math.json provenance invariants violated")
+
+    raw_params = doc.get("parameters")
+    raw_aliases = doc.get("aliases")
+    if not isinstance(raw_params, list) or not isinstance(raw_aliases, list):
+        raise ValueError("math.json missing 'parameters' or 'aliases' list")
+
+    values: dict[str, float] = {}
+    for entry in raw_params:
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not entry["name"]:
+            raise ValueError(f"Malformed parameter entry in math.json: {entry!r}")
+        name = entry["name"]
+        val = entry.get("value")
+        ptype = entry.get("type")
+        if val is None or isinstance(val, (bool, str)):
+            # Non-numeric or un-evaluated parameter: leave absent so numeric references fail closed.
+            continue
+        if isinstance(val, (int, float)):
+            fval = float(val)
+            if not math.isfinite(fval):
+                raise ValueError(f"Non-finite parameter value in math.json for {name!r}: {val!r}")
+            if ptype in (None, "Real", "Integer"):
+                values[name] = fval
+        else:
+            raise ValueError(f"Unsupported parameter value type in math.json for {name!r}: {val!r}")
+
+    aliases: dict[str, tuple[int, str]] = {}
+    for entry in raw_aliases:
+        if not isinstance(entry, dict):
+            raise ValueError(f"Malformed alias entry in math.json: {entry!r}")
+        name = entry.get("name")
+        target = entry.get("target")
+        sign = entry.get("sign")
+        if (
+            not isinstance(name, str)
+            or not name
+            or not isinstance(target, str)
+            or not target
+            or type(sign) is not int
+            or sign not in (1, -1)
+        ):
+            raise ValueError(f"Malformed alias entry in math.json: {entry!r}")
+        # Boolean negation aliases (e.g., "not sw.control") are not numeric variable targets.
+        if target.startswith("not "):
+            continue
+        aliases[name] = (sign, target)
+
+    return values, aliases
+
+
+def _load_refined_env(
+    run_dir: Path,
+    model_class: str,
+    receipt: dict[str, Any],
+) -> tuple[dict[str, list[float]], dict[str, float]]:
+    """Read refined CSV + _init.xml + verified math.json and expand signed Real aliases (fail-closed)."""
     csv_path = run_dir / "refined" / f"{model_class}_res.csv"
     xml_path = run_dir / "refined" / f"{model_class}_init.xml"
     if not csv_path.is_file():
         raise FileNotFoundError(f"Missing refined CSV: {csv_path}")
+    if not xml_path.is_file():
+        raise FileNotFoundError(f"Missing refined _init.xml: {xml_path}")
     cols = read_csv_columns(csv_path)
-    values: dict[str, float] = {}
-    if xml_path.is_file():
-        items = init_variables(xml_path)
-        for key, node in items.items():
-            scalar = node.find("Real")
-            if key in cols or node.attrib.get("aliasVariable") or scalar is None:
-                continue
-            if node.attrib.get("causality") == "parameter" and "start" in scalar.attrib:
-                val = float(scalar.attrib["start"])
-                if math.isfinite(val):
-                    values[key] = val
-        for key, node in items.items():
-            field = key
-            sign = 1
-            while field in items and items[field].attrib.get("aliasVariable"):
-                alias = items[field].attrib
-                sign *= -1 if alias.get("alias") == "negatedAlias" else 1
-                field = alias["aliasVariable"]
-            if key not in cols and key not in values:
-                if field in cols:
-                    cols[key] = [sign * x for x in cols[field]]
-                elif field in values:
-                    values[key] = sign * values[field]
+    if "time" not in cols or not cols["time"]:
+        raise ValueError(f"Refined CSV missing 'time' series: {csv_path}")
+
+    values, math_aliases = _load_math_env(run_dir, model_class, receipt)
+    items = init_variables(xml_path)
+    has_overrides = bool(receipt.get("overrides"))
+
+    for key, node in items.items():
+        scalar = node.find("Real")
+        if key in cols or node.attrib.get("aliasVariable") or scalar is None:
+            continue
+        if node.attrib.get("causality") == "parameter" and "start" in scalar.attrib:
+            start_val = float(scalar.attrib["start"])
+            if not math.isfinite(start_val):
+                raise ValueError(f"Non-finite _init.xml start value for parameter {key!r}")
+            if key in values:
+                if not has_overrides and not math.isclose(values[key], start_val, rel_tol=1e-12, abs_tol=1e-14):
+                    raise ValueError(
+                        f"Parameter {key!r} disagrees between math.json ({values[key]!r}) "
+                        f"and _init.xml ({start_val!r})"
+                    )
+            else:
+                values[key] = start_val
+
+    alias_map: dict[str, tuple[int, str]] = dict(math_aliases)
+    for key, node in items.items():
+        if node.find("Real") is None:
+            continue
+        target = node.attrib.get("aliasVariable")
+        if not target:
+            continue
+        sign = -1 if node.attrib.get("alias") == "negatedAlias" else 1
+        if key in alias_map and alias_map[key] != (sign, target):
+            raise ValueError(
+                f"Real alias {key!r} disagrees between math.json ({alias_map[key]!r}) "
+                f"and _init.xml ({(sign, target)!r})"
+            )
+        alias_map[key] = (sign, target)
+
+    for key in alias_map:
+        field = key
+        sign = 1
+        seen: set[str] = set()
+        while field in alias_map:
+            if field in seen:
+                raise ValueError(f"Cyclic alias chain involving {key!r}")
+            seen.add(field)
+            step_sign, field = alias_map[field]
+            sign *= step_sign
+        if key not in cols and key not in values:
+            if field in cols:
+                cols[key] = [sign * x for x in cols[field]]
+            elif field in values:
+                values[key] = sign * values[field]
+
     return cols, values
 
 
@@ -225,7 +365,7 @@ def compare(case: dict[str, Any], receipt: dict[str, Any], run_dir: Path) -> dic
     observables_ok = True
 
     try:
-        cols, init_vals = _load_refined_env(resolved_dir, model_class)
+        cols, init_vals = _load_refined_env(resolved_dir, model_class, receipt)
     except Exception as exc:
         errors.append(str(exc))
         return {
