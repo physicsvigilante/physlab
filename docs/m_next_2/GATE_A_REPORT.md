@@ -158,3 +158,23 @@ C:\Users\samee\miniconda3\python.exe scripts/m2_ledger_identity.py check
   | `registry.py` | 270 |
   | **Kernel total** | **3,193** (ceiling 3,200) |
   | `review.py` (outside the cap) | 104 |
+
+## 8. Gate A closure
+- **Neon's targeted re-review** (`handoff/GATE_A_REREVIEW_NEON.md`, `8b6ac67e`) of `28cdad1` returned **PASS**:
+  - F-1 to F-5, A-6, F-7a/b/c/e and S-1 to S-3 are closed;
+  - the F-7d disagreement is accepted (verified fail-closed);
+  - A-8 and A-9 are accepted.
+- **Gate A items 1–9 all pass.**
+- **Pinned Gate-A head for the Slice B zero-Python test (C-05):** `28cdad1b8dfa90faaa82a914a4552e0d6cbe17ed`.
+  - Later documentation-only commits leave `physlab/` byte-identical to it: `git diff --stat 28cdad1 HEAD -- physlab` is empty.
+  - The Gate-B check is `git diff --name-only 28cdad1 <GateB> -- physlab/*.py` and must be empty.
+- **Advisories N-1 to N-4** (all non-blocking):
+
+  | # | Advisory | Disposition | Reason |
+  | --- | --- | --- | --- |
+  | N-4 | Archival probe path depth | **Fixed** (documentation only) | Also refreshed the addendum header. |
+  | N-1 | `set` iteration order of multi-family DATUM-REF messages | **Deferred** to the M-next-2 close-out | Not reachable in Wave 1 or R3a, which has one `reference_required` family. `refusal` is already deterministic. |
+  | N-2 | `read_init_xml_values` outside the Layer-B `CacheError` guard | **Deferred** to the M-next-2 close-out | Refinement: under `run_verified_simulation` the leaked `CacheError` becomes a refusal labelled `RF-STRUCTURE` (the stage code), not RF-TOOLCHAIN. Under `extract_equations` it is RF-TOOLCHAIN. Either way it fails closed, and it needs OMC to emit a malformed `_init.xml` that is then hashed into a new manifest. |
+  | N-3 | `extract_equations(work_dir=…)` lacks a sandbox-containment check | **Deferred** to the M-next-2 close-out | API-only; the CLI `equations` has no `--work-dir`. |
+
+  The deferred items touch kernel Python. Fixing them now would make the reviewed Gate-A head stale and confound the Slice B zero-Python falsification test. They are queued for a separately reviewed close-out change after Gate B.

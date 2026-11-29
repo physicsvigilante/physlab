@@ -1,7 +1,7 @@
 """Opus independent reproduction of Neon's Gate-A findings (F-1..F-7, A-6) at 8a05a63. Scratch only."""
 import copy, json, shutil, sys, tempfile
 from pathlib import Path
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[4]  # docs/m_next_2/gate_a/probes/ (archival copy; Neon N-4)
 sys.path.insert(0, str(REPO))
 from physlab import omc
 from physlab.lint import lint_source

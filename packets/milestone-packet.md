@@ -200,3 +200,21 @@
     - replay 95/95 identical, T3 the only new refusal, no refusal-code change against `8a05a63`.
   - **Kernel:** 3,193 LOC, against a ceiling of 3,200.
   - **Handoff:** [GATE_A_REREVIEW_BRIEF.md](../docs/m_next_2/handoff/GATE_A_REREVIEW_BRIEF.md) and [GATE_A_REREVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/GATE_A_REREVIEW_SUGGESTED_PROMPT.md). The target is the commit adding this entry. **Slice B has not started.**
+- **rev 15 (2026-11-29): Gate A PASSED. Gate-A head pinned at `28cdad1`. STOPPING for the owner to open Slice B by handing the oracle and trap task to Neon.**
+  - **Neon's targeted re-review** (`docs/m_next_2/handoff/GATE_A_REREVIEW_NEON.md`, `8b6ac67e`) of `28cdad1` returned **PASS**:
+    - F-1 to F-5, A-6, F-7a/b/c/e and S-1 to S-3 are closed;
+    - the F-7d disagreement is accepted (fail-closed);
+    - A-8 and A-9 are accepted;
+    - regressions are independently green (89/89, mutants 6/6, ledger 200/200, replay 95/95 with 0 refusal-code changes);
+    - the kernel is 3,193 of 3,200.
+  - **Gate A items 1–9: all pass.**
+  - **Pinned head for the Slice B zero-Python test:** `28cdad1b8dfa90faaa82a914a4552e0d6cbe17ed`. `physlab/` is unchanged since.
+  - **Advisories:**
+    - N-4 fixed (documentation only);
+    - **N-1, N-2 and N-3 deferred** to a separately reviewed M-next-2 close-out change after Gate B. None fails open, none is reachable in R3a, and fixing them now would make the reviewed Gate-A head stale and confound the zero-Python test. See `GATE_A_REPORT.md` §8.
+    - Refinement on N-2: under `run_verified_simulation` the leak becomes a refusal labelled RF-STRUCTURE.
+  - **Next step (C-01/C-05):** Neon authors the R3a oracles, specification and trap fixtures **before** any implementation.
+    - Brief: [docs/m_next_2/handoff/SLICE_B_ORACLES_BRIEF.md](../docs/m_next_2/handoff/SLICE_B_ORACLES_BRIEF.md).
+    - Suggested prompt: [SLICE_B_ORACLES_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/SLICE_B_ORACLES_SUGGESTED_PROMPT.md).
+    - **Proposed blinding:** Opus implements from `SPEC.md`, `cases.json` and `traps.json` only, and does not read `values/` or `generate.py` until his Slice-B candidate is committed. Neon's return records the values SHA-256s as a commitment.
+  - **Slice B implementation has not started.**

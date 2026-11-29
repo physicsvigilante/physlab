@@ -1,9 +1,10 @@
-# M-next-2 Contract v1.1: additive addendum from the Slice A implementation (pending review and owner decision)
+# M-next-2 Contract v1.1: additive addendum from the Slice A implementation (reviewed; Gate A passed)
 
 - **Base:** frozen contract `docs/m_next_2/CONTRACT.md` (git blob `a20640a2e169dfb831ca4a8b840b7b25b6b3bbb9`, frozen by the owner in packet rev 12). It stays byte-identical.
 - **Freeze rule (contract header):** later changes are additive revisions that list the changed clauses and mark affected reviewed heads `stale: pending targeted re-review`. This addendum is that record for the Slice A head.
 - **Scope:** A-1 to A-9 are implementation findings. None of them widens the technical scope. Neon reviewed A-1 to A-7 in `handoff/GATE_A_REVIEW_NEON.md` (`bea8206c`): A-1, A-2, A-3, A-5 and A-7 accepted; A-6 amended as requested; A-4 decided by the owner. A-8 and A-9 come from Neon's F-4 and F-5 and are pending Neon's targeted re-review.
-- **Author:** Opus (implementation owner). Neon has not yet reviewed this addendum.
+- **Author:** Opus (implementation owner).
+- **Review status:** Neon's targeted re-review (`handoff/GATE_A_REREVIEW_NEON.md`, `8b6ac67e`) **accepts A-1 to A-3 and A-5 to A-9**; the owner decided A-4. **Gate A item 9: PASS** at `28cdad1`.
 
 | # | Clause | Finding | Proposed v1.1 resolution | Status |
 | --- | --- | --- | --- | --- |
