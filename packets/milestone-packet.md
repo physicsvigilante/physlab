@@ -218,3 +218,24 @@
     - Suggested prompt: [SLICE_B_ORACLES_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/SLICE_B_ORACLES_SUGGESTED_PROMPT.md).
     - **Proposed blinding:** Opus implements from `SPEC.md`, `cases.json` and `traps.json` only, and does not read `values/` or `generate.py` until his Slice-B candidate is committed. Neon's return records the values SHA-256s as a commitment.
   - **Slice B implementation has not started.**
+- **rev 16 (2026-11-29): Slice B implemented blind; Neon's oracles evaluated; comparator defect D-1 handed back to Neon.** This entry is recorded retroactively: commit `7982f9d` named rev 16 but did not update this file.
+  - **Neon's oracles and traps** (`7fe851c`) were accepted on their merits.
+  - **Opus's blind candidate** is `b24e708`: 17 wave-2 R3a rows plus the `Pin` and Boolean connectors (TOML only), 9 benchmark models and `tests/test_r3a_electrical.py`. It was implemented from `SPEC.md`, `cases.json` and `traps.json` only. After the commit, the nine values SHA-256 commitments verified.
+  - **D-1:** `compare.py` dropped OMC `calculatedParameter`s, so E0c and E1 could not be evaluated. The other 7 cases passed unchanged, and all 9 passed with only the missing inputs supplied.
+  - **Record:** `docs/m_next_2/SLICE_B_RECORD.md`. **Handoff:** `handoff/SLICE_B_COMPARATOR_FIX_BRIEF.md`.
+- **rev 17 (2026-11-29): Gate-B prechecks pass (items 1–4); the C-05 zero-Python hypothesis is CONFIRMED. STOPPING for the owner's handoff of Neon's Gate-B exact-commit review (item 5).**
+  - **Neon's D-1 fix** (`5ea5ffe`) was accepted: values come from the SHA-verified `math.json` (`run -output echo`), are cross-checked against `_init.xml`, and fail closed. The oracle values are unchanged.
+  - **Gate-B evidence** (`docs/m_next_2/GATE_B_REPORT.md`):
+    - **Zero Python:** `git diff 28cdad1 HEAD -- physlab/*.py` is empty.
+    - **Oracles:** 9 of 9 cases within `a_z + 2e-4·S_z`; the worst is 0.78% of its limit.
+    - **Traps:** 11 of 11.
+    - **EMF sign chain:** exposed in `physlab-math/1`.
+    - **Combined suite:** 105 of 105 tests (R1 66, M2 23, R3a 8, Neon runner 2, mutants 6).
+    - **R2 archive replay:** 100 of 100 verdicts and refusal codes unchanged; the 95 verified models are bit-identical (only the new zero-flux `first_law.electrical` leaves are added).
+    - **Budget:** kernel 3,193 of 3,200; pack 79 of 300.
+    - **Integrity:** protected checkouts and the escrow are untouched.
+  - **Disclosures:** `CONTRACT_v1.2_ADDENDUM.md` B-1 to B-7. Advisory N-5 (registry bounds that fail to parse fail open) is deferred to the post-Gate-B close-out with N-1 to N-3.
+  - **Handoff:**
+    - Brief: [GATE_B_REVIEW_BRIEF.md](../docs/m_next_2/handoff/GATE_B_REVIEW_BRIEF.md).
+    - Suggested prompt: [GATE_B_REVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/GATE_B_REVIEW_SUGGESTED_PROMPT.md).
+    - Target: the commit adding this entry.

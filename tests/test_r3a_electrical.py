@@ -227,6 +227,54 @@ class RowSmokeR3a(unittest.TestCase):
                 self.assertFalse(ledger["second_law"]["trivial"])
                 self.assertTrue(ledger["second_law"]["closure"]["ok"])
 
+    def test_emf_moving_support(self):
+        # E07 with useSupport = true on a free stator mass: the reaction work at the moving support is booked by the
+        # transducer's port sums (no support_work key, v1.2 B-6c); momentum is exchanged between rod and stator.
+        folder = WORK / "smoke_emf"
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        path = folder / "SmokeEmfSupport.mo"
+        path.write_bytes(EMF_SUPPORT.encode())
+        rec = run_verified_simulation(path, stop_time=3.0, run_dir=folder / "run", registry=REG)
+        self.assertEqual((rec["verdict_physical"], rec["refusal"]), ("verified", None), rec.get("messages"))
+        ledger = rec["ledger"]
+        for fam in ("electrical", "mechanical", "combined"):
+            self.assertTrue(ledger["first_law"][fam]["ok"], (fam, ledger["first_law"][fam]))
+        self.assertTrue(all(v["ok"] for v in ledger["momentum"].values()), ledger["momentum"])
+        self.assertIn("emf.support | stator.flange_a", ledger["momentum"])
+        self.assertAlmostEqual(rec["observables"]["v_rod"]["final"], 1.5, delta=0.01)  # equal masses share p0
+
+
+EMF_SUPPORT = """model SmokeEmfSupport
+  parameter Modelica.Units.SI.Temperature T_ref = 300.0;
+  parameter Modelica.Units.SI.LinearTemperatureCoefficient alpha_R = 0.0;
+  parameter Modelica.Units.SI.Temperature T_amb = 300.0;
+  parameter Modelica.Units.SI.Resistance R_a = 4.0;
+  parameter Modelica.Units.SI.ElectricalForceConstant k_emf = 2.0;
+  parameter Modelica.Units.SI.Mass m_rod = 1.0;
+  parameter Modelica.Units.SI.Position s_0 = 0.0;
+  parameter Modelica.Units.SI.Velocity v_0 = 3.0;
+  parameter Modelica.Units.SI.Position s_st = 0.0;
+  parameter Modelica.Units.SI.Velocity v_st = 0.0;
+  Modelica.Thermal.HeatTransfer.Sources.FixedTemperature amb(T=T_amb);
+  Modelica.Electrical.Analog.Basic.Resistor ra(R=R_a, T_ref=T_ref, alpha=alpha_R, useHeatPort=true);
+  Modelica.Electrical.Analog.Basic.TranslationalEMF emf(k=k_emf, useSupport=true);
+  Modelica.Mechanics.Translational.Components.Mass rod(m=m_rod, L=0.0, s(start=s_0, fixed=true), v(start=v_0, fixed=true));
+  Modelica.Mechanics.Translational.Components.Mass stator(m=m_rod, L=0.0, s(start=s_st, fixed=true), v(start=v_st, fixed=true));
+  Modelica.Electrical.Analog.Basic.Ground g;
+equation
+  connect(emf.flange, rod.flange_a);
+  connect(emf.support, stator.flange_a);
+  connect(emf.p, ra.p);
+  connect(ra.n, g.p);
+  connect(emf.n, g.p);
+  connect(ra.heatPort, amb.port);
+  annotation(__multiphysics(source="Slice B row smoke control", assumptions={"Ideal lumped elements"},
+    observables={Observable(name="v_rod", expr="rod.v", unit="m/s", convention="rod velocity")}),
+    experiment(StartTime=0, StopTime=3), uses(Modelica(version="4.1.0")));
+end SmokeEmfSupport;
+"""
+
 
 if __name__ == "__main__":
     unittest.main()

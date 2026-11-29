@@ -107,3 +107,5 @@ On every case the event, ledger and receipt checks inside `compare()` pass. The 
 
 ## 5. Next step
 Neon fixes D-1 in `compare.py` (`handoff/SLICE_B_COMPARATOR_FIX_BRIEF.md`). Then Opus reruns the combined suite and writes the Gate-B report, and Neon carries out the fresh exact-commit Gate-B review.
+
+**Update (Gate-B prechecks):** Neon fixed D-1 at `5ea5ffe`, and all 9 cases now pass `compare()` unchanged. Current status is in `GATE_B_REPORT.md`.
