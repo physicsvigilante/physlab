@@ -10,7 +10,8 @@ import hashlib, json, re, shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .omc import CacheError, sha256_file
+from .ledger import _groups
+from .omc import CacheError, init_variables, sha256_file
 
 SCHEMA = "physlab-math/1"
 ORIGINS = ("omc_dae_flat", "omc_init_eval", "omc_info_json", "authored_source", "authored_manifest",
@@ -72,9 +73,11 @@ def build_math(bundle, parsed, registry, *, values=None, overrides=(), observed=
     try:
         info = json.loads(bundle.file("_info.json").read_text(encoding="utf-8"))
         info_eqs = info["equations"]
-    except (OSError, ValueError, KeyError) as exc:
+        if not isinstance(info_eqs, list) or not all(isinstance(e, dict) for e in info_eqs):
+            raise TypeError("'equations' is not a list of objects")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         raise CacheError(f"_info.json does not match the verified OMC 1.27.1 layout: {exc}") from exc
-    init = {sv.attrib["name"]: sv for sv in ET.parse(bundle.file("_init.xml")).getroot().findall(".//ScalarVariable")}
+    init = init_variables(bundle.file("_init.xml"))
     evaluated = {}
     for name, sv in init.items():
         start = next(iter(sv), sv).attrib.get("start")
@@ -97,9 +100,10 @@ def build_math(bundle, parsed, registry, *, values=None, overrides=(), observed=
                          "comment", "fixed", "flow", "initial_expr"), "origin": "omc_dae_flat",
                   "kind": "state" if v["name"] in states else "algebraic" if v["variability"] == "continuous" else "discrete"}
                  for v in dae["orderedVariables"]]
+    bind = {v["name"]: (v["binding"] or "").strip("() ") for v in dae["aliasVariables"]}  # "-x", "(-x)", "-(x)"
     aliases = {v["name"]: {**pick(v, "name", "unit", "quantity", "flow", "comment"), "origin": "omc_dae_flat",
-                           "sign": -1 if (v["binding"] or "").startswith("-") else 1,
-                           "target": (v["binding"] or "").lstrip("-").strip("() ")} for v in dae["aliasVariables"]}
+                           "sign": -1 if bind[v["name"]].startswith("-") else 1,
+                           "target": bind[v["name"]].lstrip("-").strip("() ")} for v in dae["aliasVariables"]}
     eqs = [{"id": f"eq{i}", "text": text, "origin": "omc_dae_flat"} for i, text in dae["equations"]]
 
     components = list(parsed.components.values() if isinstance(parsed.components, dict) else parsed.components)
@@ -168,20 +172,9 @@ def build_math(bundle, parsed, registry, *, values=None, overrides=(), observed=
 
 
 def _connection_sets(parsed, registry, components):
-    parent = {}
-
-    def find(x):
-        while parent.setdefault(x, x) != x:
-            x = parent[x]
-        return x
-    for a, b in parsed.connections:
-        parent[find(a)] = find(b)
-    sets = {}
-    for node in list(parent):
-        sets.setdefault(find(node), []).append(node)
     rows = {c.name: registry.get_class(c.type_path) or {} for c in components}
     out = []
-    for i, members in enumerate(sorted(sorted(m) for m in sets.values()), 1):
+    for i, members in enumerate(sorted(_groups(parsed.connections, {})), 1):  # canonical (integer) endpoints
         comp, _, port = re.sub(r"\[\d+\]", "", members[0]).partition(".")
         spec = next((p for p in rows.get(comp, {}).get("ports", []) if p["name"] == port), None)
         conn = registry.get_connector(spec["connector"]) if spec else {}

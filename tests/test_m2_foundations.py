@@ -538,5 +538,156 @@ class GeqAndReviewWitnesses(unittest.TestCase):
         self.assertEqual((plain["verdict"], plain["verdict_lesson"], plain["review"]), ("accepted", "pending_review", None))
 
 
+# ------------------------------------------------------------------ Gate-A review follow-up (Neon F-1..F-7, A-6)
+def _synthetic_registry(connectors, rows):
+    reg = copy.deepcopy(REG)
+    ledger = {"role": "transfer", **{k: "0" for k in ("E", "S", "W_in", "S_in", "W_amb", "W_exp", "D", "U_unacc", "sigma")}}
+    for name, fam in connectors:
+        c = {"name": name, "path": f"Test.{name}", "family": fam, "status": "active", "potential": ["v"], "flow": ["i"],
+             "reference_required": True, "energy_families": []}
+        reg.connectors[c["path"]] = reg.connectors_by_short[name] = c
+    for path, rid, ports, extra in rows:
+        row = {"path": path, "id": rid, "tier": "E", "wave": 1, "status": "active", "ledger": dict(ledger),
+               "ports": [{"name": n, "connector": k, "must_connect": True} for n, k in ports], **extra}
+        reg.classes[path] = reg.classes_by_id[rid] = row
+    return reg
+
+
+class ReviewFollowUpStatic(unittest.TestCase):
+    def test_f1_c06_precedence_not_rule_order(self):
+        b1 = (W1 / "B1_DampedThermal.mo").read_text(encoding="utf-8")
+        # dangling rad.port_a (A-10 RF-PORT, level 8) found before the missing G (A-07, level 5)
+        rep = lint_source(b1.replace("cond(G=G_cond)", "cond()").replace("  connect(cap.port, rad.port_a);\n", ""),
+                          run_layer_b=False)
+        self.assertEqual(rep.findings[0].refusal, "RF-PORT")
+        self.assertEqual(rep.refusal, "RF-MODIFIER-MISSING")
+        # A-13b (RF-STRUCTURE, level 3) is appended last but outranks RF-INIT (9) and RF-TRACE (10)
+        src = thermal(experiment="").replace("cap(C=C_w, T(start=T_i, fixed=true))", "cap(C=C_w)")
+        src = src.replace('__multiphysics(source="M-next-2 witness", assumptions={"lumped"},\n      observables={'
+                          'Observable(name="T_cap", expr="cap.T", unit="K", convention="body temperature")}),\n    ', "")
+        rep = lint_source(src, run_layer_b=False, mode="simulate")
+        self.assertTrue({"RF-INIT", "RF-TRACE", "RF-STRUCTURE"} <= {f.refusal for f in rep.findings}, rep.findings)
+        self.assertEqual(rep.refusal, "RF-STRUCTURE")
+
+    def test_f2_datum_ref_islands_per_connector_family(self):
+        reg = _synthetic_registry((("TPinA", "fama"), ("TPinB", "famb")), (
+            ("Test.Coupler", "T-C1", [("a1", "TPinA"), ("a2", "TPinA"), ("b1", "TPinB"), ("b2", "TPinB")], {}),
+            ("Test.RefA", "T-C2", [("p", "TPinA")], {"reference_node": True}),
+            ("Test.RefB", "T-C4", [("p", "TPinB")], {"reference_node": True}),
+            ("Test.LoadB", "T-C3", [("p", "TPinB"), ("n", "TPinB")], {})))
+        body = ("model MultiFam\n  Test.Coupler x;\n  Test.RefA g;\n  Test.RefA g2;\n  Test.LoadB r;\n{extra}equation\n"
+                "  connect(x.a1, g.p);\n  connect(x.a2, g2.p);\n  connect(x.b1, r.p);\n  connect(x.b2, r.n);\n{conn}end MultiFam;\n")
+        floating = lint_source(body.format(extra="", conn=""), registry=reg, run_layer_b=False, strict_trace=False)
+        self.assertEqual(floating.refusal, "RF-DATUM", floating.findings)
+        self.assertTrue(any("x.b1" in f.message for f in floating.findings))
+        grounded = lint_source(body.format(extra="  Test.RefB gb;\n", conn="  connect(r.n, gb.p);\n"), registry=reg,
+                               run_layer_b=False, strict_trace=False)
+        self.assertTrue(grounded.ok, grounded.findings)
+
+    def test_f7a_unused_scan_counts_connection_subscripts(self):
+        src = """model IndexOnly
+  parameter Integer N_res = 2;
+  parameter Integer k_tap = 2;
+  parameter Modelica.Units.SI.ThermalConductance G_k = 5.0;
+  parameter Modelica.Units.SI.Temperature T_a = 310.0;
+  parameter Modelica.Units.SI.Temperature T_b = 300.0;
+  Modelica.Thermal.HeatTransfer.Sources.FixedTemperature ha(T=T_a);
+  Modelica.Thermal.HeatTransfer.Sources.FixedTemperature hb(T=T_b);
+  Modelica.Thermal.HeatTransfer.Components.ThermalConductor cond[N_res](each G=G_k);
+equation
+  connect(ha.port, cond[1].port_a);
+  connect(cond[1].port_b, cond[k_tap].port_a);
+  connect(cond[k_tap].port_b, hb.port);
+end IndexOnly;
+"""
+        rep = lint_source(src, run_layer_b=False, strict_trace=False)
+        self.assertTrue(rep.ok, rep.findings)
+        self.assertFalse(any(a.rule == "A-06d" for a in rep.advisories), rep.advisories)
+
+
+@unittest.skipUnless(HAVE_OMC, "pinned omc.exe not present")
+class ReviewFollowUpLive(unittest.TestCase):
+    def _copy(self, bundle, name):
+        fake = work(name)
+        for f in bundle.dir.iterdir():
+            shutil.copy(f, fake / f.name)
+        return omc.Bundle(fake, bundle.key, bundle.model, True, bundle.manifest, bundle.diagnostics)
+
+    def test_f3_f7e_schema_guard_types_and_alias_sign(self):
+        b1 = W1 / "B1_DampedThermal.mo"
+        bundle = compile_model(env(), "B1_DampedThermal", b1.read_text(encoding="utf-8"))
+        parsed = lint_file(b1, run_layer_b=False).parsed
+        stub = self._copy(bundle, "f3_null")
+        info = stub.file("_info.json")
+        info.write_text(json.dumps({**json.loads(info.read_text()), "equations": None}))
+        with self.assertRaises(CacheError):
+            build_math(stub, parsed, REG)
+        stub = self._copy(bundle, "f3_init")
+        xml = stub.file("_init.xml")
+        xml.write_text(xml.read_text(encoding="utf-8")[:2000], encoding="utf-8")
+        with self.assertRaises(CacheError):
+            build_math(stub, parsed, REG)
+        stub = self._copy(bundle, "f7e")  # a parenthesized negated alias keeps its sign
+        dae = stub.file("_dae_flat.xml")
+        text = dae.read_text(encoding="utf-8")
+        target = re.search(r'<variable[^>]*name="([^"]+)"[^>]*>\s*<bindExpression string="(-[^"(]+)"', text)
+        self.assertIsNotNone(target, "B1 has a negated alias")
+        dae.write_text(text.replace(f'string="{target[2]}"', f'string="({target[2]})"', 1), encoding="utf-8")
+        alias = next(a for a in build_math(stub, parsed, REG)["aliases"] if a["name"] == target[1])
+        self.assertEqual((alias["sign"], alias["target"]), (-1, target[2][1:]))
+
+    def test_f4_equations_shares_lint_custody_bounds_and_provenance(self):
+        b1 = W1 / "B1_DampedThermal.mo"
+        self.assertEqual(extract_equations(b1, overrides={"G_cond": -1.0})["refusal"], "RF-BOUND")
+        self.assertEqual(extract_equations(b1, extra_mo_files=[PACK_PACKAGE_MO], allow_pack=False)["refusal"], "RF-CUSTODY")
+        plain, over = extract_equations(b1), extract_equations(b1, overrides={"G_cond": 0.5})
+        prov = lambda r: r["math"]["provenance"]
+        self.assertEqual(prov(plain)["effective_sha256"], prov(plain)["model_sha256"])
+        self.assertNotEqual(prov(over)["effective_sha256"], prov(over)["model_sha256"])
+        self.assertEqual(prov(over)["model_sha256"], prov(plain)["model_sha256"])
+        self.assertEqual(over["overrides"][0]["read_back"], 0.5)
+        with mock.patch("physlab.lint.resolved_bounds", lambda pm_, reg_, values, tags:
+                        ["echo violation"] if values.get("G_cond") == 0.4 else []):  # B-04 on the init-only echo
+            self.assertEqual(extract_equations(b1, overrides={"G_cond": 0.4})["refusal"], "RF-BOUND")
+
+    def test_f5_cli_reports_run_dir_for_review_round_trip(self):
+        root = work("f5_cli")
+        code, out = cli_json(["simulate", str(W1 / "B1_DampedThermal.mo"), "--stop-time", "1.0", "--require-review",
+                              "--work-dir", str(root)])
+        self.assertEqual((code, out["verdict"]), (1, "pending_review"), out)
+        run_dir = Path(out["run_dir"])
+        self.assertEqual(run_dir.parent, root.resolve())
+        receipt = json.loads((run_dir / "receipt.json").read_text(encoding="utf-8"))
+        self.assertNotIn("run_dir", receipt)  # not part of the hashed receipt
+        self.assertEqual(receipt["receipt_sha256"], out["receipt_sha256"])
+        self.assertTrue((run_dir / "math.json").is_file())
+        prompt = root / "prompt.txt"
+        prompt.write_text("Damped mass on a spring with a thermal body ...", encoding="utf-8")
+        self.assertEqual(cli_json(["review-packet", str(run_dir), "--prompt", str(prompt)])[0], 0)
+        packet = json.loads((run_dir / "review_packet.json").read_text(encoding="utf-8"))
+        record = {**packet["record_template"], "verdict": "verified", "findings": []}
+        (root / "review.json").write_text(json.dumps(record), encoding="utf-8")
+        code, bound = cli_json(["bind-review", str(run_dir), str(root / "review.json")])
+        self.assertEqual((code, bound["verdict"]), (0, "accepted"), bound)
+        outside = cli_json(["simulate", str(W1 / "B1_DampedThermal.mo"), "--work-dir", str(ROOT.parent)])[1]
+        self.assertEqual((outside["refusal"], outside["run_dir"]), ("RF-TOOLCHAIN", None))
+
+    def test_f7b_f7c_mathml_bundle_and_manifestless_entry(self):
+        cache = work("f7_cache")
+        source = thermal("ManifestWitness")
+        launches = []
+        with mock.patch("physlab.omc.CACHE_ROOT", cache):
+            key = bundle_key(env(), "ManifestWitness", source)[0]
+            (cache / key).mkdir()  # a published entry without manifest.json is corrupt
+            real = omc.run_mos
+            with mock.patch("physlab.omc.run_mos", lambda *a, **k: launches.append(1) or real(*a, **k)):
+                with self.assertRaises(CacheError):
+                    compile_model(env(), "ManifestWitness", source)
+            self.assertEqual(launches, [])  # fails closed before any OMC launch
+            shutil.rmtree(cache / key)
+            mathml = compile_model(env(), "ManifestWitness", source, mathml=True)
+            self.assertTrue(mathml.built and "ManifestWitness_dae_flat_mathml.xml" in mathml.manifest["files"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

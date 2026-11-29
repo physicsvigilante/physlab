@@ -21,6 +21,12 @@ REFUSAL_CODES: tuple[str, ...] = (
     "RF-BOUND", "RF-DATUM", "RF-PORT", "RF-INIT", "RF-NODE", "RF-TRACE", "RF-FLAT", "RF-WARNING", "RF-RUNTIME",
     "RF-REFINEMENT", "RF-LEDGER-ENERGY", "RF-LEDGER-ENTROPY", "RF-SCOPE", "RF-TOOLCHAIN",
 )
+# C-06 status/error precedence (levels 1-16; level 17, a failed Verdict-2 review, is bound last by attach_review).
+PRECEDENCE: dict[str, int] = {code: level for level, codes in enumerate((
+    ("RF-TOOLCHAIN",), ("RF-CUSTODY",), ("RF-STRUCTURE",), ("RF-ALLOWLIST",),
+    ("RF-MODIFIER-MISSING", "RF-MODIFIER-BANNED", "RF-BINDING"), ("RF-BOUND",), ("RF-DATUM",), ("RF-PORT", "RF-NODE"),
+    ("RF-INIT",), ("RF-TRACE",), ("RF-FLAT", "RF-WARNING"), ("RF-SCOPE",), ("RF-RUNTIME",), ("RF-LEDGER-ENERGY",),
+    ("RF-LEDGER-ENTROPY",), ("RF-REFINEMENT",)), 1) for code in codes}
 DEFAULT_PATH = Path(__file__).with_name("allowlist.toml")
 STATUSES = ("active", "comparator", "pack", "inactive")
 LEDGER_KEYS = ("E", "S", "W_in", "S_in", "W_amb", "W_exp", "D", "U_unacc", "sigma")

@@ -301,7 +301,7 @@ def compile_model(omc_env: OmcEnv, model: str, source: str, extra_mo_files=(), *
     roots = pack_roots(extra_mo_files)
     key, key_doc = bundle_key(omc_env, model, source, extra_mo_files, mathml=mathml)
     final = CACHE_ROOT / key
-    if (final / "manifest.json").is_file():
+    if final.exists():  # published entries are complete by construction; anything else is corrupt (RF-TOOLCHAIN)
         return _load_bundle(final)
     tmp = CACHE_ROOT / f".tmp-{key}-{os.getpid()}-{os.urandom(4).hex()}"
     tmp.mkdir(parents=True)
@@ -331,6 +331,7 @@ def compile_model(omc_env: OmcEnv, model: str, source: str, extra_mo_files=(), *
         if p.suffix in _PRUNE:
             p.unlink()
     required = [f"{model}{s}" for s in (".exe", "_init.xml", "_info.json", "_dae_flat.xml")] + ["flat.mo"]
+    required += [f"{model}_dae_flat_mathml.xml"] * mathml
     built = proc.returncode == 0 and all((tmp / r).is_file() for r in required)
     manifest = {"schema": BUNDLE_SCHEMA, "key": key, "key_doc": key_doc, "model": model, "built": built,
                 "files": {p.name: sha256_file(p) for p in sorted(tmp.iterdir()) if p.is_file()}}
@@ -383,16 +384,20 @@ def prune_cache(older_than_days: float = 0.0, cache_root: Path = CACHE_ROOT) -> 
     return report
 
 
+def init_variables(xml_path: Path) -> dict[str, ET.Element]:
+    """ScalarVariable elements of an OpenModelica *_init.xml by name (unreadable or malformed: CacheError)."""
+    try:
+        return {sv.attrib["name"]: sv for sv in ET.parse(xml_path).getroot().findall(".//ScalarVariable")}
+    except (OSError, ET.ParseError, KeyError) as exc:
+        raise CacheError(f"{Path(xml_path).name} is unreadable or malformed: {exc}") from exc
+
+
 def read_init_xml_values(xml_path: Path) -> dict[str, float]:
-    """Read scalar start/parameter/folded values from OpenModelica *_init.xml."""
+    """Real start values from an OpenModelica *_init.xml (calculated parameters carry no start)."""
     out: dict[str, float] = {}
-    root = ET.parse(xml_path).getroot()
-    for sv in root.findall(".//ScalarVariable"):
-        name = sv.attrib.get("name")
-        real_el = sv.find("Real")
-        if name and real_el is not None and "start" in real_el.attrib:
-            try:
-                out[name] = float(real_el.attrib["start"])
-            except ValueError:
-                pass
+    for name, sv in init_variables(xml_path).items():
+        try:
+            out[name] = float(sv.find("Real").attrib["start"])
+        except (AttributeError, KeyError, ValueError):
+            pass
     return out

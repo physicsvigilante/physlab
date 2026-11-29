@@ -129,3 +129,32 @@ C:\Users\samee\miniconda3\envs\simheat-use\python.exe -m unittest tests.test_r2_
 C:\Users\samee\miniconda3\python.exe scripts/m2_replay.py run <tag>   &&   ... scripts/m2_replay.py diff base <tag>
 C:\Users\samee\miniconda3\python.exe scripts/m2_ledger_identity.py check
 ```
+
+## 7. Post-review regression (after Neon's Gate-A review `bea8206c`; appended, §1–§6 above unchanged)
+- **Changes:** F-1 to F-5 fixed; F-7a, b, c and e fixed; F-7d recorded as a fail-closed limitation; A-6 amended; S-1 to S-3 applied; new clarifications A-8 and A-9. Details are in `handoff/GATE_A_RESPONSE_OPUS.md` and `CONTRACT_v1.1_ADDENDUM.md`.
+- **Owner decision on A-4:** the kernel ceiling is **3,200**, and Slice B stays at **0 Python LOC**. The kernel is now **3,193**.
+- **Results** (logs in `gate_a/tests_r2/`):
+  - **R1 suites:** `test_lint_and_registry` 32/32, `test_r1a_qualification` 13/13, `test_r1b1_phase_change` 9/9, `test_r1b2_ideal_gas` 12/12.
+  - **Gate-A witnesses:** `tests/test_m2_foundations.py` 23/23. That is the original 16 plus 7 follow-up witnesses for F-1, F-2, F-3/F-7e, F-4, F-5, F-7a and F-7b/F-7c. The 3 static follow-up witnesses fail on the unfixed `8a05a63` kernel, so they discriminate.
+  - **Mutants:** `test_r2_mutants` 6/6 under simheat-use (41 of 41 deterministic, M6-1 as the Verdict-2 witness, 10 of 10 controls).
+  - **Ledger identity:** 200 of 200 calls, max relative difference 0.0.
+  - **Track-1 replay (`replay_head2`):**
+    - 95 of 95 verified-both models identical (max relative difference 0.0);
+    - the only new refusal against the baseline is `T3/rev/rep2/att1` (`A-13b`);
+    - **no refusal code changed against the `8a05a63` head**, so C-06 precedence altered no corpus outcome;
+    - 0 false positives;
+    - advisories unchanged: 425 `A-12c` and 2 `A-06d`.
+- **Kernel LOC:**
+
+  | File | LOC |
+  | --- | ---: |
+  | `__init__.py` | 3 |
+  | `cli.py` | 129 |
+  | `equations.py` | 214 |
+  | `ledger.py` | 467 |
+  | `lint.py` | 1,247 |
+  | `omc.py` | 403 |
+  | `receipt.py` | 460 |
+  | `registry.py` | 270 |
+  | **Kernel total** | **3,193** (ceiling 3,200) |
+  | `review.py` (outside the cap) | 104 |

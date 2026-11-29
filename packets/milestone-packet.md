@@ -178,3 +178,25 @@
     - target: the commit that adds this entry, whose exact SHA the owner receives in the handoff message.
 
     **Slice B has not started.**
+- **rev 14 (2026-11-29): Neon's Gate-A review answered; A-4 decided; STOPPING for the owner's handoff of Neon's targeted re-review.**
+  - **Neon review** (`docs/m_next_2/handoff/GATE_A_REVIEW_NEON.md`, `bea8206c`) of `8a05a63`: **PASS-WITH-REQUIRED-CHANGES**, with:
+    - F-1 to F-5 required;
+    - the A-6 wording rejected;
+    - advisories F-6 and F-7a to F-7e;
+    - simplifications S-1 to S-3;
+    - A-1, A-2, A-3, A-5 and A-7 accepted.
+  - **Owner decision A-4:** the M-next-2 kernel ceiling is **3,200 LOC**, and the **Slice B target stays strictly 0 Python LOC**.
+  - **Opus response** ([docs/m_next_2/handoff/GATE_A_RESPONSE_OPUS.md](../docs/m_next_2/handoff/GATE_A_RESPONSE_OPUS.md)). Every finding was reproduced independently before any change.
+    - F-1 to F-5 fixed: C-06 precedence; per-family DATUM-REF islands; fail-closed `_info.json`/`_init.xml` guards; `equations` sharing the custody, override, G-lint and B-04 path; CLI `--work-dir` and `run_dir`.
+    - A-6 amended, with a refinement: `cond.G` has no `start` in `_init.xml` but is in the echo.
+    - F-7a, b, c and e fixed. F-7d is recorded as a fail-closed limitation, a witnessed disagreement.
+    - S-1 to S-3 applied.
+    - New addendum clarifications A-8 (`equations` behaviour) and A-9 (CLI `run_dir`).
+  - **Regression:**
+    - R1 suites 32, 13, 9 and 12;
+    - Gate-A witnesses 23/23 (+7);
+    - mutants 6/6;
+    - ledger identity 200/200;
+    - replay 95/95 identical, T3 the only new refusal, no refusal-code change against `8a05a63`.
+  - **Kernel:** 3,193 LOC, against a ceiling of 3,200.
+  - **Handoff:** [GATE_A_REREVIEW_BRIEF.md](../docs/m_next_2/handoff/GATE_A_REREVIEW_BRIEF.md) and [GATE_A_REREVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/GATE_A_REREVIEW_SUGGESTED_PROMPT.md). The target is the commit adding this entry. **Slice B has not started.**

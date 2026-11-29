@@ -37,6 +37,7 @@ def main(argv=None):
         model_cmds[name].add_argument("--rtol", type=float, default=1e-6)
         model_cmds[name].add_argument("--require-review", action="store_true")
         model_cmds[name].add_argument("--solver", action="store_true")
+        model_cmds[name].add_argument("--work-dir", type=Path, help="sandbox directory for the run directory")
     model_cmds["equations"].add_argument("--solver", action="store_true")
     model_cmds["equations"].add_argument("--mathml", action="store_true")
     p = sub.add_parser("explain")
@@ -99,17 +100,26 @@ def main(argv=None):
         summary = {k: v for k, v in result.items() if k != "math" or not args.out}
         passed = result["ok"]
     else:
+        import tempfile
+
+        from .omc import SANDBOX_ROOT
         from .receipt import run_verified_simulation, write_receipt
 
+        root = Path(args.work_dir or SANDBOX_ROOT).resolve()
+        run_dir = None  # the receipt refuses (RF-TOOLCHAIN) a work directory outside the sandbox
+        if root.is_relative_to(SANDBOX_ROOT.resolve()):
+            root.mkdir(parents=True, exist_ok=True)
+            run_dir = Path(tempfile.mkdtemp(prefix="verified-", dir=root))
         receipt = run_verified_simulation(
             args.mo_file, mode=args.command, stop_time=args.stop_time, intervals=args.intervals,
             rtol=args.rtol, min_period=args.min_period, overrides=overrides, require_review=args.require_review,
-            solver=args.solver, **common)
+            solver=args.solver, work_dir=root, run_dir=run_dir, **common)
         if args.out:
             write_receipt(receipt, args.out)
         summary = {k: receipt[k] for k in ("verdict", "verdict_physical", "verdict_lesson", "refusal", "receipt_sha256")}
         summary["answers"] = receipt["answers"]
         summary["math"] = receipt["math"]
+        summary["run_dir"] = str(run_dir) if run_dir else None  # for review-packet / bind-review (not hashed)
         passed = receipt["verdict"] == "accepted"
     print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
     return 0 if passed else 1

@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from .omc import PACK_PACKAGE_MO, CacheError, OmcEnv, compile_model, prepare_omc_env, read_init_xml_values
-from .registry import Registry, eval_expr, load_registry
+from .ledger import _groups
+from .registry import PRECEDENCE, Registry, eval_expr, load_registry
 
 
 @dataclass
@@ -397,6 +398,7 @@ class _Lint:
         self.penv = self._param_env()
         self.ienv = {n: self._inst_env(c) for n, c in pm.components.items()}
         self.port_exists: dict[str, bool] = {}
+        self.raw_connections: list[tuple[str, str]] = []
 
     # --- expression helpers
     def _py(self, toks: list[_Tok]) -> str:
@@ -586,6 +588,7 @@ class _Lint:
         texts = [p["binding"] or "" for p in pm.parameters.values()] + [v for p in pm.parameters.values() for v in p["mods"].values()]
         texts += [v for c in pm.components.values() for v in c.modifiers.values()] + [c.array_size or "" for c in pm.components.values()]
         texts += [*pm.initial_equations, *pm.outputs.values(), *(r for _, r, _ in pm.loops)]
+        texts += [ep for pair in [*self.raw_connections, *(c for _, _, body in pm.loops for c in body)] for ep in pair]
         texts += [str(o.get("expr", "")) for o in pm.trace["observables"]]
         used = {t.val for text in texts for t in _tokenize(text) if t.kind == "id"}
         for name, p in pm.parameters.items():
@@ -608,6 +611,7 @@ class _Lint:
                 for a, b in body:
                     self.pm.connections.append((sub(a), sub(b)))
         conns = self.pm.connections
+        self.raw_connections = list(conns)  # authored endpoints (symbolic subscripts) before canonicalization
         for name in live:
             row = self.rows[name]
             for a, b in row.get("rigid", []):
@@ -915,33 +919,25 @@ class _Lint:
 
     def rule_reference(self, live: set[str]) -> None:
         """DATUM-REF: every galvanic island of a reference_required connector family must contain a
-        reference_node port. Islands join connection sets and each component's port_groups (default: one group)."""
-        need = {k["name"] for k in self.reg.connectors.values() if k.get("reference_required")}
-        parent: dict[str, str] = {}
-        def find(x: str) -> str:
-            while parent.setdefault(x, x) != x:
-                x = parent[x]
-            return x
+        reference_node port. Islands join connection sets and, within one connector family, each component's
+        port_groups (default: all of its active ports of that family)."""
+        family = {k["name"]: k["family"] for k in self.reg.connectors.values() if k.get("reference_required")}
         reference: dict[str, bool] = {}
-        for name in sorted(live) if need else ():
+        pairs: list[tuple[str, str]] = []
+        for name in sorted(live) if family else ():
             row = self.rows[name]
-            ports = [p["name"] for p in row.get("ports", []) if p["connector"] in need
-                     and self.port_exists.get(f"{name}.{p['name']}", True)]
+            ports = {p["name"]: family[p["connector"]] for p in row.get("ports", []) if p["connector"] in family
+                     and self.port_exists.get(f"{name}.{p['name']}", True)}
             for inst in self.insts(name):
                 reference.update({f"{inst}.{q}": bool(row.get("reference_node")) for q in ports})
-                for group in row.get("port_groups") or [ports]:
-                    members = [f"{inst}.{q}" for q in group if q in ports]
-                    for m in members:
-                        parent[find(m)] = find(members[0])
-        for a, b in self.pm.connections:
-            if a in reference and b in reference:
-                parent[find(a)] = find(b)
-        islands: dict[str, list[str]] = defaultdict(list)
-        for node in reference:
-            islands[find(node)].append(node)
-        for members in islands.values():
+                for group in row.get("port_groups") or [list(ports)]:
+                    for fam in set(ports.values()):
+                        members = [f"{inst}.{q}" for q in group if ports.get(q) == fam]
+                        pairs += [(members[0], m) for m in members]
+        pairs += [(a, b) for a, b in self.pm.connections if a in reference and b in reference]
+        for members in _groups(pairs, {}):
             if not any(reference[m] for m in members):
-                self.add("A-09", "RF-DATUM", f"DATUM-REF: island {sorted(members)} has no reference node")
+                self.add("A-09", "RF-DATUM", f"DATUM-REF: island {members} has no reference node")
 
     def rule_init(self, live: set[str]) -> None:
         add, pm = self.add, self.pm
@@ -1204,7 +1200,8 @@ def lint_source(source: str, *, file_path: str = "<memory>", profile: str = "tea
 
     def report(parsed: ParsedModel | None, rows: list[str]) -> LintReport:
         errs = [f for f in findings if f.severity == "error"]
-        return LintReport(not errs, profile, errs[0].refusal if errs else None, findings, parsed, rows, classified, status,
+        primary = min(errs, key=lambda f: PRECEDENCE.get(f.refusal, 99)).refusal if errs else None  # C-06
+        return LintReport(not errs, profile, primary, findings, parsed, rows, classified, status,
                           bundle, advisories)
 
     def failed() -> bool:

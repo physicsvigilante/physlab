@@ -7,13 +7,12 @@ import math
 import platform
 import re
 import tempfile
-import xml.etree.ElementTree as ET
 from dataclasses import asdict
 from pathlib import Path
 
 from .ledger import evaluate_ledger, evaluate_observables, evaluate_refinement, event_split_indices
-from .omc import (PACK_PACKAGE_MO, PINNED_OMC_SHA256, SANDBOX_ROOT, CacheError, compile_model, pack_roots,
-                  prepare_omc_env, read_csv_columns, read_source, run_bundle, sha256_file, tree_hashes)
+from .omc import (PACK_PACKAGE_MO, PINNED_OMC_SHA256, SANDBOX_ROOT, CacheError, compile_model, init_variables,
+                  pack_roots, prepare_omc_env, read_csv_columns, read_source, run_bundle, sha256_file, tree_hashes)
 
 MSL_ARCHIVE_SHA256 = "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6"
 SCHEMA = "physlab-receipt/2"
@@ -52,8 +51,7 @@ class _Refused(ValueError):
 
 def _changeable(bundle):
     """isValueChangeable per parameter from the compiled _init.xml (compiler truth for runtime -override)."""
-    return {sv.attrib["name"]: sv.attrib.get("isValueChangeable") == "true"
-            for sv in ET.parse(bundle.file("_init.xml")).findall(".//ScalarVariable")}
+    return {k: sv.attrib.get("isValueChangeable") == "true" for k, sv in init_variables(bundle.file("_init.xml")).items()}
 
 
 def _override_source(source, overrides, parsed, changeable):
@@ -96,13 +94,13 @@ def _native_run(env, registry, files, model, folder, start, stop, count, rtol, m
     *extras, source_file = files
     try:
         bundle = compile_model(env, model, read_source(source_file), extras)
+        diagnostics = bundle.build_output
+        _warnings(registry, diagnostics, messages)
+        if not bundle.built or "Error:" in diagnostics:
+            raise _Refused("RF-FLAT", diagnostics.strip())
+        items = init_variables(bundle.file("_init.xml"))
     except CacheError as exc:
         raise _Refused("RF-TOOLCHAIN", str(exc)) from exc
-    diagnostics = bundle.build_output
-    _warnings(registry, diagnostics, messages)
-    if not bundle.built or "Error:" in diagnostics:
-        raise _Refused("RF-FLAT", diagnostics.strip())
-    items = {v.attrib["name"]: v for v in ET.parse(bundle.file("_init.xml")).findall(".//ScalarVariable")}
     parameters = [k for k, v in items.items() if v.attrib.get("variability") in {"parameter", "constant"}
                   and v.find("Real") is not None and _NAME.fullmatch(k)]
     proc, _, csv_path = run_bundle(env, bundle, folder, start, stop, count, rtol, max_step, overrides, parameters)
@@ -204,48 +202,103 @@ def _read_back(records, cols, echoed, label):
         record["read_back"] = record[label] = back
 
 
+def _extras(extra_mo_files, allow_pack):
+    """Extra Modelica sources (default: the admitted pack under --allow-pack); custody-checked."""
+    extras = [Path(f).resolve() for f in (extra_mo_files if extra_mo_files is not None else [PACK_PACKAGE_MO] * allow_pack)]
+    if extras and not allow_pack:
+        raise _Refused("RF-CUSTODY", "Additional Modelica sources require the admitted pack")
+    return extras
+
+
+def _author(effective, source, overrides, record, *, strict_trace, mode, options):
+    """G-lint of the authored model (Layer B builds its bundle), then override routing: changeable keys reuse that
+    bundle via -override, structural ones are cold-rebuilt through Layer B. Fills record["lint"], ["overrides"] and
+    ["model"]["effective_sha256"]; returns the route, or raises _Refused."""
+    from .lint import lint_file, lint_source
+
+    lint = lint_file(effective, run_layer_b=True, strict_trace=strict_trace, mode=mode, **options)
+    record["lint"] = {"layers": lint.layer_status, "findings": [asdict(f) for f in lint.findings],
+                      "warnings": lint.warnings_classified, "advisories": [asdict(f) for f in lint.advisories]}
+    if not lint.ok:
+        raise _Refused(lint.refusal, "Authored model failed G-lint")
+    route = {"lint": lint, "parsed": lint.parsed, "bundle": lint.bundle, "simulation": source, "runtime": {}}
+    if overrides:
+        revised, route["simulation"], route["runtime"], record["overrides"] = _override_source(
+            source, overrides, lint.parsed, _changeable(lint.bundle))
+        effective.write_bytes(revised.encode("utf-8"))
+        record["model"]["effective_sha256"] = hashlib.sha256(revised.encode("utf-8")).hexdigest()
+        variant = lint_file(effective, run_layer_b=False, strict_trace=False, overridden=set(overrides), mode=mode, **options)
+        # Changeable keys reuse the authored model's compiled bundle (its Layer B); B-04 is re-checked on the echo.
+        record["lint"]["effective_layers"] = {**variant.layer_status, "B": lint.layer_status["B"]}
+        if variant.ok and any(r["rebuild"] for r in record["overrides"]):  # structural keys: cold rebuild (Layer B)
+            variant = lint_source(route["simulation"], file_path=str(effective), run_layer_b=True, strict_trace=False,
+                                  overridden=set(overrides), mode=mode, **options)
+            record["lint"]["effective_layers"] = variant.layer_status
+            route["bundle"] = variant.bundle
+        if not variant.ok:
+            record["lint"]["effective_findings"] = [asdict(x) for x in variant.findings]
+            raise _Refused(variant.refusal, "Effective override model failed G-lint")
+    return route
+
+
+def _echo_bounds(route, registry, values):
+    """B-04 on a run's echoed resolved values (only needed when changeable keys skipped a Layer-B rebuild)."""
+    from .lint import resolved_bounds
+
+    violations = resolved_bounds(route["parsed"], registry, values, set(route["parsed"].trace["tags"])) if route["runtime"] else []
+    if violations:
+        raise _Refused("RF-BOUND", "B-04: " + "; ".join(violations))
+
+
 def extract_equations(mo_path, *, profile="teach", overrides=None, extra_mo_files=None, allow_pack=False,
                       strict_trace=True, solver=False, mathml=False, registry=None, omc_env=None, work_dir=None):
-    """`physlab equations`: physlab-math/1 without a full simulation. Evaluated values come from an init-only run
-    (start = stop) of the cached executable; changeable overrides use -override, structural ones a cold rebuild."""
+    """`physlab equations`: physlab-math/1 without a full simulation, through the same G-lint, custody and override
+    checks as a verified run. Evaluated values come from an init-only run (start = stop) of the cached executable."""
     from .equations import build_math
-    from .lint import lint_source
     from .registry import load_registry
 
     registry = registry or load_registry(profile=profile)
-    env = omc_env or prepare_omc_env()
     path = Path(mo_path).resolve()
-    extras = [Path(f).resolve() for f in (extra_mo_files if extra_mo_files is not None else [PACK_PACKAGE_MO] * allow_pack)]
-    source = read_source(path)
-    lint = lint_source(source, file_path=str(path), run_layer_b=True, strict_trace=strict_trace, profile=profile,
-                       registry=registry, omc_env=env, extra_mo_files=extras, allow_pack=allow_pack)
-    if not lint.ok:
-        return {"ok": False, "refusal": lint.refusal, "findings": [asdict(f) for f in lint.findings]}
+    record = {"lint": {}, "overrides": [], "model": {}}
     folder = Path(tempfile.mkdtemp(prefix="equations-", dir=Path(work_dir or SANDBOX_ROOT)))
     try:
-        simulation, runtime, records = source, {}, []
-        if overrides:
-            _, simulation, runtime, records = _override_source(source, overrides, lint.parsed, _changeable(lint.bundle))
-        (folder / path.name).write_bytes(simulation.encode("utf-8"))
-        cols, values, echoed, _, _ = _native_run(env, registry, [*extras, folder / path.name], lint.parsed.name,
-                                                 folder / "init", 0.0, 0.0, 1, 1e-6, None, runtime, [], stationary=False)
-        _read_back(records, cols, echoed, "init")
-        bundle = compile_model(env, lint.parsed.name, simulation, extras, mathml=mathml)
-        provenance = {"omc_version": "1.27.1", "omc_sha256": env.omc_sha256, "msl_version": "4.1.0",
-                      "model_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest()}
-        doc = build_math(bundle, lint.parsed, registry, values=values, overrides=records, provenance=provenance, solver=solver)
+        env = omc_env or prepare_omc_env()
+        extras = _extras(extra_mo_files, allow_pack)
+        source = read_source(path)
+        effective = folder / path.name
+        effective.write_bytes(source.encode("utf-8"))
+        sha = record["model"]["effective_sha256"] = hashlib.sha256(source.encode("utf-8")).hexdigest()
+        options = dict(profile=profile, registry=registry, omc_env=env, extra_mo_files=extras, allow_pack=allow_pack)
+        route = _author(effective, source, overrides, record, strict_trace=strict_trace, mode=None, options=options)
+        simulation = folder / "simulation" / path.name
+        simulation.parent.mkdir()
+        simulation.write_bytes(route["simulation"].encode("utf-8"))
+        cols, values, echoed, _, _ = _native_run(env, registry, [*extras, simulation], route["parsed"].name,
+                                                 folder / "init", 0.0, 0.0, 1, 1e-6, None, route["runtime"], [],
+                                                 stationary=False)
+        _read_back(record["overrides"], cols, echoed, "init")
+        _echo_bounds(route, registry, values)
+        bundle = compile_model(env, route["parsed"].name, route["simulation"], extras, mathml=True) if mathml else route["bundle"]
+        provenance = {"omc_version": "1.27.1", "omc_sha256": env.omc_sha256, "msl_version": "4.1.0", "model_sha256": sha,
+                      "effective_sha256": record["model"]["effective_sha256"]}
+        doc = build_math(bundle, route["parsed"], registry, values=values, overrides=record["overrides"],
+                         provenance=provenance, solver=solver)
     except (_Refused, CacheError) as exc:
-        return {"ok": False, "refusal": getattr(exc, "code", "RF-TOOLCHAIN"), "findings": [{"message": str(exc)}]}
-    return {"ok": True, "refusal": None, "math": doc, "dae_flat_xml": str(bundle.file("_dae_flat.xml")),
+        lint = record["lint"]
+        return {"ok": False, "refusal": getattr(exc, "code", "RF-TOOLCHAIN"), "overrides": record["overrides"],
+                "findings": lint.get("effective_findings") or lint.get("findings") or [{"message": str(exc)}]}
+    return {"ok": True, "refusal": None, "math": doc, "overrides": record["overrides"],
+            "dae_flat_xml": str(bundle.file("_dae_flat.xml")),
             "dae_flat_mathml_xml": str(bundle.file("_dae_flat_mathml.xml")) if mathml else None}
 
 
 def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, intervals=None, rtol=1e-6,
                             min_period=None, overrides=None, mode="simulate", work_dir=None, omc_env=None,
                             registry=None, extra_mo_files=None, strict_trace=True, allow_pack=False,
-                            lesson_fidelity=None, require_review=False, solver=False):
+                            lesson_fidelity=None, require_review=False, solver=False, run_dir=None):
+    """Verify one authored model. `run_dir` (inside the sandbox) pins the run directory; by default a fresh
+    `verified-*` directory is created under `work_dir`."""
     from .equations import build_math, write_math
-    from .lint import lint_file, lint_source, resolved_bounds
     from .registry import eval_expr, load_registry
 
     path = Path(mo_path).resolve()
@@ -257,12 +310,12 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
                    verdict="refused", refusal=None, toolchain={}, model={"file": path.name, "profile": profile},
                    constants_echo={}, overrides=[], lint={}, messages=[], run={}, refinement={},
                    ledger={}, observables={}, answers=[], math=None, review=None)
-    root = Path(work_dir or SANDBOX_ROOT).resolve()
+    root = Path(run_dir or work_dir or SANDBOX_ROOT).resolve()
     invalid_root = not root.is_relative_to(SANDBOX_ROOT.resolve())
     if invalid_root:
-        root = SANDBOX_ROOT
+        root, run_dir = SANDBOX_ROOT, None
     root.mkdir(parents=True, exist_ok=True)
-    folder = Path(tempfile.mkdtemp(prefix="verified-", dir=root))
+    folder = root if run_dir else Path(tempfile.mkdtemp(prefix="verified-", dir=root))
     code, state = "RF-TOOLCHAIN", {}
 
     def emit_math(values=None):
@@ -290,48 +343,22 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         effective = folder / path.name
         effective.write_bytes(source.encode("utf-8"))
         receipt["model"]["sha256"] = receipt["model"]["effective_sha256"] = hashlib.sha256(source.encode("utf-8")).hexdigest()
-        if extra_mo_files is None:
-            extra_mo_files = [PACK_PACKAGE_MO] if allow_pack else []
-        extras = [Path(f).resolve() for f in extra_mo_files]
-        if extras and not allow_pack:
-            raise _Refused("RF-CUSTODY", "Additional Modelica sources require the admitted pack")
+        extras = _extras(extra_mo_files, allow_pack)
         if extras:
             receipt["toolchain"]["pack_sha256"] = tree_hashes(pack_roots(extras))
         options = dict(profile=profile, registry=registry, omc_env=env, extra_mo_files=extras, allow_pack=allow_pack)
         code = "RF-STRUCTURE"
-        lint = lint_file(effective, run_layer_b=True, strict_trace=strict_trace, mode=mode, **options)
-        receipt["lint"] = {"layers": lint.layer_status, "findings": [asdict(f) for f in lint.findings],
-                           "warnings": lint.warnings_classified, "advisories": [asdict(f) for f in lint.advisories]}
-        if not lint.ok:
-            raise _Refused(lint.refusal, "Authored model failed G-lint")
-        parsed = lint.parsed
-        state.update(bundle=lint.bundle, parsed=parsed)
+        route = _author(effective, source, overrides, receipt, strict_trace=strict_trace, mode=mode, options=options)
+        lint, parsed = route["lint"], route["parsed"]
+        state.update(bundle=route["bundle"], parsed=parsed)
         auto_graph, auto_params = _auto(parsed, registry)
         receipt["model"].update({"class": parsed.name, "rows_used": lint.rows_used, "trace": parsed.trace,
                                  "auto_graph": auto_graph, "auto_params": auto_params})
         simulation_file = effective
-        runtime_overrides = {}
         if overrides:
-            revised, simulation, runtime_overrides, records = _override_source(
-                source, overrides, parsed, _changeable(lint.bundle))
-            receipt["overrides"] = records
-            effective.write_bytes(revised.encode("utf-8"))
-            receipt["model"]["effective_sha256"] = hashlib.sha256(revised.encode("utf-8")).hexdigest()
-            variant = lint_file(effective, run_layer_b=False, strict_trace=False, overridden=set(overrides), mode=mode,
-                                **options)
-            # Changeable keys reuse the authored model's compiled bundle (its Layer B); B-04 is re-checked on the echo.
-            receipt["lint"]["effective_layers"] = {**variant.layer_status, "B": lint.layer_status["B"]}
-            if variant.ok and any(r["rebuild"] for r in records):  # structural keys: cold rebuild (Layer B)
-                variant = lint_source(simulation, file_path=str(effective), run_layer_b=True, strict_trace=False,
-                                      overridden=set(overrides), mode=mode, **options)
-                receipt["lint"]["effective_layers"] = variant.layer_status
-                state["bundle"] = variant.bundle
-            if not variant.ok:
-                receipt["lint"]["effective_findings"] = [asdict(x) for x in variant.findings]
-                raise _Refused(variant.refusal, "Effective override model failed G-lint")
             simulation_file = folder / "simulation" / path.name
             simulation_file.parent.mkdir()
-            simulation_file.write_bytes(simulation.encode("utf-8"))
+            simulation_file.write_bytes(route["simulation"].encode("utf-8"))
         code = "RF-TOOLCHAIN"
         emit_math()
         start = float(parsed.experiment.get("StartTime", 0))
@@ -364,15 +391,12 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
             code = "RF-RUNTIME"
             cols, init, echoed, units, run = _native_run(
                 env, registry, [*extras, simulation_file], parsed.name, folder / label,
-                start, stop, count * ratio, rtol / ratio, step / ratio, runtime_overrides, receipt["messages"])
+                start, stop, count * ratio, rtol / ratio, step / ratio, route["runtime"], receipt["messages"])
             receipt["run"][label] = run
             receipt["run"]["termination"] = run["termination"]
             echo = echo or init
             _read_back(receipt["overrides"], cols, echoed, label)
-            if runtime_overrides:  # B-04 on the echoed resolved values (no Layer-B relaunch for changeable keys)
-                violations = resolved_bounds(parsed, registry, init, set(parsed.trace["tags"]))
-                if violations:
-                    raise _Refused("RF-BOUND", "B-04: " + "; ".join(violations))
+            _echo_bounds(route, registry, init)
             code = "RF-LEDGER-ENERGY"
             try:
                 ledgers[label] = evaluate_ledger(parsed, registry, cols, init, profile=profile, evaluator=eval_expr)
