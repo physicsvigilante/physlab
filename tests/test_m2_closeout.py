@@ -7,11 +7,13 @@ OMC 1.27.1 + MSL 4.1.0 sandbox (skipped if omc.exe is absent).
 """
 from __future__ import annotations
 
+import ast
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -21,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 from physlab import omc  # noqa: E402
 from physlab.ledger import evaluate_refinement  # noqa: E402
-from physlab.lint import lint_file, lint_source  # noqa: E402
+from physlab.lint import _Lint, _refs, _tokenize, lint_file, lint_source  # noqa: E402
 from physlab.omc import SANDBOX_ROOT, CacheError  # noqa: E402
 from physlab.receipt import extract_equations, run_verified_simulation  # noqa: E402
 from physlab.registry import DEFAULT_PATH, load_registry  # noqa: E402
@@ -107,6 +109,59 @@ class RuleExpressions(unittest.TestCase):
             self._load_with('{ when = "m == 0", require = "T0fixed == false" }', '{ when = "m == 0", require = "T0fixed =" }')
 
 
+def layer_a_rule_problem(reg, expr):
+    """None if `expr` is a relation that Layer A evaluates to a bool (every name bound to 1.0), else the reason.
+
+    Runs the real Layer-A path (`_tokenize`, `_Lint._py`, `_Lint.val` -> `eval_expr`); `_relation` at load is only a
+    syntax screen (close-out review CA-2)."""
+    stub = types.SimpleNamespace(ex=reg.meta["expr"], reg=reg)
+    stub._py = lambda toks: _Lint._py(stub, toks)
+    stub._media_call = lambda toks: _Lint._media_call(stub, toks)
+    try:
+        toks = _tokenize(expr)
+    except ValueError as exc:
+        return f"Layer A cannot tokenize it: {exc}"
+    names = {path for path, _ in _refs(toks)} - {"true", "false"} - set(reg.meta["expr"]["functions"])
+    value = _Lint.val(stub, expr, dict.fromkeys(names, 1.0))
+    if not isinstance(value, bool):
+        return "Layer A does not evaluate it to a bool"
+
+    def relation(n):
+        return (isinstance(n, ast.Compare) or (isinstance(n, ast.BoolOp) and all(map(relation, n.values)))
+                or (isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not) and relation(n.operand)))
+    return None if relation(ast.parse(stub._py(toks), mode="eval").body) else "an and/or operand is not a relation"
+
+
+class RegistryGuards(unittest.TestCase):
+    """Zero-kernel guards on developer-authored registry data (close-out review CA-2, CA-3)."""
+
+    def test_every_rule_is_a_layer_a_relation(self):
+        for reg in (REG, load_registry(profile="comparator")):
+            for row in reg.classes.values():
+                rules = [*row.get("bounds", {}).values(), *row.get("banned", {}).values(),
+                         *(r[k] for r in row.get("required_if", []) for k in ("when", "require"))]
+                for expr in rules:
+                    with self.subTest(row=row["id"], rule=expr):
+                        self.assertIsNone(layer_a_rule_problem(reg, expr))
+        # The guard discriminates the forms _relation lets through (review CA-2) and accepts Modelica <>.
+        for bad in ("R != 0", "R % 2 == 0", "R in (1, 2)", "sin(R) > 0", "L1 * L2 > pow(M, 2)", "L1 > 0 and M"):
+            with self.subTest(bad=bad):
+                self.assertIsNotNone(layer_a_rule_problem(REG, bad))
+        self.assertIsNone(layer_a_rule_problem(REG, "R <> 0"))
+
+    def test_port_groups_are_disjoint_and_cover_their_family(self):
+        for row in REG.classes.values():
+            groups = row.get("port_groups")
+            if not groups:
+                continue
+            with self.subTest(row=row["id"]):
+                grouped = [p for g in groups for p in g]
+                self.assertEqual(len(grouped), len(set(grouped)), "port_groups overlap")
+                families = {REG.get_connector(p["connector"])["family"] for p in row["ports"] if p["name"] in grouped}
+                family_ports = {p["name"] for p in row["ports"] if REG.get_connector(p["connector"])["family"] in families}
+                self.assertEqual(set(grouped), family_ports, "a port of a grouped family is outside every group")
+
+
 class DatumOrder(unittest.TestCase):
     def test_n1_multi_family_messages_are_hash_seed_independent(self):
         script = r"""
@@ -139,33 +194,51 @@ print([f.message for f in rep.findings if "DATUM-REF" in f.message])
 
 
 class RefinementEventPairing(unittest.TestCase):
+    BASE = [k * 0.1 for k in range(11)]      # base output step 0.1 s
+    FINE = [k * 0.01 for k in range(101)]    # refined output step 0.01 s
+
     @staticmethod
-    def _run(grid, events, jump_at):
-        """Samples of y = (t > jump_at) on `grid`, with each event time duplicated (left, right sample)."""
+    def _run(grid, jumps):
+        """y sampled on `grid` plus every jump time (duplicated as left/right samples); jumps = {time: value after}."""
         t, y = [], []
-        for x in sorted({*grid, *events}):
+        def value(x, right):
+            return next((v for tj, v in sorted(jumps.items(), reverse=True) if (tj <= x if right else tj < x)), 0.0)
+        for x in sorted({*grid, *jumps}):
             t.append(x)
-            y.append(1.0 if x > jump_at else 0.0)
-            if x in events:
+            y.append(value(x, False))
+            if x in jumps:
                 t.append(x)
-                y.append(1.0 if x >= jump_at else 0.0)
+                y.append(value(x, True))
         return {"time": t, "y": y}
 
-    def test_n6_chatter_within_one_base_step_is_one_episode(self):
-        # Ideal-semiconductor chatter: the state toggles at s = 0, where v and i are continuous, so the signal is
-        # settled by the episode's end. Base: one event at 0.5; refined: three within 0.9 us (one base step = 0.1).
-        base = self._run([k * 0.1 for k in range(11)], {0.5}, 0.5)
-        chatter = {0.5, 0.5000004, 0.5000009}
-        refined = self._run([k * 0.01 for k in range(101)], chatter, 0.5000009)
-        rep = evaluate_refinement(base, refined, {"y": "1"}, rtol=1e-6)
-        self.assertTrue(rep["ok"], rep)
+    def _ok(self, base_jumps, refined_jumps):
+        rep = evaluate_refinement(self._run(self.BASE, base_jumps), self._run(self.FINE, refined_jumps), {"y": "1"},
+                                  rtol=1e-6)
+        return rep["ok"], rep
+
+    def test_n6_chatter_is_one_episode(self):
+        # Ideal-semiconductor chatter: the state toggles at s = 0, where v and i are continuous, so the signal settles
+        # by the episode's end. Base: one event at 0.5; refined: three within 0.9 us (window = 1e-5 s here).
+        ok, rep = self._ok({0.5: 1.0}, {0.5: 0.0, 0.5000004: 0.0, 0.5000009: 1.0})
+        self.assertTrue(ok, rep)
         self.assertLess(rep["event_time_dev"], 1e-6)
-        # Controls: a second, separate event (more than one base step later) is still a count mismatch, and an
-        # episode whose timing really differs is still refused.
-        late = self._run([k * 0.01 for k in range(101)], {0.5, 0.75}, 0.5)
-        self.assertFalse(evaluate_refinement(base, late, {"y": "1"}, rtol=1e-6)["ok"])
-        shifted = self._run([k * 0.01 for k in range(101)], {0.5003}, 0.5003)
-        self.assertFalse(evaluate_refinement(base, shifted, {"y": "1"}, rtol=1e-6)["ok"])
+
+    def test_n6_controls_still_refuse(self):
+        # Close-out review CA-1 probes and controls: none of these may be collapsed into a pass. Events that carry
+        # no jump (value unchanged, like a state event at a kink) isolate the event count and timing logic.
+        cases = {
+            "extra earlier event (count mismatch)": {0.25: 0.0, 0.5: 1.0},
+            "later separate event": {0.5: 1.0, 0.75: 2.0},
+            "really shifted event": {0.5003: 1.0},
+            "a2 sub-step pulse before the event": {0.45: 1.0, 0.48: 0.0, 0.5: 1.0},
+            "a4 chained burst over 0.35 s": {0.15: 0.0, 0.24: 0.0, 0.33: 0.0, 0.42: 0.0, 0.5: 1.0},
+            "real jump at the episode's first event": {0.5: 1.0, 0.5000004: 1.0, 0.5000009: 1.0},
+        }
+        for name, refined in cases.items():
+            with self.subTest(case=name):
+                self.assertFalse(self._ok({0.5: 1.0}, refined)[0])
+        with self.subTest(case="a3 two distinct events, first shifted by 20 ms"):
+            self.assertFalse(self._ok({0.45: 0.0, 0.5: 1.0}, {0.47: 0.0, 0.5: 1.0})[0])
 
     @unittest.skipUnless(HAVE_OMC, "pinned OMC sandbox not present")
     def test_n6_e4_in_bound_goff_verifies(self):

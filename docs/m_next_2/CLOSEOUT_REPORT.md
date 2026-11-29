@@ -96,3 +96,31 @@ The helper was written by Opus, so it is labelled a convenience, not independent
 1. **The owner hands the cross-model close-out review to Neon** (`gemini-4-neon`), using `handoff/CLOSEOUT_REVIEW_BRIEF.md`. The brief opens with a model check: if the reviewer is not `gemini-4-neon`, it stops.
 2. **The owner performs the E3/E4 spot-check**, at any time; it is independent of step 1.
 3. **After both:** the M-next-2 milestone close-out record. **Fresh blind qualification (C-09) needs a separate authorization.**
+
+## 6. After the cross-model review (appended; §1–§5 above unchanged)
+- **The review.** `handoff/CLOSEOUT_REVIEW_NEON.md` (`0ccf425`), cross-model as required; the model check verified `antigravity_agsamt` / `gemini-4-neon`.
+  - **Verdict:** **PASS with advisories**, with no blocking finding.
+  - **Witnesses:** every item was re-run, and each was shown to discriminate by mutation (M1 to M7).
+  - **Regression:** 112/112. The independent replay `neon_co` is bit-identical.
+  - **Separate commit:** Neon fixed the `SPEC.md` nit in `f144f71`.
+- **Neon's limit, recorded again.** Neon cannot review its own comparator or oracle files (B-8 (iii)). The owner's E3/E4 spot-check (B-8 (ii)) is still pending.
+
+### 6.1 Evaluation of CA-1 to CA-3 (Opus, on technical merit)
+| Finding | Evaluation | Decision |
+| --- | --- | --- |
+| **CA-1** (N-6). The base-step window, with adjacent-gap chaining, can hide a sub-step pulse (a2), a shifted earlier event (a3) or a chained burst (a4). | **Valid, and the most important.** My N-6 widened what the refinement gate accepts *beyond its own timing resolution*. On long thermal runs the base step can be seconds, so genuinely distinct events would be merged. That is a false-acceptance class, small in practice (0 of 100 replay cases and 0 of 9 R3a cases change) but wrong in principle. | **Fixed in the kernel (+6 LOC).** The window is now `min(base step, max(floors["s"], 10·rtol·duration))`, the gate's own event-time tolerance, never more than one base step. An episode is bounded by its distance from its *first* event, not by chaining. On E4 the window is 6e-6 s, and the AD-1 chatter (1.3e-6 s) still collapses. |
+| **CA-2** (N-5). `_relation` accepts forms Layer A cannot evaluate: `!=`, `%`, `//`, `in`, unknown calls, a non-relational `and` operand. It also rejects valid Modelica `<>`. | **Valid, but the hazard is narrow.** Registry rules are developer-authored data, never user input. The exact closure is to run every shipped rule through the **real Layer-A path**, not to re-implement Layer A inside the loader, which would cost kernel lines and could drift. | **Zero-kernel test guard:** `RegistryGuards.test_every_rule_is_a_layer_a_relation`. All 75 teach and 85 comparator rules pass. The guard rejects each CA-2 reproducer and accepts `<>`. `_relation` stays as a load-time syntax screen. |
+| **CA-3** (A-10b). A future row with partial or overlapping `port_groups` could let a port escape. | **Valid for hypothetical rows only.** The shipped rows list every Pin in disjoint groups. | **Zero-kernel test guard:** `RegistryGuards.test_port_groups_are_disjoint_and_cover_their_family`. |
+| Nit | `spans =list` | Fixed |
+
+**Witnesses** (`tests/test_m2_closeout.py`, now 10 tests):
+- `test_n6_controls_still_refuse` adds Neon's probes a2, a3 and a4. The events in them carry no jump, so the probes isolate the count and timing logic. It also adds the `{0.25, 0.5}` count-mismatch control and the real-jump-at-first-event control.
+- **Against the `fb2fdbe` window, a2, a3 and a4 are all accepted** (test fails). Against the new window, all are refused.
+- The chatter case and E4 at `G_off = 5e-6` still verify.
+
+**Regression after the fix** (`closeout/tests_ca/`):
+- **115/115:** 32, 13, 9, 12, 23, 8, 10, Neon's runner 2, mutants 6.
+- **R2 replay `closeout_ca` against `gateb`:** 100/100 verdicts identical, 95 verified models bit-identical, warnings identical.
+- **Kernel: 3,224 of 3,225.**
+
+**Review need.** The CA-1 change touches kernel code after the review, so the cross-model policy applies. A **targeted Neon re-review** of just this delta is prepared: `handoff/CLOSEOUT_REREVIEW_BRIEF.md`.

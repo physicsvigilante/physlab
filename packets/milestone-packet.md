@@ -280,3 +280,19 @@
     - Brief: [CLOSEOUT_REVIEW_BRIEF.md](../docs/m_next_2/handoff/CLOSEOUT_REVIEW_BRIEF.md). It opens with a model check.
     - Suggested prompt: [CLOSEOUT_REVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/CLOSEOUT_REVIEW_SUGGESTED_PROMPT.md).
     - Target: the commit adding this entry.
+- **rev 20 (2026-11-30): Neon's cross-model close-out review is PASS with advisories. CA-1 is fixed in the kernel, CA-2 and CA-3 are closed by test guards, and a `.physlab_tmp` cleanup is proposed. STOPPING for the owner's handoff of a targeted re-review, and for the owner's cleanup decision.**
+  - **The review** is `handoff/CLOSEOUT_REVIEW_NEON.md` (`0ccf425`, model check `gemini-4-neon`): no blocking finding. Neon also fixed the `SPEC.md` `M ^ 2` nit (`f144f71`).
+  - **CA-1** was valid: the N-6 base-step window could hide distinct events. The window is now the gate's own event-time tolerance (never more than one base step), and an episode is bounded by its first event.
+    - Neon's probes a2, a3 and a4 are now witnesses: accepted by the old window, refused by the new.
+    - E4 at `G_off = 5e-6` still verifies.
+    - **Kernel: 3,224 of 3,225.**
+  - **CA-2 and CA-3** were valid but narrow, because they concern developer-authored registry data. They are closed by zero-kernel guards that run every shipped rule (75 teach and 85 comparator) through the real Layer-A evaluator, and that validate `port_groups`.
+  - **Regression:** 115/115. R2 replay against `gateb`: 100/100 identical.
+  - **Cleanup proposal** (`docs/m_next_2/PHYSLAB_TMP_CLEANUP_PROPOSAL.md`; **nothing deleted**):
+    - 36.2 GiB now. Tier A (about 26.0 GiB of regenerable, unreferenced scratch) is proposed for deletion. Tier B (about 5.1 GiB) is for the owner to judge. Tier P is kept.
+    - **Root cause:** the R1 suites and replays never remove their run roots, adding about 2.3 GiB per regression round. Two non-kernel prevention changes are proposed.
+  - **Handoff:**
+    - Brief: [CLOSEOUT_REREVIEW_BRIEF.md](../docs/m_next_2/handoff/CLOSEOUT_REREVIEW_BRIEF.md).
+    - Suggested prompt: [CLOSEOUT_REREVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/CLOSEOUT_REREVIEW_SUGGESTED_PROMPT.md).
+    - Target: the commit adding this entry.
+  - **Still pending:** the owner's E3/E4 spot-check. **Fresh blind qualification is not authorized.**
