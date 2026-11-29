@@ -256,7 +256,7 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(sorted(r["id"] for r in REG.classes.values() if r["status"] == "pack"), ["W1-P01", "W1-P02"])
         self.assertFalse(any(r["status"] == "comparator" for r in REG.classes.values()))  # teach profile: no Tier C
         self.assertEqual(REG.meta["omc_sha256"], omc.PINNED_OMC_SHA256)
-        self.assertEqual((REG.meta["msl_version"], REG.meta["omc_version"], REG.meta["active_wave"]), ("4.1.0", "1.27.1", 1))
+        self.assertEqual((REG.meta["msl_version"], REG.meta["omc_version"], REG.meta["active_wave"]), ("4.1.0", "1.27.1", 2))  # Slice B (C-05)
         for row in REG.classes.values():
             self.assertTrue({"role", "E", "S", "W_in", "S_in", "W_amb", "W_exp", "D", "U_unacc", "sigma"} <= row["ledger"].keys())
         code = re.sub(r'"[^"\n]*"|#[^\n]*', "", path.read_text(encoding="utf-8"))
@@ -277,7 +277,7 @@ class RegistryTests(unittest.TestCase):
         self.assertTrue(REG_C.is_admitted(FL + "Machines.SweptVolume", "comparator"))
         self.assertFalse(REG.is_admitted(PACK + "PhaseChangeBody"))
         self.assertTrue(REG.is_admitted(PACK + "PhaseChangeBody", allow_pack=True))
-        self.assertFalse(REG.is_admitted("Modelica.Electrical.Analog.Basic.Resistor", "comparator", True))
+        self.assertTrue(REG.is_admitted("Modelica.Electrical.Analog.Basic.Resistor"))  # Slice B: wave-2 R3a row (C-05)
         self.assertFalse(REG.is_admitted(BS + "CombiTimeTable"))
 
     def test_classify_warning(self):

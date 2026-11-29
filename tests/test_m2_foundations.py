@@ -196,7 +196,8 @@ end SignalMix;
         merged = copy.deepcopy(reg)  # without port groups the four-port is one island: one reference suffices
         del merged.classes["Test.FourPort"]["port_groups"]
         self.assertTrue(lint_source(body.format(extra="", conn=""), registry=merged, run_layer_b=False, strict_trace=False).ok)
-        self.assertFalse(any(c.get("reference_required") for c in REG_C.connectors.values()))  # Wave-1 unaffected
+        # Slice B (C-05) sets reference_required on the electrical Pin only; every Wave-1 connector is unaffected.
+        self.assertEqual([c["name"] for c in REG_C.connectors.values() if c.get("reference_required")], ["Pin"])
 
     def test_kernel_never_imports_review(self):
         for name in ("omc.py", "registry.py", "lint.py", "ledger.py", "equations.py", "receipt.py"):

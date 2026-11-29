@@ -28,7 +28,7 @@ msl_version = "4.1.0"
 omc_version = "1.27.1"
 omc_sha256 = "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5"
 msl_archive_sha256 = "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6"
-active_wave = 1
+active_wave = 2   # Slice B (C-05): R3a rows are wave 2; R3b and later stay inactive
 profiles = ["teach", "comparator"]
 max_bytes = 65536
 n_max = 200
@@ -218,6 +218,7 @@ s = 1e-6
 rad = 1e-6
 V = 1e-6
 A = 1e-6
+Ohm = 1e-6
 
 # ------------------------------------------------------------------ connectors
 [[connector]]
@@ -278,16 +279,40 @@ status = "active"
 potential = []
 flow = []
 
-# Inactive Wave-3 seam connectors (data only; zero rule-logic change for scalar-connector domains).
+[[connector]]
+name = "BooleanInput"
+path = "Modelica.Blocks.Interfaces.BooleanInput"
+family = "signal"
+direction = "input"
+signal_type = "Boolean"
+status = "active"
+potential = []
+flow = []
+
+[[connector]]
+name = "BooleanOutput"
+path = "Modelica.Blocks.Interfaces.BooleanOutput"
+family = "signal"
+direction = "output"
+signal_type = "Boolean"
+status = "active"
+potential = []
+flow = []
+
+# Wave-2 (R3a, C-05): electrical pins. reference_required drives DATUM-REF (every galvanic island needs a Ground).
 [[connector]]
 name = "Pin"
 path = "Modelica.Electrical.Analog.Interfaces.Pin"
 family = "electrical"
-status = "inactive"
+status = "active"
+reference_required = true
 potential = ["v"]
 flow = ["i"]
+flow_units = { i = "A" }
 energy_family = "electrical"
 power_in = "integral($.v * $.i)"
+
+# Inactive Wave-3 seam connectors (data only; zero rule-logic change for scalar-connector domains).
 
 [[connector]]
 name = "Rotational.Flange"
@@ -1141,27 +1166,430 @@ U_unacc = "0"
 sigma = "0"
 mass = "0"
 
-# ================================================================== Inactive Wave-3 seam rows (data only)
+# ================================================================== Wave 2: R3a Electrical.Analog (17, C-05)
+# Rows E01-E16 + B08 per [N§4.1]; clauses per [N§4.2]. Every Joule element has useHeatPort = true.
 [[class]]
-path = "Modelica.Electrical.Analog.Basic.Resistor"
-id = "W3-E01"
+path = "Modelica.Electrical.Analog.Basic.Ground"
+id = "W2-E01"
 tier = "E"
-wave = 3
-status = "inactive"
-ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
-mandatory = ["R", "useHeatPort", "alpha", "T_ref"]
-required_values = { useHeatPort = true }
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Basic/Ground.mo", lines = "8-9" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }]
+reference_node = true   # DATUM-REF (C-05)
+traps = ["MissingGround", "FloatingSecondary"]
 [class.ledger]
-role = "transfer"
-D = "$.LossPower"
-sigma = "$.LossPower / $.heatPort.T"
+role = "boundary"
+potential_lock = { var = "$.p.v", target = "0", unit = "V" }
 E = "0"
 S = "0"
 W_in = "0"
 S_in = "0"
 W_amb = "0"
 W_exp = "0"
+D = "0"
 U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Basic.Resistor"
+id = "W2-E02"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Basic/Resistor.mo", lines = "3-19" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["R", "T_ref", "alpha", "useHeatPort"]
+required_values = { useHeatPort = true }
+literal_ok = ["alpha"]
+bounds = { R = "R > 0", T_ref = "T_ref >= 150" }
+bound_waivers = { T_ref = "cryogenic" }
+finite_resistance_ok = true
+traps = ["SelfShortedResistor"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.LossPower"
+U_unacc = "0"
+sigma = "$.LossPower / $.heatPort.T"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Basic.Capacitor"
+id = "W2-E03"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Basic/Capacitor.mo", lines = "3-7" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["C"]
+bounds = { C = "C > 0" }
+init = { vars = ["v"], required = [], alias = {} }   # N§4.2.5: B-07 (W-INIT-UNDER/OVER) is the authority
+traps = ["CapUninit", "EmfCapDoubleInit"]
+[class.ledger]
+role = "storage"
+family = "electrical"
+E = "0.5 * $.C * $.v ** 2"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Basic.Inductor"
+id = "W2-E04"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Basic/Inductor.mo", lines = "3-7" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["L"]
+bounds = { L = "L > 0" }
+init = { vars = ["i"], required = [], alias = {} }
+traps = ["IndUninit"]
+[class.ledger]
+role = "storage"
+family = "electrical"
+E = "0.5 * $.L * $.i ** 2"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Basic.Transformer"
+id = "W2-E05"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Basic/Transformer.mo", lines = "3-19" }
+ports = [{ name = "p1", connector = "Pin", must_connect = true }, { name = "n1", connector = "Pin", must_connect = true },
+         { name = "p2", connector = "Pin", must_connect = true }, { name = "n2", connector = "Pin", must_connect = true }]
+port_groups = [["p1", "n1"], ["p2", "n2"]]   # two galvanic islands (C-02.4)
+self_short_ok = true   # A-10b exemption: n1 and n2 on one common ground is a standard reference idiom
+mandatory = ["L1", "L2", "M"]
+bounds = { L1 = "L1 > 0", L2 = "L2 > 0", M = "L1 * L2 > M ^ 2" }   # A-6(iii): keyed on M; Modelica ^ (B-04 maps it to **)
+init = { vars = ["i1", "i2"], required = [], alias = {} }
+traps = ["TransformerSingularM", "FloatingSecondary"]
+[class.ledger]
+role = "storage"
+family = "electrical"
+E = "0.5 * $.L1 * $.i1 ** 2 + $.M * $.i1 * $.i2 + 0.5 * $.L2 * $.i2 ** 2"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Ideal.IdealTransformer"
+id = "W2-E06"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Ideal/IdealTransformer.mo", lines = "3-22" }
+ports = [{ name = "p1", connector = "Pin", must_connect = true }, { name = "n1", connector = "Pin", must_connect = true },
+         { name = "p2", connector = "Pin", must_connect = true }, { name = "n2", connector = "Pin", must_connect = true }]
+port_groups = [["p1", "n1"], ["p2", "n2"]]
+self_short_ok = true
+mandatory = ["n", "considerMagnetization", "Lm1"]   # Lm1 is inert at considerMagnetization = false, but OMC refuses it unvalued (W-PARAM-START)
+required_values = { considerMagnetization = false }   # N§4.2.6
+bounds = { n = "n > 0", Lm1 = "Lm1 > 0" }
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Basic.TranslationalEMF"
+id = "W2-E07"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Basic/TranslationalEMF.mo", lines = "3-50" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true },
+         { name = "flange", connector = "Flange", must_connect = true },
+         { name = "support", connector = "Flange", must_connect = true, exists_if = "useSupport" }]
+mandatory = ["k", "useSupport"]
+bounds = { k = "k > 0" }
+traps = ["EmfCapDoubleInit"]
+[class.ledger]
+role = "transducer"
+exchange = { from = "electrical", to = "mechanical", expr = "integral($.v * $.i)" }
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Sources.ConstantVoltage"
+id = "W2-E08"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Sources/ConstantVoltage.mo", lines = "3-7" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["V"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.v * $.i)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Sources.ConstantCurrent"
+id = "W2-E09"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Sources/ConstantCurrent.mo", lines = "3-7" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["I"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.v * $.i)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Sources.SineVoltage"
+id = "W2-E10"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Sources/SineVoltage.mo", lines = "3-10" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["V", "f", "phase", "offset", "startTime"]
+literal_ok = ["phase", "offset", "startTime"]
+bounds = { f = "f > 0" }
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.v * $.i)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Sources.StepVoltage"
+id = "W2-E11"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Sources/StepVoltage.mo", lines = "3-5" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["V", "offset", "startTime"]
+literal_ok = ["offset", "startTime"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.v * $.i)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Sources.PulseVoltage"
+id = "W2-E12"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Sources/PulseVoltage.mo", lines = "3-14" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true }]
+mandatory = ["V", "width", "period", "offset", "startTime"]
+optional = ["nperiod"]
+literal_ok = ["width", "nperiod", "offset", "startTime"]
+bounds = { period = "period > 0", width = "width > 0 and width <= 100" }
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = "integral(-$.v * $.i)"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Ideal.IdealClosingSwitch"
+id = "W2-E13"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Ideal/IdealClosingSwitch.mo", lines = "3-11" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true },
+         { name = "control", connector = "BooleanInput", must_connect = true, driven_by_tier = ["B"] },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["Ron", "Goff", "useHeatPort"]
+required_values = { useHeatPort = true }   # N§4.2.2: every Joule loss enters the thermal ledger
+literal_ok = ["Goff"]
+bounds = { Ron = "Ron > 0", Goff = "Goff >= 0 and Goff <= 1e-5" }
+finite_resistance_ok = true   # heatPort.Q_flow = -LossPower is a heat-flow injection, not a clamp
+traps = ["SwitchNoHeatPort", "SwitchZeroRon", "RealToBooleanSignal"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.LossPower"
+U_unacc = "0"
+sigma = "$.LossPower / $.heatPort.T"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Ideal.IdealOpeningSwitch"
+id = "W2-E14"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Ideal/IdealOpeningSwitch.mo", lines = "3-14" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true },
+         { name = "control", connector = "BooleanInput", must_connect = true, driven_by_tier = ["B"] },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["Ron", "Goff", "useHeatPort"]
+required_values = { useHeatPort = true }   # N§4.2.2: every Joule loss enters the thermal ledger
+literal_ok = ["Goff"]
+bounds = { Ron = "Ron > 0", Goff = "Goff >= 0 and Goff <= 1e-5" }
+finite_resistance_ok = true   # heatPort.Q_flow = -LossPower is a heat-flow injection, not a clamp
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.LossPower"
+U_unacc = "0"
+sigma = "$.LossPower / $.heatPort.T"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Ideal.IdealTwoWaySwitch"
+id = "W2-E15"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Ideal/IdealTwoWaySwitch.mo", lines = "3-34" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n1", connector = "Pin", must_connect = true },
+         { name = "n2", connector = "Pin", must_connect = true },
+         { name = "control", connector = "BooleanInput", must_connect = true, driven_by_tier = ["B"] },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["Ron", "Goff", "useHeatPort"]
+required_values = { useHeatPort = true }   # N§4.2.2: every Joule loss enters the thermal ledger
+literal_ok = ["Goff"]
+bounds = { Ron = "Ron > 0", Goff = "Goff >= 0 and Goff <= 1e-5" }
+finite_resistance_ok = true   # heatPort.Q_flow = -LossPower is a heat-flow injection, not a clamp
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.LossPower"
+U_unacc = "0"
+sigma = "$.LossPower / $.heatPort.T"
+
+[[class]]
+path = "Modelica.Electrical.Analog.Ideal.IdealDiode"
+id = "W2-E16"
+tier = "E"
+wave = 2
+status = "active"
+source = { file = "Electrical/Analog/Ideal/IdealDiode.mo", lines = "3-5" }
+ports = [{ name = "p", connector = "Pin", must_connect = true }, { name = "n", connector = "Pin", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "useHeatPort" }]
+mandatory = ["Ron", "Goff", "Vknee", "useHeatPort"]
+required_values = { useHeatPort = true }
+literal_ok = ["Goff", "Vknee"]
+bounds = { Ron = "Ron > 0", Goff = "Goff >= 0 and Goff <= 1e-5", Vknee = "Vknee >= 0" }
+finite_resistance_ok = true
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "$.LossPower"
+U_unacc = "0"
+sigma = "$.LossPower / $.heatPort.T"
+
+[[class]]
+path = "Modelica.Blocks.Sources.BooleanStep"
+id = "W2-B08"
+tier = "B"
+wave = 2
+status = "active"
+source = { file = "Blocks/Sources.mo", lines = "1980-1988" }
+ports = [{ name = "y", connector = "BooleanOutput", must_connect = true }]
+mandatory = ["startTime", "startValue"]
+literal_ok = ["startTime", "startValue"]
+[class.ledger]
+role = "signal"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
 
 # ================================================================== closed-world warning classification (B-06)
 # Matched against each OMC diagnostic body (file-position prefix and "Warning:"/"Error:" stripped).
