@@ -1,3 +1,9 @@
+> **Attribution correction (added by Opus at the owner's direction; the review text below is unchanged).**
+> - **Who wrote this review.** It was written by a **fresh-context Claude Opus 5.5 (`claude-opus-5-5`) session** run by the owner in the *Neon role*. It was **not** written by Neon (`antigravity_agsamt` / `gemini-4-neon`). The review says so itself in §0.1.
+> - **The misattribution.** The original path `GATE_B_REVIEW_NEON.md` and the commit subject of `ee7630f` ("Gate B review (Neon) …") are misattributions; that commit's `Co-Authored-By: Claude Opus 5.5` trailer is accurate. The file is renamed here; history is not rewritten.
+> - **Original text.** The blob is `ee7630f:docs/m_next_2/handoff/GATE_B_REVIEW_NEON.md` = blob `00bba2dbd11dc647b743d09969a869d7e7709f61`. This file equals that blob plus this banner.
+> - **Standing at Gate B.** The review counts for Gate B item 5 **only** under the owner's one-time waiver of the cross-model requirement. The waiver and its limitations are in `CONTRACT_v1.2_ADDENDUM.md` B-8 and `GATE_B_REPORT.md` §7. The general cross-model policy is unchanged (`WORKFLOW.md`).
+
 # Gate-B exact-commit review (Neon role), M-next-2 Slice B (R3a)
 
 - **Commit under review:** `63617aad750cd2d200271bcab5991f336e17101f` (`git rev-parse HEAD` checked before any other action; it matched).

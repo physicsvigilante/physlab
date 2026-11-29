@@ -1,11 +1,12 @@
 # M-next-2 Slice B (R3a): Gate-B precheck report (implementation owner: Opus)
 
-- **Contract:** `CONTRACT.md` (frozen v1, blob `a20640a2…`), `CONTRACT_v1.1_ADDENDUM.md` (reviewed at Gate A), and the new `CONTRACT_v1.2_ADDENDUM.md` (B-1 to B-7 and N-5, pending review).
+- **Contract:** `CONTRACT.md` (frozen v1, blob `a20640a2…`), `CONTRACT_v1.1_ADDENDUM.md` (reviewed at Gate A), and the new `CONTRACT_v1.2_ADDENDUM.md` (B-1 to B-8, N-5 and N-6; reviewed, with B-8 the owner waiver).
 - **Diff base:** the pinned Gate-A head `28cdad1`.
 - **Head:** the commit that adds this report. Its exact SHA is in packet rev 17 and in the handoff prompt.
-- **Status:**
-  - **Gate-B items 1–4 pass on the author's prechecks.**
-  - **Item 5, Neon's fresh-context exact-commit review, is pending.** It is owner-initiated; see `handoff/GATE_B_REVIEW_BRIEF.md`.
+- **Status (updated after review; see §7):**
+  - **Gate B PASSED at `63617aa`.**
+  - Items 1–4 passed on the author's prechecks and were independently re-run.
+  - Item 5 is a fresh-context exact-commit review: **PASS with advisories**. It was written by Claude Opus 5.5, not cross-model, and counts **under the owner's one-time waiver** (`CONTRACT_v1.2_ADDENDUM.md` B-8).
 - **C-05 zero-Python hypothesis: CONFIRMED** (no edit to `physlab/*.py`).
 
 ## 1. Gate-B precheck results
@@ -15,7 +16,7 @@
 | 2 | Independent oracle accuracy | **PASS.** All 9 cases (E0a, E0b, E0c, E1–E5, E5b) give `verified` under `run_verified_simulation`. That covers G-lint, 10× refinement, every expected first-law closure (electrical, thermal, mechanical, combined), momentum and the second law. All 9 match Neon's independent oracles within `a_z + 2e-4·S_z`. **The worst case is E0c `v_cap`, at 0.78% of its limit**, and every other case is below 0.06% (§2). | `OraclesR3a.test_cases_match_independent_oracles`; Neon's `test_r3a_oracles` |
 | 3 | Traps and the EMF sign witness | **PASS.** All 11 traps refuse with the expected C-06 primary refusal and rule. Both `FloatingSecondary` and `MissingGround` give `RF-DATUM/A-09`. The `TranslationalEMF` sign chain is exposed in `physlab-math/1`, with `emf.f = (∓)emf.k·i`, `emf.k·emf.vel = v`, and the `f_elec` alias chain `emf.fElectrical → emf.f` (sign −1) next to its convention. | `TrapsR3a`, `OraclesR3a.test_emf_sign_chain_in_math` |
 | 4 | Combined suite and budget | **PASS.** Each suite is green: `test_lint_and_registry` 32/32, `test_r1a_qualification` 13/13, `test_r1b1_phase_change` 9/9, `test_r1b2_ideal_gas` 12/12, `test_m2_foundations` 23/23, `test_r3a_electrical` 8/8, Neon's `test_r3a_oracles` 2/2 (9 cases and 11 traps), and `test_r2_mutants` 6/6 under simheat-use. The R2 archive replay shows no Wave-1 change (§3). The kernel is **3,193 LOC (A-4 ceiling 3,200), unchanged.** The pack is 79 (cap 300). Protected checkouts and the escrow are untouched (§5). | `gate_b/tests/*.log`, `gate_b/replay_*` |
-| 5 | Neon exact-commit review | **PENDING:** an owner-initiated handoff. | `handoff/GATE_B_REVIEW_BRIEF.md` |
+| 5 | Exact-commit review | **PASS with advisories** (fresh-context Claude Opus 5.5 in the Neon role; counted under the waiver B-8; see §7) | `handoff/GATE_B_REVIEW_FRESH_OPUS.md` (`ee7630f`) |
 
 **Row coverage beyond the oracle cases** (`RowSmokeR3a`): every one of the 17 rows is admitted, lints and simulates `verified` with its electrical, thermal and combined first law closed. Rows that no oracle case uses are covered by three controls:
 - `SmokeIdealTransformer` covers IdealTransformer, StepVoltage and IdealOpeningSwitch.
@@ -109,3 +110,47 @@ git diff --name-only 28cdad1 HEAD -- "physlab/*.py"
 ```
 
 The logs in `gate_b/tests/` come from a run on `5ea5ffe`, with this head's single test addition (`SmokeEmfSupport`) present in the working tree. `test_r3a_electrical` 8/8 includes that addition.
+
+## 7. Gate-B closure (after the review; appended, §1–§6 above unchanged except the status lines)
+- **The review.** `handoff/GATE_B_REVIEW_FRESH_OPUS.md` was committed as `ee7630f` under the misattributed name `GATE_B_REVIEW_NEON.md`.
+  - **Who wrote it:** a fresh-context, brief-only **Claude Opus 5.5** session in the Neon role. It disclosed this in its own §0.1.
+  - **What it re-ran:** every witness, in a clean clone.
+  - **What it showed discriminates:** each area, by mutation. This covered 10 registry mutations, a kernel mutation, 54 lint probes, oracle-side perturbations and EMF polarity swaps.
+  - **Its own closed forms:** E0a, E0b, E0c, E1 and E2.
+  - **Verdict:** **PASS with advisories**, with no blocking finding.
+- **The owner's decision.** It is **B-8**, a one-time waiver of the cross-model condition for Gate B only. Its limitations are in `CONTRACT_v1.2_ADDENDUM.md` B-8. The general cross-model policy is unchanged (`WORKFLOW.md`).
+- **The attribution correction.** The file was renamed, with a banner, and its body is verbatim (`ee7630f` blob `00bba2d…`). Git history is not rewritten.
+- **Gate B: PASSED at `63617aad750cd2d200271bcab5991f336e17101f`**, the pinned Gate-B head.
+  - The C-05 zero-Python hypothesis is **CONFIRMED** (`git diff --name-only 28cdad1 63617aa -- 'physlab/*.py'` is empty).
+  - Commits after `63617aa` are records only (docs, the packet, and the review rename). They do not change any reviewed file under `physlab/`, `benchmarks/` or `tests/`.
+
+### 7.1 Evaluation of the review's findings (Opus, on technical merit)
+| Item | Review says | My evaluation | Disposition |
+| --- | --- | --- | --- |
+| AD-1 | Refinement event pairing breaks under diode chatter; E4 with in-bound `G_off = 5e-6` gives a false `RF-REFINEMENT` | **Valid; reproduced independently.** As a runtime override, `5e-6` gives `event_time_dev = 0.2008 s` and `max_rel_dev = 0.767`; `1e-5` gives `verified`. It fails closed, but it would depress C-09 pass rates on switched circuits. | **N-6**, a close-out item (Python) |
+| AD-2 | N-5 reproduced; add a test-only guard | Valid and cheap | Close-out: kernel fix plus a permanent registry guard test |
+| AD-3 | The B-5 cost is real (`p1`–`n1` lints clean) | Valid; it is the cost I disclosed, now reproduced | Close-out: port-group-scoped `A-10b`, then remove `self_short_ok` from the transformer rows |
+| AD-4 | The EMF witness shows the convention, not model polarity | Correct, and by design. Polarity is discriminated by the oracle (E3, E5) and by G-review. | Close-out: a docstring note in `test_emf_sign_chain_in_math`; no logic change |
+| AD-5 | `SPEC.md:568` still has `M ** 2` | Valid nit | Neon's file: a one-line fix in the close-out |
+| AD-6 | `nperiod` was undisclosed | Valid | Recorded as B-6(f) (done) |
+| AD-7 | MAX_PATH blocks deep clean clones | Valid | Future briefs name a short clean-clone path (for example `.physlab_tmp/ngb`) |
+| AD-8 | A bare clone lacks the untracked R2 corpus and escrow | Valid. The reproduce line needs the roots. | Future reproduce commands name `PHYSLAB_CORPUS_ROOT` and the escrow root. A C-07 wording note goes in the close-out record |
+| B-3 option | `Lm1` in `literal_ok` would reduce friction | Sound, and data only (the value is inert) | Optional close-out data item |
+| Spot-check | C-09 human spot-check of E3 and E4 (a common-mode `SPEC.md` error is undetectable) | **I concur.** It is the one residual risk that neither the blind protocol nor a same-family review can close (B-8 (ii)). | **Owner decision** |
+
+### 7.2 The proposed M-next-2 close-out (not started)
+| Area | Items | Estimated net kernel LOC |
+| --- | --- | --- |
+| Kernel (Python) | N-1 (sort the DATUM-REF set), N-2 (`read_init_xml_values` inside the guard), N-3 (`extract_equations` `work_dir` containment), N-5 (fail-closed bound validation), N-6 (event-tolerant refinement pairing), port-group `A-10b` | about **+10 to +22** (N-1 ≈ 0, N-2 ≈ +1, N-3 ≈ +2, N-5 ≈ +4, N-6 ≈ +6, A-10b ≈ +3) |
+| Data | Drop `self_short_ok` from the transformers once `A-10b` is port-group-scoped; optionally add `Lm1` to `literal_ok` | 0 |
+| Tests | A witness per fix: E4 at `G_off = 5e-6` is `verified`; a transformer `p1`–`n1` short is refused while `n1`–`n2` on a shared ground passes; a malformed bound fails closed; the N-1 to N-3 witnesses; the registry guard | n/a |
+| Neon | AD-5 (`SPEC.md`) | n/a |
+| Review | A **cross-model** exact-commit review by Neon (`gemini-4-neon`), opening with the model check | n/a |
+
+- **Budget.** The kernel is 3,193 against the 3,200 ceiling (A-4), so there are 7 lines of headroom. **The close-out does not fit without either a ceiling decision or offsetting changes.** The owner has said that line-count compression is not wanted.
+- **Regression requirement.** All 9 R3a oracle cases, the 11 traps and the full suite must stay green. The R2 replay must stay identical, except for intended effects of N-6, which must be listed case by case.
+
+### 7.3 Owner decisions needed (Opus stops here)
+1. **Close-out scope and kernel ceiling.** Opus recommends the full §7.2 scope with a **close-out ceiling of 3,225 LOC**. Alternatives: a subset, for example N-5 and N-6 first, or holding the ceiling at 3,200 with offsets.
+2. **The C-09 human spot-check of E3 and E4.** Recommended. On request, Opus can prepare a spot-check aid (scenario, expected energy partition and key observables) that does not depend on reading the oracle code.
+3. **Order relative to C-09.** Opus recommends the close-out **before** any fresh blind qualification, because N-6 affects switched-circuit pass rates. **Fresh blind qualification has not started and will not start without your authorization.**

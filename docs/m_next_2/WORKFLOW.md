@@ -39,6 +39,14 @@ This record changes **how** work moves between the two participants. It does **n
    A recipient that cannot comply reports that instead of proceeding.
 6. **The receiving agent commits its return under its declared write scope** (contract C-01), or leaves it uncommitted for the owner to commit, as the brief instructs. The next step starts only on the owner's instruction.
 
+## Review independence and attribution (added 2026-11-29, after Gate B)
+- **The general policy is unchanged.** Every independent review (gate, close-out, qualification) is cross-model, non-author, brief-only and fresh-context, as Framework v0.2 and contract C-01/C-07 require. Opus's work is reviewed by Neon (`gemini-4-neon`).
+- **Waivers are per decision.** Any departure needs an explicit owner decision naming the gate, with its limitations recorded in the contract addendum. The only waiver so far is **Gate B of M-next-2** (`CONTRACT_v1.2_ADDENDUM.md` B-8): the review was by a fresh-context Claude Opus 5.5 session in the Neon role.
+- **Attribution rule.**
+  - A return file and its commit subject name the model that **actually ran** the task, for example `GATE_B_REVIEW_FRESH_OPUS.md`, not only the role.
+  - Every review brief opens with a **model check**: the reviewer states its actual provider instance and model at the top of its return. If those differ from the brief's recipient, it stops and tells the owner before reviewing.
+- **Correction on record.** `ee7630f` ("Gate B review (Neon) …") was written by Claude Opus 5.5, as its own §0.1 and its `Co-Authored-By` trailer show. The file was renamed `handoff/GATE_B_REVIEW_FRESH_OPUS.md`, with an attribution banner; its body is verbatim.
+
 ## Mapping onto the contract (no technical change)
 | Contract step | Who starts it | Transport |
 | --- | --- | --- |

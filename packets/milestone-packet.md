@@ -239,3 +239,19 @@
     - Brief: [GATE_B_REVIEW_BRIEF.md](../docs/m_next_2/handoff/GATE_B_REVIEW_BRIEF.md).
     - Suggested prompt: [GATE_B_REVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/GATE_B_REVIEW_SUGGESTED_PROMPT.md).
     - Target: the commit adding this entry.
+- **rev 18 (2026-11-29): Gate B PASSED at `63617aa`, under a one-time owner waiver of the cross-model review requirement. The zero-Python hypothesis is CONFIRMED. STOPPING for owner decisions on the M-next-2 close-out.**
+  - **The Gate-B review** (`ee7630f`) returned **PASS with advisories**, with no blocking finding. It was run by a fresh-context **Claude Opus 5.5** session in the Neon role, not by `gemini-4-neon`.
+  - **Attribution corrected:** the file is now `handoff/GATE_B_REVIEW_FRESH_OPUS.md`, with a banner and a verbatim body. History is not rewritten.
+  - **The owner's one-time waiver** for Gate B is recorded with its limitations in `CONTRACT_v1.2_ADDENDUM.md` B-8. The general cross-model policy is reaffirmed in `WORKFLOW.md`, together with a new attribution rule and a model check for every review brief.
+  - **Review findings** were evaluated in `GATE_B_REPORT.md` §7:
+    - AD-1 was reproduced independently and becomes **N-6** (diode-chatter event pairing gives a false `RF-REFINEMENT`; it fails closed);
+    - AD-2 and AD-3 go to the close-out (N-5 guard, port-group `A-10b`);
+    - AD-6 is recorded as B-6(f);
+    - B-4 and B-5 are amended.
+  - **Pinned Gate-B head:** `63617aad750cd2d200271bcab5991f336e17101f`.
+  - **Owner decisions pending** (`GATE_B_REPORT.md` §7.3):
+    1. close-out scope and kernel ceiling; Opus recommends the full scope at 3,225 LOC;
+    2. the C-09 human spot-check of E3 and E4 (recommended);
+    3. close-out before C-09 (recommended).
+
+    **Fresh blind qualification is not authorized and has not started.**
