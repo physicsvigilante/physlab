@@ -62,7 +62,8 @@ def run_case(case, tag):
     kw = dict(extra_mo_files=[PACK], allow_pack=True) if case["pack"] else {}
     rec = run_verified_simulation(Path(case["path"]), profile=case["profile"], work_dir=work, registry=reg, **kw)
     wall = time.perf_counter() - t0
-    warnings = [f for f in rec.get("lint", {}).get("findings", []) if f.get("severity") == "warning"]
+    lint = rec.get("lint", {})
+    warnings = lint.get("advisories", [f for f in lint.get("findings", []) if f.get("severity") == "warning"])
     return case["id"], {"verdict": rec["verdict"], "verdict_physical": rec["verdict_physical"],
                         "refusal": rec["refusal"], "wall_s": wall,
                         "ledger": _leaves(rec.get("ledger", {})), "observables": _leaves(rec.get("observables", {})),

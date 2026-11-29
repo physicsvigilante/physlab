@@ -1,0 +1,12 @@
+{
+ "cases": 6,
+ "omc_wall_old_s": 94.42989870000383,
+ "omc_wall_new_s": 19.026060800002597,
+ "omc_launches_old": 36,
+ "omc_launches_new": 6,
+ "total_wall_old_s": 125.75732370000333,
+ "total_wall_new_s": 33.38147880000179,
+ "verdicts_equal": true,
+ "omc_wall_cut": 0.7985165603063193,
+ "total_wall_cut": 0.7345563835340995
+}

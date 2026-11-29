@@ -1,0 +1,509 @@
+{
+ "tolerance_rel": 1e-12,
+ "cases": 100,
+ "calls": 200,
+ "max_rel": 0.0,
+ "nonidentical": [],
+ "report": {
+  "R1__r1a__w1_compose__B1_DampedThermal.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B2_AdiabaticPiston.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B2_FiniteWallForced.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B2_FiniteWallFreeMotion.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B2_IsothermalPiston.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B3_DrainingTankFHF.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B3_DrainingTankFluidComparator.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1a__w1_compose__B3_HeatedPipeFHF.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__Gas_AdiabaticPiston.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__Gas_FiniteWallForced.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__Gas_IsothermalPiston.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__I416_RigidBulb.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__I425_MasslessDivider.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__MB1_TwoRigidBulbs.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__MB2_GasPhaseChange.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__MB2_GasPhaseChange_Isobaric.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__MB4_ClampedWallForced.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__MB4_UTube.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__MovingHousing.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__SteppedPiston.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__ThreeChambers_left.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__ThreeChambers_middle.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__X3_GasHydraulic.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__ideal_gas__X4_HeatedSupplyDrain.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__phase_change__M0_MSLCapacitorCycle.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__phase_change__P1_PrescribedCycle.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__phase_change__P2_TwoStoreLinks.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__phase_change__P3_ThresholdApproach.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R1__r1b__phase_change__X1_DamperIntoPhaseChange.mo": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F1__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F1__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F1__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F1__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F2__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F2__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F2__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F2__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F3__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F3__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F3__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F3__rev__rep1__att2": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F3__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F3__rev__rep2__att2": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F4__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F4__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F4__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__F4__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H1__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H1__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H1__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H1__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H2__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H2__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H2__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H2__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H3__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H3__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H3__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H3__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H4__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H4__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H4__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__H4__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T1__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T1__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T1__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T1__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T2__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T2__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T2__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T2__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T3__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T3__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T3__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T3__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T4__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T4__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T4__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__T4__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__U1__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__U2__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__U3__base__rep1__att2": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X1__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X1__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X1__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X1__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X2__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X2__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X2__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X2__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X3__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X3__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X3__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X3__rev__rep1__att2": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X3__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X3__rev__rep2__att2": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X4__base__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X4__base__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X4__rev__rep1__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  },
+  "R2__X4__rev__rep2__att1": {
+   "calls": 2,
+   "max_rel": 0.0,
+   "problems": []
+  }
+ }
+}

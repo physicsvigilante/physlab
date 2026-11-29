@@ -12,10 +12,10 @@ model IdealGasCylinder "Sealed ideal gas with two moving translational boundarie
   parameter Modelica.Units.SI.Position s_0;
   parameter Integer e "Positive when increasing separation expands the gas";
   parameter Modelica.Units.SI.AbsolutePressure p_amb;
-  parameter Modelica.Units.SI.Volume V_min;
-  parameter Modelica.Units.SI.Volume V_max;
-  parameter Modelica.Units.SI.Temperature T_min;
-  parameter Modelica.Units.SI.Temperature T_max;
+  parameter Modelica.Units.SI.Volume V_min = 1e-9;
+  parameter Modelica.Units.SI.Volume V_max = 1e6;
+  parameter Modelica.Units.SI.Temperature T_min = 1.0;
+  parameter Modelica.Units.SI.Temperature T_max = 1e4;
 
   Modelica.Units.SI.Position u;
   Modelica.Units.SI.Volume V;

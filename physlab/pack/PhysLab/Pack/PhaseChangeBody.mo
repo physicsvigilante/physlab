@@ -6,8 +6,8 @@ model PhaseChangeBody
   parameter Modelica.Units.SI.SpecificHeatCapacity c_s "Solid specific heat capacity";
   parameter Modelica.Units.SI.SpecificHeatCapacity c_l "Liquid specific heat capacity";
   parameter Modelica.Units.SI.Temperature T_m "Transition temperature";
-  parameter Modelica.Units.SI.Temperature T_min "Lowest admissible temperature";
-  parameter Modelica.Units.SI.Temperature T_max "Highest admissible temperature";
+  parameter Modelica.Units.SI.Temperature T_min = 1.0 "Lowest admissible temperature";
+  parameter Modelica.Units.SI.Temperature T_max = 1e4 "Highest admissible temperature";
   final parameter Modelica.Units.SI.HeatCapacity C_s = m*c_s "Solid heat capacity";
   final parameter Modelica.Units.SI.HeatCapacity C_l = m*c_l "Liquid heat capacity";
   final parameter Modelica.Units.SI.Energy J = m*L "Latent inventory of the plateau";

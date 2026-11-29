@@ -78,7 +78,7 @@ def registry_for_tests():
     if MERGED:
         from physlab.registry import load_registry
 
-        return load_registry()
+        return load_registry(profile="comparator")  # M-next-2 C-02.6 (RC-4c): Tier C lives in comparator.toml
     return FixtureRegistry()
 
 
@@ -457,9 +457,7 @@ end LatentNode;
             ("T23", "B3_HeatedPipeFHF", "final tapT=1.0", "tapT=1.0", "RF-MODIFIER-BANNED"),
             ("A-12b", "B2_AdiabaticPiston", 'value=120000.0, unit="Pa"', 'value=120000.0, unit="kPa"', "RF-TRACE"),
             ("cutoff", "B3_DrainingTankFHF", "h_cut = 0.25;", "h_cut = 0;", "RF-BOUND"),
-            ("G-trace", "B1_DampedThermal", 'ground.flange", "spring.flange_a',
-             'ground.flange", "body.flange_a', "RF-TRACE"),
-        ]
+        ]  # M-next-2 C-02.5 [RC-v1-1]: the G-trace mutant is retired with verify_g_trace
         for trap, model, old, new, refusal in mutants:
             source = (FIXTURES / f"{model}.mo").read_text()
             profile = "comparator" if model.startswith("B2") else "teach"

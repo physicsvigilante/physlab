@@ -139,3 +139,42 @@
       The technical scope is unchanged.
     - **Mandate.** Implement **Slice A** (C-02, C-03, C-04) and its prechecks (C-07 Gate A items 1–8), prepare the independent Gate-A review brief for Neon (C-07 item 9), then **stop for the owner's handoff**. **Slice B must not start.**
   - **Gate-A baseline.** Before any Slice A code change, the Track-1 replay witness `scripts/m2_replay.py` ran the unmodified code at `9adb89b`, from a frozen worktree, over every R1 benchmark (29) and every archived R2 R-mo submission (71). This records the identical-ledger and identical-observable reference for C-02.3 and C-07 item 3.
+- **rev 13 (2026-11-29): M-next-2 Slice A implemented; Gate-A prechecks (items 1–8) pass; STOPPING for the owner's handoff to Neon (item 9).**
+  - **Implementation (Opus, contract C-02/C-03/C-04):**
+    - the compile-once content-addressed bundle cache;
+    - the P0 fixes;
+    - role/connector ledger dispatch;
+    - `DATUM-REF`;
+    - OD-8 slimming with replacement rules, plus mutant re-targeting;
+    - pack defaults and `comparator.toml`;
+    - StopTime `A-13b`;
+    - `explain`;
+    - G-eq `physlab-math/1` (`equations.py`, `math.json` with a native-XML copy per run, and `physlab equations`);
+    - receipt `physlab-receipt/2`;
+    - G-review (`review.py` outside the kernel, `attach_review`, `--require-review`).
+
+    The report is [docs/m_next_2/GATE_A_REPORT.md](../docs/m_next_2/GATE_A_REPORT.md).
+  - **Gate-A prechecks (author):**
+    - **R1 suites:** 32/32, 13/13, 9/9 and 12/12.
+    - **Mutants:** 41 of 41 deterministic, M6-1 as the Verdict-2 witness, 10 of 10 controls; `test_r2_mutants` 6/6.
+    - **Track-1 replay:** 100 models; 95 of 95 verified-both are identical (max relative difference 0.0); the only new refusal is `T3/rev/rep2/att1` (`A-13b`); 0 false positives.
+    - **C-02.3 ledger identity:** 200 of 200 calls bit-identical on recorded inputs.
+    - **Compile-once:** bit-identical across 8 cases; a changeable perturbation makes 0 OMC launches.
+    - **Speed:** OMC wall time −79.9%.
+    - **G-eq:** schema-valid and XML-consistent on 34 models; the F3 `±donor.f` sign is exposed.
+    - **G-review:** binding witnesses pass.
+    - **Gate-A witness suite:** `tests/test_m2_foundations.py` 16/16.
+  - **Contract v1.1 addendum (pending review):** [docs/m_next_2/CONTRACT_v1.1_ADDENDUM.md](../docs/m_next_2/CONTRACT_v1.1_ADDENDUM.md).
+    - A-1: R1 pack-default test edit.
+    - A-2: `self_short_ok` on IdealGasCylinder (the rigid-bulb idiom).
+    - A-3: `unit=` is valid only on Real-typed parameters (OMC `final unit`).
+    - **A-4: kernel LOC is 3,158, over the 2,850 ceiling. Open owner decision.**
+    - A-5: the R2 tests need the simheat-use interpreter.
+    - A-6: B-04 echo coverage.
+    - A-7: `CoefficientOfHeatTransfer` stays unmapped, so H3 has no false positive.
+  - **Handoff (human-directed workflow):**
+    - brief: [docs/m_next_2/handoff/GATE_A_REVIEW_BRIEF.md](../docs/m_next_2/handoff/GATE_A_REVIEW_BRIEF.md);
+    - suggested prompt: [docs/m_next_2/handoff/GATE_A_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/GATE_A_SUGGESTED_PROMPT.md);
+    - target: the commit that adds this entry, whose exact SHA the owner receives in the handoff message.
+
+    **Slice B has not started.**

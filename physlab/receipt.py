@@ -6,18 +6,22 @@ import json
 import math
 import platform
 import re
-import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import asdict
 from pathlib import Path
 
 from .ledger import evaluate_ledger, evaluate_observables, evaluate_refinement, event_split_indices
-from .omc import PINNED_OMC_SHA256, SANDBOX_ROOT, msl_preamble, prepare_omc_env, read_csv_columns, run_mos, sha256_file
+from .omc import (PACK_PACKAGE_MO, PINNED_OMC_SHA256, SANDBOX_ROOT, CacheError, compile_model, pack_roots,
+                  prepare_omc_env, read_csv_columns, read_source, run_bundle, sha256_file, tree_hashes)
 
 MSL_ARCHIVE_SHA256 = "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6"
-_PARAMETER = re.compile(r"(?m)^(\s*)(final\s+)?parameter\s+([\w.]+)\s+(\w+)\s*=\s*([^;]+);")
+SCHEMA = "physlab-receipt/2"
+KERNEL = ("omc.py", "registry.py", "lint.py", "ledger.py", "equations.py", "receipt.py", "cli.py")
+_PARAMETER = re.compile(r'(?m)^(\s*)(final\s+)?parameter\s+([\w.]+)\s+(\w+)\s*(?:\((?:"[^"]*"|[^()"])*\))?\s*=\s*([^;]+);')
 _NAME = re.compile(r"[A-Za-z_]\w*(?:\.\w+|\[\d+\])*\Z")
+_OVERRIDE_REFUSED = re.compile(r"(?im)^.*(?:override.*(?:not found|ignored|not changeable)|not found.*override"
+                               r"|not possible to override).*$")
 
 
 def canonical_json(receipt):
@@ -46,20 +50,21 @@ class _Refused(ValueError):
         self.code = code
 
 
-def _override_source(source, overrides, parsed, registry):
+def _changeable(bundle):
+    """isValueChangeable per parameter from the compiled _init.xml (compiler truth for runtime -override)."""
+    return {sv.attrib["name"]: sv.attrib.get("isValueChangeable") == "true"
+            for sv in ET.parse(bundle.file("_init.xml")).findall(".//ScalarVariable")}
+
+
+def _override_source(source, overrides, parsed, changeable):
+    """Effective source (every override bound) and simulation source (only non-changeable keys rebuilt)."""
     declarations = {m[4]: m for m in _PARAMETER.finditer(source)}
-    components = parsed.components.values() if isinstance(parsed.components, dict) else parsed.components
     runtime, records, edits = {}, [], []
     for key, value in sorted(overrides.items()):
         match = declarations.get(key)
         if not match or match[2] or match[3] in {"Boolean", "Integer"} or type(value) not in (int, float) or not math.isfinite(value):
             raise _Refused("RF-TOOLCHAIN", f"Override requires a finite, non-final scalar Real parameter: {key}")
-        token = re.compile(rf"\b{re.escape(key)}\b")
-        refs = [(c, mod) for c in components for mod, expr in c.modifiers.items() if token.search(str(expr))]
-        direct = bool(refs) and all(mod in registry.get_class(c.type_path).get("overridable", [])
-                                    for c, mod in refs)
-        dependent = any(other != key and token.search(decl[5]) for other, decl in declarations.items())
-        rebuild = not direct or dependent or abs(value) <= 1e-16
+        rebuild = not changeable.get(key, False)
         if not rebuild:
             runtime[key] = value
         records.append({"param": key, "requested": value, "read_back": None, "rebuild": rebuild})
@@ -85,33 +90,24 @@ def _warnings(registry, diagnostics, messages):
             raise _Refused(classification.get("refusal") or "RF-WARNING", line.strip())
 
 
-def _native_run(env, registry, files, model, folder, start, stop, count, rtol, max_step, overrides, messages):
-    script = msl_preamble(env.msl_dir)
-    for file in files:
-        script += f"if not loadFile({json.dumps(file.as_posix())}, uses=false) then print(getErrorString()); exit(1); end if;\n"
-    script += (f'buildModel({model}, startTime={start!r}, stopTime={stop!r}, numberOfIntervals={count}, '
-               f'tolerance={rtol!r}, method="dassl", outputFormat="csv");\nprint(getErrorString());\n')
-    proc, _ = run_mos(env, script, folder)
-    diagnostics = proc.stdout + "\n" + proc.stderr
+def _native_run(env, registry, files, model, folder, start, stop, count, rtol, max_step, overrides, messages,
+                stationary=True):
+    """Compile once (content-addressed bundle) and run the cached executable on one grid."""
+    *extras, source_file = files
+    try:
+        bundle = compile_model(env, model, read_source(source_file), extras)
+    except CacheError as exc:
+        raise _Refused("RF-TOOLCHAIN", str(exc)) from exc
+    diagnostics = bundle.build_output
     _warnings(registry, diagnostics, messages)
-    exe = folder / f"{model}.exe"
-    xml = folder / f"{model}_init.xml"
-    if proc.returncode or "Error:" in diagnostics or not exe.is_file() or not xml.is_file():
+    if not bundle.built or "Error:" in diagnostics:
         raise _Refused("RF-FLAT", diagnostics.strip())
-    items = {v.attrib["name"]: v for v in ET.parse(xml).findall(".//ScalarVariable")}
+    items = {v.attrib["name"]: v for v in ET.parse(bundle.file("_init.xml")).findall(".//ScalarVariable")}
     parameters = [k for k, v in items.items() if v.attrib.get("variability") in {"parameter", "constant"}
                   and v.find("Real") is not None and _NAME.fullmatch(k)]
-    csv_path = folder / f"{model}_res.csv"
-    args = [str(exe), "-emit_protected", f"-r={csv_path.name}"]
-    if max_step:
-        args.append(f"-maxStepSize={max_step!r}")
-    if overrides:
-        args.append("-override=" + ",".join(f"{k}={v!r}" for k, v in sorted(overrides.items())))
-    if parameters:
-        args.append("-output=" + ",".join(parameters))
-    proc = subprocess.run(args, env=env.env, cwd=folder, capture_output=True, text=True, timeout=180)
+    proc, _, csv_path = run_bundle(env, bundle, folder, start, stop, count, rtol, max_step, overrides, parameters)
     log = proc.stdout + "\n" + proc.stderr
-    override_warning = re.search(r"(?im)^.*(?:override.*(?:not found|ignored|not changeable)|not found.*override).*$", log)
+    override_warning = _OVERRIDE_REFUSED.search(log)
     if override_warning:
         raise _Refused("RF-TOOLCHAIN", override_warning[0])
     if (proc.returncode or not csv_path.is_file() or "The simulation finished successfully." not in log
@@ -156,7 +152,7 @@ def _native_run(env, registry, files, model, folder, start, stop, count, rtol, m
     units = {key: (node.find("Real").attrib.get("unit", "1"))
              for key, node in items.items() if node.find("Real") is not None
              and node.attrib.get("classType") == "rSta" and key in cols}
-    if start == stop and any(
+    if stationary and start == stop and any(
         abs(cols.get(f"der({key})", [values.get(f"der({key})", math.inf)])[0]) > 1e-7
         for key in units
     ):
@@ -167,29 +163,115 @@ def _native_run(env, registry, files, model, folder, start, stop, count, rtol, m
     return cols, values, echoed, units, meta
 
 
+def _auto(parsed, registry):
+    """OD-8: the authored graph and SI parameter table, derived deterministically (no authoring burden)."""
+    si = registry.meta.get("si_types", {})
+    value = lambda v: v if isinstance(v, (bool, str)) or (isinstance(v, (int, float)) and math.isfinite(v)) else None
+    unit = lambda p: p["mods"].get("unit", "").strip('"') or si.get(p["type"].removeprefix("Modelica.Units.SI."))
+    return ({"components": {n: c.type_path for n, c in parsed.components.items()},
+             "connections": [list(pair) for pair in parsed.connections]},
+            {n: {"type": p["type"], "binding": p["binding"], "final": p["final"], "unit": unit(p),
+                 "value": value(parsed.param_values.get(n))} for n, p in parsed.parameters.items()})
+
+
+def attach_review(receipt, record):
+    """Bind a physlab-review/1 record (G-review, Verdict 2) to a receipt: deterministic and stale-proof."""
+    want = {"model_sha256": receipt["model"].get("sha256"), "effective_sha256": receipt["model"].get("effective_sha256"),
+            "math_sha256": (receipt.get("math") or {}).get("sha256")}
+    got = record.get("inputs_sha256") if isinstance(record, dict) else None
+    if (not isinstance(got, dict) or record.get("schema") != "physlab-review/1" or record.get("origin") != "llm_review"
+            or record.get("verdict") not in ("verified", "failed") or not got.get("prompt_sha256")
+            or any(v is None or got.get(k) != v for k, v in want.items())):
+        receipt.update(verdict="refused", refusal="RF-TOOLCHAIN")
+        receipt["messages"].append({"text": "G-review record does not match this receipt (stale or tampered)",
+                                    "disposition": "fatal"})
+    else:
+        receipt.update(review=record, verdict_lesson=record["verdict"])
+        if receipt["verdict_physical"] == "verified":
+            receipt.update(verdict="accepted" if record["verdict"] == "verified" else "refused",
+                           refusal=None if record["verdict"] == "verified" else "RF-TRACE")
+    receipt["receipt_sha256"] = hashlib.sha256(canonical_json(receipt).encode("utf-8")).hexdigest()
+    return receipt
+
+
+def _read_back(records, cols, echoed, label):
+    """Per-parameter override read-back assertion (fail closed: RF-TOOLCHAIN)."""
+    for record in records:
+        key, requested = record["param"], record["requested"]
+        back = cols[key][-1] if key in cols else echoed.get(key)
+        if back is None or not math.isclose(back, requested, rel_tol=1e-12, abs_tol=1e-14):
+            raise _Refused("RF-TOOLCHAIN", f"Override read-back disagrees for {key}: {back!r} vs {requested!r}")
+        record["read_back"] = record[label] = back
+
+
+def extract_equations(mo_path, *, profile="teach", overrides=None, extra_mo_files=None, allow_pack=False,
+                      strict_trace=True, solver=False, mathml=False, registry=None, omc_env=None, work_dir=None):
+    """`physlab equations`: physlab-math/1 without a full simulation. Evaluated values come from an init-only run
+    (start = stop) of the cached executable; changeable overrides use -override, structural ones a cold rebuild."""
+    from .equations import build_math
+    from .lint import lint_source
+    from .registry import load_registry
+
+    registry = registry or load_registry(profile=profile)
+    env = omc_env or prepare_omc_env()
+    path = Path(mo_path).resolve()
+    extras = [Path(f).resolve() for f in (extra_mo_files if extra_mo_files is not None else [PACK_PACKAGE_MO] * allow_pack)]
+    source = read_source(path)
+    lint = lint_source(source, file_path=str(path), run_layer_b=True, strict_trace=strict_trace, profile=profile,
+                       registry=registry, omc_env=env, extra_mo_files=extras, allow_pack=allow_pack)
+    if not lint.ok:
+        return {"ok": False, "refusal": lint.refusal, "findings": [asdict(f) for f in lint.findings]}
+    folder = Path(tempfile.mkdtemp(prefix="equations-", dir=Path(work_dir or SANDBOX_ROOT)))
+    try:
+        simulation, runtime, records = source, {}, []
+        if overrides:
+            _, simulation, runtime, records = _override_source(source, overrides, lint.parsed, _changeable(lint.bundle))
+        (folder / path.name).write_bytes(simulation.encode("utf-8"))
+        cols, values, echoed, _, _ = _native_run(env, registry, [*extras, folder / path.name], lint.parsed.name,
+                                                 folder / "init", 0.0, 0.0, 1, 1e-6, None, runtime, [], stationary=False)
+        _read_back(records, cols, echoed, "init")
+        bundle = compile_model(env, lint.parsed.name, simulation, extras, mathml=mathml)
+        provenance = {"omc_version": "1.27.1", "omc_sha256": env.omc_sha256, "msl_version": "4.1.0",
+                      "model_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest()}
+        doc = build_math(bundle, lint.parsed, registry, values=values, overrides=records, provenance=provenance, solver=solver)
+    except (_Refused, CacheError) as exc:
+        return {"ok": False, "refusal": getattr(exc, "code", "RF-TOOLCHAIN"), "findings": [{"message": str(exc)}]}
+    return {"ok": True, "refusal": None, "math": doc, "dae_flat_xml": str(bundle.file("_dae_flat.xml")),
+            "dae_flat_mathml_xml": str(bundle.file("_dae_flat_mathml.xml")) if mathml else None}
+
+
 def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, intervals=None, rtol=1e-6,
                             min_period=None, overrides=None, mode="simulate", work_dir=None, omc_env=None,
                             registry=None, extra_mo_files=None, strict_trace=True, allow_pack=False,
-                            lesson_fidelity=None):
-    from .lint import lint_file
+                            lesson_fidelity=None, require_review=False, solver=False):
+    from .equations import build_math, write_math
+    from .lint import lint_file, lint_source, resolved_bounds
     from .registry import eval_expr, load_registry
 
     path = Path(mo_path).resolve()
-    registry = registry if registry is not None else load_registry()
+    registry = registry if registry is not None else load_registry(profile=profile)
     lesson = lesson_fidelity if lesson_fidelity in {"verified", "failed"} else "pending_review"
-    receipt = dict(schema="mp-receipt/1", tier="V",
+    receipt = dict(schema=SCHEMA, tier="V",
                    tier_definition="Verified point trajectory: passed G-lint, 10x refinement and G-ledger closure; not certified.",
                    verdict_physical="refused", verdict_lesson=lesson,
                    verdict="refused", refusal=None, toolchain={}, model={"file": path.name, "profile": profile},
                    constants_echo={}, overrides=[], lint={}, messages=[], run={}, refinement={},
-                   ledger={}, observables={}, answers=[])
+                   ledger={}, observables={}, answers=[], math=None, review=None)
     root = Path(work_dir or SANDBOX_ROOT).resolve()
     invalid_root = not root.is_relative_to(SANDBOX_ROOT.resolve())
     if invalid_root:
         root = SANDBOX_ROOT
     root.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix="verified-", dir=root))
-    code = "RF-TOOLCHAIN"
+    code, state = "RF-TOOLCHAIN", {}
+
+    def emit_math(values=None):
+        provenance = {"omc_version": "1.27.1", "omc_sha256": receipt["toolchain"].get("omc_sha256"), "msl_version": "4.1.0",
+                      "model_sha256": receipt["model"].get("sha256"), "effective_sha256": receipt["model"].get("effective_sha256")}
+        doc = build_math(state["bundle"], state["parsed"], registry, values=values, overrides=receipt["overrides"],
+                         observed=receipt["observables"], provenance=provenance, solver=solver)
+        receipt["math"] = write_math(folder, state["bundle"], doc)
+
     try:
         if invalid_root:
             raise _Refused("RF-TOOLCHAIN", "Work directory must be inside the OpenModelica sandbox")
@@ -203,43 +285,58 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         receipt["toolchain"] = {"omc_version": "1.27.1", "omc_sha256": env.omc_sha256, "msl_version": "4.1.0",
                                 "msl_archive_sha256": env.msl_archive_sha256,
                                 "registry_sha256": registry.sha256, "python": platform.python_version(),
-                                "code_sha256": {name: sha256_file(Path(__file__).with_name(name))
-                                    for name in ("omc.py", "registry.py", "lint.py", "ledger.py", "receipt.py", "cli.py")}}
+                                "code_sha256": {name: sha256_file(Path(__file__).with_name(name)) for name in KERNEL}}
+        source = read_source(path)
         effective = folder / path.name
-        effective.write_bytes(path.read_bytes())
-        receipt["model"]["sha256"] = hashlib.sha256(effective.read_bytes()).hexdigest()
-        extras = [Path(f).resolve() for f in extra_mo_files or ()]
+        effective.write_bytes(source.encode("utf-8"))
+        receipt["model"]["sha256"] = receipt["model"]["effective_sha256"] = hashlib.sha256(source.encode("utf-8")).hexdigest()
+        if extra_mo_files is None:
+            extra_mo_files = [PACK_PACKAGE_MO] if allow_pack else []
+        extras = [Path(f).resolve() for f in extra_mo_files]
         if extras and not allow_pack:
             raise _Refused("RF-CUSTODY", "Additional Modelica sources require the admitted pack")
         if extras:
-            receipt["toolchain"]["pack_sha256"] = {f.name: sha256_file(f) for f in extras}
+            receipt["toolchain"]["pack_sha256"] = tree_hashes(pack_roots(extras))
         options = dict(profile=profile, registry=registry, omc_env=env, extra_mo_files=extras, allow_pack=allow_pack)
         code = "RF-STRUCTURE"
-        lint = lint_file(effective, run_layer_b=not overrides, strict_trace=strict_trace, **options)
+        lint = lint_file(effective, run_layer_b=True, strict_trace=strict_trace, mode=mode, **options)
         receipt["lint"] = {"layers": lint.layer_status, "findings": [asdict(f) for f in lint.findings],
-                           "warnings": lint.warnings_classified}
+                           "warnings": lint.warnings_classified, "advisories": [asdict(f) for f in lint.advisories]}
         if not lint.ok:
             raise _Refused(lint.refusal, "Authored model failed G-lint")
         parsed = lint.parsed
+        state.update(bundle=lint.bundle, parsed=parsed)
+        auto_graph, auto_params = _auto(parsed, registry)
+        receipt["model"].update({"class": parsed.name, "rows_used": lint.rows_used, "trace": parsed.trace,
+                                 "auto_graph": auto_graph, "auto_params": auto_params})
         simulation_file = effective
         runtime_overrides = {}
         if overrides:
             revised, simulation, runtime_overrides, records = _override_source(
-                effective.read_text(encoding="utf-8"), overrides, parsed, registry)
+                source, overrides, parsed, _changeable(lint.bundle))
             receipt["overrides"] = records
-            effective.write_text(revised, encoding="utf-8")
-            variant = lint_file(effective, run_layer_b=True, strict_trace=False, overridden=set(overrides), **options)
-            receipt["lint"]["effective_layers"] = variant.layer_status
+            effective.write_bytes(revised.encode("utf-8"))
+            receipt["model"]["effective_sha256"] = hashlib.sha256(revised.encode("utf-8")).hexdigest()
+            variant = lint_file(effective, run_layer_b=False, strict_trace=False, overridden=set(overrides), mode=mode,
+                                **options)
+            # Changeable keys reuse the authored model's compiled bundle (its Layer B); B-04 is re-checked on the echo.
+            receipt["lint"]["effective_layers"] = {**variant.layer_status, "B": lint.layer_status["B"]}
+            if variant.ok and any(r["rebuild"] for r in records):  # structural keys: cold rebuild (Layer B)
+                variant = lint_source(simulation, file_path=str(effective), run_layer_b=True, strict_trace=False,
+                                      overridden=set(overrides), mode=mode, **options)
+                receipt["lint"]["effective_layers"] = variant.layer_status
+                state["bundle"] = variant.bundle
             if not variant.ok:
                 receipt["lint"]["effective_findings"] = [asdict(x) for x in variant.findings]
                 raise _Refused(variant.refusal, "Effective override model failed G-lint")
             simulation_file = folder / "simulation" / path.name
             simulation_file.parent.mkdir()
-            simulation_file.write_text(simulation, encoding="utf-8")
-            receipt["model"]["effective_sha256"] = hashlib.sha256(effective.read_bytes()).hexdigest()
-        receipt["model"].update({"class": parsed.name, "rows_used": lint.rows_used, "trace": parsed.trace})
+            simulation_file.write_bytes(simulation.encode("utf-8"))
+        code = "RF-TOOLCHAIN"
+        emit_math()
         start = float(parsed.experiment.get("StartTime", 0))
-        stop = float(stop_time if stop_time is not None else parsed.experiment.get("StopTime", 10))
+        annotated = parsed.experiment.get("StopTime")
+        stop = float(stop_time if stop_time is not None else annotated if annotated is not None else 10)
         if mode == "equilibrium":
             start = stop = 0.0
         elif mode != "simulate":
@@ -258,9 +355,11 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         count = max(intervals or 1, math.ceil(duration / min(granularity))) if duration else 1
         step = duration / count
         receipt["run"] = {"solver": "dassl", "mode": mode, "start": start, "stop": stop}
+        if mode == "simulate" and stop_time is not None and stop_time != annotated:
+            receipt["run"]["horizon_override"] = {"annotation": annotated, "requested": stop_time}
         if mode == "equilibrium":
             receipt["run"]["uniqueness_claimed"] = False
-        frames, ledgers = [], {}
+        frames, ledgers, echo = [], {}, None
         for label, ratio in (("base", 1), ("refined", 10)):
             code = "RF-RUNTIME"
             cols, init, echoed, units, run = _native_run(
@@ -268,13 +367,12 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
                 start, stop, count * ratio, rtol / ratio, step / ratio, runtime_overrides, receipt["messages"])
             receipt["run"][label] = run
             receipt["run"]["termination"] = run["termination"]
-            for record in receipt["overrides"]:
-                key, requested = record["param"], record["requested"]
-                back = cols[key][-1] if key in cols else echoed.get(key)
-                if back is None or not math.isclose(back, requested, rel_tol=1e-12, abs_tol=1e-14):
-                    raise _Refused("RF-TOOLCHAIN", f"Override read-back disagrees for {key}: {back!r} vs {requested!r}")
-                record["read_back"] = back
-                record[label] = back
+            echo = echo or init
+            _read_back(receipt["overrides"], cols, echoed, label)
+            if runtime_overrides:  # B-04 on the echoed resolved values (no Layer-B relaunch for changeable keys)
+                violations = resolved_bounds(parsed, registry, init, set(parsed.trace["tags"]))
+                if violations:
+                    raise _Refused("RF-BOUND", "B-04: " + "; ".join(violations))
             code = "RF-LEDGER-ENERGY"
             try:
                 ledgers[label] = evaluate_ledger(parsed, registry, cols, init, profile=profile, evaluator=eval_expr)
@@ -299,7 +397,8 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         if not checks and mode == "simulate":
             raise _Refused("RF-REFINEMENT", "No native state or traced observable to compare")
         code = "RF-REFINEMENT"
-        receipt["refinement"] = evaluate_refinement(frames[0][0], frames[1][0], checks, rtol=rtol)
+        receipt["refinement"] = evaluate_refinement(frames[0][0], frames[1][0], checks, rtol=rtol,
+                                                    floors=registry.meta.get("floors") or None)
         if receipt["run"]["base"]["termination"]["reason"] != receipt["run"]["refined"]["termination"]["reason"]:
             receipt["refinement"].update(ok=False, verdict="fail", refusal="RF-REFINEMENT")
         # S6 (§4.3): ledger residual must not grow beyond absolute + rounding floor under 10x refinement.
@@ -307,7 +406,7 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
             def _grew(b, r, floor):
                 return r["max_abs_residual"] > max(b["max_abs_residual"], floor + 1e-10 * r["scale"])
             grew = (any(_grew(ledgers["base"]["first_law"][f], ledgers["refined"]["first_law"][f], 1e-4)
-                        for f in ("thermal", "mechanical", "hydraulic", "combined"))
+                        for f in ledgers["refined"]["first_law"])
                     or _grew(ledgers["base"]["second_law"]["closure"], ledgers["refined"]["second_law"]["closure"], 1e-7)
                     or _grew(ledgers["base"]["mass"]["global"], ledgers["refined"]["mass"]["global"], 1e-7))
             receipt["refinement"]["ledger_non_growing"] = not grew
@@ -316,13 +415,15 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         receipt["constants_echo"] = {k: v for k, v in init.items()
             if k in {"g", "g_acc", "p_amb", "p_atm_fhf", "system.p_ambient", "system.g"}
             or k.endswith((".medium.rho", ".medium.cp", ".medium.cv", ".medium.nu", ".medium.lambda", ".medium.R_s"))}
+        code = "RF-TOOLCHAIN"
+        emit_math(echo)
         refusal = ledgers["refined"]["refusal"] or receipt["refinement"]["refusal"]
         if refusal:
             raise _Refused(refusal, "Native verification gate failed")
         receipt["verdict_physical"] = "verified"
         if lesson == "failed":
             raise _Refused("RF-TRACE", "Source-intent review failed")
-        receipt["verdict"] = "accepted"
+        receipt["verdict"] = "pending_review" if require_review and lesson != "verified" else "accepted"
     except Exception as exc:  # noqa: BLE001 - always emit a deterministic refusal receipt
         receipt["refusal"] = exc.code if isinstance(exc, _Refused) else code
         receipt["messages"].append({"text": str(exc), "disposition": "fatal"})

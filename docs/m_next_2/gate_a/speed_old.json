@@ -1,0 +1,98 @@
+{
+ "benchmarks/r1a/w1_compose/B1_DampedThermal.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 9.073864400001185,
+   "total_wall_s": 27.17733539999972
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.52420390000043,
+   "total_wall_s": 8.988899799998762
+  }
+ },
+ "benchmarks/r1a/w1_compose/B3_DrainingTankFHF.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.787968000004184,
+   "total_wall_s": 9.02033930000107
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.522112199996627,
+   "total_wall_s": 8.660756000001129
+  }
+ },
+ "benchmarks/r1a/w1_compose/B3_HeatedPipeFHF.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.73251309999614,
+   "total_wall_s": 9.20309300000008
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.735501499999373,
+   "total_wall_s": 9.206571700000495
+  }
+ },
+ "benchmarks/r1b/phase_change/P1_PrescribedCycle.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 8.05467000000499,
+   "total_wall_s": 9.163693800001056
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 8.47478289999708,
+   "total_wall_s": 9.627957400000014
+  }
+ },
+ ".physlab_tmp/r2_runs/submissions/R-mo/F1/base/rep1/att1/model.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.681028300001344,
+   "total_wall_s": 8.70785479999904
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.5430968000036955,
+   "total_wall_s": 8.593978500000958
+  }
+ },
+ ".physlab_tmp/r2_runs/submissions/R-mo/T1/base/rep1/att1/model.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.66008939999665,
+   "total_wall_s": 8.718630200000916
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 3,
+   "omc_wall_s": 7.640068200002133,
+   "total_wall_s": 8.688213800000085
+  }
+ }
+}

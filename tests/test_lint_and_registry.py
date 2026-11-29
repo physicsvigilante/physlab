@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from physlab import omc  # noqa: E402
-from physlab.lint import lint_file, lint_source, verify_g_trace  # noqa: E402
+from physlab.lint import lint_file, lint_source  # noqa: E402
 from physlab.registry import REFUSAL_CODES, eval_expr, load_registry  # noqa: E402
 
 REG = load_registry()
+REG_C = load_registry(profile="comparator")  # M-next-2 C-02.6 (RC-4c): Tier C lives in comparator.toml
 HAVE_OMC = omc.DEFAULT_OMC.is_file()
 _ENV: list = []
 SI, HT, TR = "Modelica.Units.SI.", "Modelica.Thermal.HeatTransfer.", "Modelica.Mechanics.Translational."
@@ -228,7 +229,7 @@ def codes(rep):
 class _Base(unittest.TestCase):
     def lint(self, src, **kw):
         kw.setdefault("run_layer_b", False)
-        return lint_source(src, registry=kw.pop("registry", REG), **kw)
+        return lint_source(src, registry=kw.pop("registry", REG_C if kw.get("profile") == "comparator" else REG), **kw)
 
     def assertPass(self, rep):
         self.assertTrue(rep.ok, "\n".join(f"{f.rule} {f.refusal}: {f.message}" for f in rep.findings))
@@ -247,12 +248,13 @@ class RegistryTests(unittest.TestCase):
         crlf.parent.mkdir(parents=True, exist_ok=True)
         crlf.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
         self.assertEqual(load_registry(crlf).sha256, REG.sha256)  # checkout EOL must not change the receipt hash
-        w1 = [r for r in REG.classes.values() if r["wave"] == 1 and r["status"] in ("active", "comparator")]
+        w1 = [r for r in REG_C.classes.values() if r["wave"] == 1 and r["status"] in ("active", "comparator")]
         self.assertEqual(len(w1), 36)
         self.assertEqual(sum(r.get("kind") == "media" for r in w1), 4)
         tiers = {t: sum(r["tier"] == t for r in w1) for t in "HMFBC"}
         self.assertEqual(tiers, {"H": 8, "M": 7, "F": 7, "B": 7, "C": 7})
         self.assertEqual(sorted(r["id"] for r in REG.classes.values() if r["status"] == "pack"), ["W1-P01", "W1-P02"])
+        self.assertFalse(any(r["status"] == "comparator" for r in REG.classes.values()))  # teach profile: no Tier C
         self.assertEqual(REG.meta["omc_sha256"], omc.PINNED_OMC_SHA256)
         self.assertEqual((REG.meta["msl_version"], REG.meta["omc_version"], REG.meta["active_wave"]), ("4.1.0", "1.27.1", 1))
         for row in REG.classes.values():
@@ -265,14 +267,14 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(len(set(REFUSAL_CODES)), 20)
         self.assertIn("RF-NODE", REFUSAL_CODES)
         self.assertEqual(REG.get_connector("FlowPort")["same_param"], ["medium"])
-        self.assertEqual(REG.get_connector("Modelica.Fluid.Interfaces.FluidPort")["same_param"], ["Medium"])
+        self.assertEqual(REG_C.get_connector("Modelica.Fluid.Interfaces.FluidPort")["same_param"], ["Medium"])
         self.assertEqual(REG.get_connector("Rotational.Flange")["status"], "inactive")
         self.assertEqual(REG.get_class(PACK + "IdealGasCylinder")["ledger"]["W_amb"], "$.p_amb * delta($.V)")
 
     def test_admission(self):
         self.assertTrue(REG.is_admitted(HT + "Components.HeatCapacitor"))
-        self.assertFalse(REG.is_admitted(FL + "Machines.SweptVolume", "teach"))
-        self.assertTrue(REG.is_admitted(FL + "Machines.SweptVolume", "comparator"))
+        self.assertFalse(REG_C.is_admitted(FL + "Machines.SweptVolume", "teach"))
+        self.assertTrue(REG_C.is_admitted(FL + "Machines.SweptVolume", "comparator"))
         self.assertFalse(REG.is_admitted(PACK + "PhaseChangeBody"))
         self.assertTrue(REG.is_admitted(PACK + "PhaseChangeBody", allow_pack=True))
         self.assertFalse(REG.is_admitted("Modelica.Electrical.Analog.Basic.Resistor", "comparator", True))
@@ -526,18 +528,16 @@ class LayerARuleTests(_Base):
         celsius = [P("T_amb", "Temperature", "20.0", "K") if p["name"] == "T_amb" else p for p in B1_PARAMS]
         self.assertRefused(self.lint(b1(params=celsius)), "RF-BOUND")  # FixedTemperature >= 150 K
         self.assertPass(self.lint(b1(params=celsius, instances={"amb": ["cryogenic"]})))
-        self.assertRefused(self.lint(b1(params=B1_PARAMS + [P("extra", "Mass", "1.0", trace=False)])), "RF-TRACE")
+        self.assertPass(self.lint(b1(params=B1_PARAMS + [P("extra", "Mass", "1.0", trace=False)])))  # M-next-2 C-02.5
         self.assertPass(self.lint(b1(params=B1_PARAMS + [P("extra", "Mass", "1.0", trace=False)]), strict_trace=False))
         neg = [P("G_cond", "ThermalConductance", "-0.2", "W/K") if p["name"] == "G_cond" else p for p in B1_PARAMS]
         self.assertRefused(self.lint(b1(params=neg)), "RF-BOUND")
 
-    def test_g_trace(self):
+    def test_g_trace(self):  # M-next-2 C-02.5: G-trace retired; the graph is auto-derived into the receipt
         bad = (B1_GRAPH[0], B1_GRAPH[1][:-1] + [["rad.port_b", "cap.port"]])
         rep = self.lint(b1(graph=bad))
-        self.assertRefused(rep, "RF-TRACE")
-        self.assertTrue(any(f.rule == "G-trace" for f in rep.findings))
-        self.assertEqual(len(verify_g_trace(rep.parsed)), 2)
-        self.assertRefused(self.lint(b1(graph=(B1_GRAPH[0][:-1], B1_GRAPH[1]))), "RF-TRACE")
+        self.assertPass(rep)
+        self.assertFalse(any(f.rule == "G-trace" for f in rep.findings))
 
     def test_cutoff_and_observables(self):
         zero = [P("h_cut", "Height", "0.0", "m") if p["name"] == "h_cut" else p for p in DRAIN_PARAMS]
@@ -570,7 +570,8 @@ class LayerARuleTests(_Base):
 @unittest.skipUnless(HAVE_OMC, "pinned omc.exe not present")
 class LayerBLiveTests(_Base):
     def live(self, src, **kw):
-        return lint_source(src, registry=kw.pop("registry", REG), run_layer_b=True, omc_env=omc_env(), **kw)
+        return lint_source(src, registry=kw.pop("registry", REG_C if kw.get("profile") == "comparator" else REG),
+                           run_layer_b=True, omc_env=omc_env(), **kw)
 
     def test_valid_models_pass_live(self):
         for name, src, profile, n_alias in (("B1", b1(), "teach", 0), ("B2", b2(), "comparator", 1),
@@ -786,7 +787,7 @@ class ReviewRemediationTests(_Base):
         self.assertNotEqual(rep_full["mass"]["global"]["scale"], rep_zero["mass"]["global"]["scale"])
         self.assertNotEqual(rep_full["first_law"]["thermal"]["scale"], rep_zero["first_law"]["thermal"]["scale"])
         self.assertNotEqual(rep_full["second_law"]["closure"]["scale"], rep_zero["second_law"]["closure"]["scale"])
-        row_f05["id"] = "W1-F99"
+        row_f05["ledger"]["role"] = "bogus"  # M-next-2 C-02.3: role dispatch fails closed on an unknown role
         with self.assertRaises(ValueError):
             evaluate_ledger(pm_amb, reg_copy, cols_amb)
         # 6. P-04: System.dp_small=2 refused.

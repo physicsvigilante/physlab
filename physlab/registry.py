@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import keyword
 import math
 import operator
 import re
@@ -26,6 +27,12 @@ LEDGER_KEYS = ("E", "S", "W_in", "S_in", "W_amb", "W_exp", "D", "U_unacc", "sigm
 CONSTANTS: dict[str, float] = {"pi": math.pi, "sigma": 5.670374419e-8, "R": 8.31446261815324}
 _POS_PREFIX = re.compile(r"^\[[^\]]*\]\s*")
 _KIND_PREFIX = re.compile(r"^(?:Warning|Error|Notification):\s*")
+_IDENT = re.compile(r"(?<![\w])[A-Za-z_]\w*")  # identifiers and dotted segments; Python keywords get mangled
+_KEEP = {"and", "or", "not", "True", "False"}
+
+
+def _unmangle(name: str) -> str:
+    return name[5:-2] if name.startswith("__kw_") and name.endswith("__") else name
 
 
 @dataclass
@@ -67,24 +74,37 @@ class Registry:
                 "refusal": "RF-FLAT" if is_error else "RF-WARNING", "text": body}
 
 
-def load_registry(path: Path | None = None) -> Registry:
-    """Load, validate and index allowlist.toml; the registry SHA-256 enters every receipt."""
-    data_bytes = Path(path or DEFAULT_PATH).read_bytes().replace(b"\r\n", b"\n")  # EOL-stable hash (core.autocrlf)
-    raw = tomllib.loads(data_bytes.decode("utf-8"))
+def load_registry(path: Path | None = None, *, profile: str = "teach") -> Registry:
+    """Load, validate and index allowlist.toml (+ comparator.toml under the comparator profile).
+
+    The registry SHA-256 covers every loaded file (EOL-normalized) and enters every receipt."""
+    main = Path(path or DEFAULT_PATH)
+    files = [main] + ([main.with_name("comparator.toml")] if profile == "comparator" else [])
+    blobs = [f.read_bytes().replace(b"\r\n", b"\n") for f in files]  # EOL-stable hash (core.autocrlf)
+    raw = tomllib.loads(blobs[0].decode("utf-8"))
+    for extra in blobs[1:]:
+        for table, rows in tomllib.loads(extra.decode("utf-8")).items():
+            raw[table] = raw.get(table, []) + rows
     meta = raw.get("meta", {})
     if meta.get("schema") != 1:
         raise ValueError(f"allowlist schema must be 1, got {meta.get('schema')!r}")
     for key in ("msl_version", "omc_version", "omc_sha256", "msl_archive_sha256", "active_wave", "profiles"):
         if key not in meta:
             raise ValueError(f"[meta] missing {key}")
-    meta = {**meta, "units": raw.get("units", {}), "si_types": raw.get("si_types", {})}
+    meta = {**meta, "units": raw.get("units", {}), "si_types": raw.get("si_types", {}), "floors": raw.get("floors", {})}
     connectors: dict[str, dict[str, Any]] = {}
     by_short: dict[str, dict[str, Any]] = {}
+    families: list[str] = []  # energy families of every non-inactive connector, in registry order
     for c in raw.get("connector", []):
         if not {"name", "path", "family"} <= c.keys():
             raise ValueError(f"connector row incomplete: {c}")
         connectors[c["path"]] = c
         by_short[c["name"]] = c
+        power = c.get("power_in")
+        c["energy_families"] = list(power) if isinstance(power, dict) else [c["energy_family"]] if power else []
+        if c.get("status") != "inactive":
+            families += [f for f in c["energy_families"] if f not in families]
+    meta["energy_families"] = families
     classes: dict[str, dict[str, Any]] = {}
     by_id: dict[str, dict[str, Any]] = {}
     for row in raw.get("class", []):
@@ -106,7 +126,8 @@ def load_registry(path: Path | None = None) -> Registry:
             raise ValueError(f"warning row {w.get('id')} invalid")
         if w["disposition"] == "fatal" and w.get("refusal") not in REFUSAL_CODES:
             raise ValueError(f"warning row {w['id']} needs a refusal code")
-    return Registry(hashlib.sha256(data_bytes).hexdigest(), meta, connectors, by_short, classes, by_id, warnings, raw)
+    digest = hashlib.sha256(blobs[0] if len(blobs) == 1 else b"\0".join(blobs)).hexdigest()
+    return Registry(digest, meta, connectors, by_short, classes, by_id, warnings, raw)
 
 
 # ------------------------------------------------------------------ restricted expression evaluator
@@ -164,9 +185,9 @@ def _lookup(env: dict[str, Any], path: str, *, allow_constants: bool = True) -> 
 
 def _path(node: ast.AST) -> str:
     if isinstance(node, ast.Name):
-        return node.id
+        return _unmangle(node.id)
     if isinstance(node, ast.Attribute):
-        return f"{_path(node.value)}.{node.attr}"
+        return f"{_path(node.value)}.{_unmangle(node.attr)}"
     if isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant) and isinstance(node.slice.value, int):
         return f"{_path(node.value)}[{node.slice.value}]"
     raise ValueError(f"disallowed expression node {type(node).__name__}")
@@ -181,7 +202,11 @@ def eval_expr(expr: str, env: dict[str, Any], *, time: list[float] | None = None
     Quadratures: integral(x) over `time`, stieltjes(f, s), delta(x); all event-split and cumulative.
     """
     src = re.sub(r"\$\.", "_S_.", expr.strip()).replace("^", "**")
-    tree = ast.parse(src, mode="eval")
+    src = _IDENT.sub(lambda m: f"__kw_{m[0]}__" if keyword.iskeyword(m[0]) and m[0] not in _KEEP else m[0], src)
+    try:
+        tree = ast.parse(src, mode="eval")
+    except SyntaxError as exc:  # e.g. "(lambda: 1)()" or "G if G else 1" once keywords are mangled
+        raise ValueError(f"invalid expression {expr!r}: {exc.msg}") from exc
 
     def ev(n: ast.AST) -> Any:
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float, bool)):

@@ -174,12 +174,12 @@ def build_mutant_battery() -> list[dict[str, Any]]:
         dict(id="M3-4", group="pressure_geometry", desc="Omit housing reaction (dangling flange_a)",
              source=_sub(g_iso, "connect(housing.flange, gas.flange_a);", "", "M3-4"),
              expect_refusals={"RF-PORT", "RF-TRACE"}, allow_pack=True),
-        dict(id="M3-5", group="pressure_geometry", desc="Insert extra adiabatic spring alongside gas (graph manifest catches)",
+        dict(id="M3-5", group="pressure_geometry", desc="Insert extra adiabatic spring alongside gas (self-shorted spring)",
              source=_sub(g_mb4,
                          "connect(gas.flange_b, liquid.flange_a);",
                          "connect(gas.flange_b, liquid.flange_a);\n  connect(headSpring.flange_a, headSpring.flange_b);",
                          "M3-5"),
-             expect_refusals={"RF-TRACE"}, allow_pack=True),
+             expect_refusals={"RF-INIT", "RF-PORT"}, allow_pack=True),  # M-next-2 C-02.5: A-11a + A-10b
         dict(id="M3-6", group="pressure_geometry", desc="Double atmospheric face compensation on FHF Cylinder",
              source="""model M3_6_DoubleAtm
   parameter Modelica.Units.SI.Density rho_w = 995.586;
@@ -227,8 +227,14 @@ end M3_6_DoubleAtm;""",
              source=_sub(b1, 'name="m_body", source="B1", value=2.0, unit="kg"',
                          'name="m_body", source="B1", value="overridden for this run", unit="kg"', "M4-5"),
              expect_refusals={"RF-TRACE"}, allow_pack=False),
-        dict(id="M4-6", group="units_overrides", desc="Missing effective parameter in __multiphysics trace",
-             source=_sub(b1, 'Param(name="m_body", source="B1", value=2.0, unit="kg", kind="stipulated"),\n        ', "", "M4-6"),
+        # M-next-2 C-02.5 (RC-8b): SI Param entries are auto-derived, so M4-6 is re-targeted to a non-SI
+        # length-prefix conversion omission (25 cm bound as 25.0 m) -> A-12b, a class distinct from M4-1..M4-5.
+        dict(id="M4-6", group="units_overrides", desc="Non-SI Param L_rod=25 cm bound as 25.0 m (missing /100)",
+             source=_sub(_sub(_sub(b1, "parameter Modelica.Units.SI.Length body_length = 0.0;",
+                                   "parameter Modelica.Units.SI.Length L_rod = 25.0;", "M4-6a"),
+                              "L=body_length", "L=L_rod", "M4-6b"),
+                         'Param(name="body_length", source="B1", value=0.0, unit="m", kind="stipulated")',
+                         'Param(name="L_rod", source="B1", value=25, unit="cm", kind="stipulated")', "M4-6c"),
              expect_refusals={"RF-TRACE"}, allow_pack=False),
 
         # ---- Group 5: Custody ----
@@ -258,13 +264,13 @@ end M3_6_DoubleAtm;""",
              expect_refusals={"RF-ALLOWLIST", "RF-STRUCTURE"}, allow_pack=False),
 
         # ---- Group 6: Conservative wrong intent ----
-        dict(id="M6-1", group="conservative_wrong_intent", desc="Heat the wrong chamber in I4.25 (wiring vs declared graph)",
+        dict(id="M6-1", group="conservative_wrong_intent", desc="Heat the wrong chamber in I4.25 (Verdict-2 witness: G-eq + G-review)",
              source=_sub(g_i425, "connect(ins_right.port, right.heatPort);\n  connect(heater.port, left.heatPort);",
                          "connect(ins_right.port, left.heatPort);\n  connect(heater.port, right.heatPort);", "M6-1"),
-             expect_refusals={"RF-TRACE"}, allow_pack=True),
-        dict(id="M6-2", group="conservative_wrong_intent", desc="Connect wall to wrong port in B1 (wiring vs graph)",
+             expect_refusals={"RF-TRACE"}, allow_pack=True, verdict=2),  # M-next-2 C-02.5 (OD-8)
+        dict(id="M6-2", group="conservative_wrong_intent", desc="Connect wall to wrong port in B1 (self-shorted conductor)",
              source=_sub(b1, "connect(cap.port, cond.port_a);", "connect(amb.port, cond.port_a);", "M6-2"),
-             expect_refusals={"RF-TRACE"}, allow_pack=False),
+             expect_refusals={"RF-PORT"}, allow_pack=False),  # M-next-2 C-02.5: A-10b
         dict(id="M6-3", group="conservative_wrong_intent", desc="Identify two independent temperatures via short-circuit",
              source=_sub(p2, "connect(pcm1.port, link_12.port_a);\n  connect(link_12.port_b, pcm2.port);",
                          "connect(pcm1.port, pcm2.port);", "M6-3"),
@@ -466,6 +472,7 @@ def run_mutant_battery(*, run_layer_b: bool = False) -> dict[str, Any]:
     """Run every seeded mutant and paired valid controls through frozen G-lint."""
     reg = load_registry()
     env = prepare_omc_env() if run_layer_b else None
+    verdict2 = []
     ctrl_results = []
     for c in build_valid_controls():
         rep = lint_source(c["source"], file_path=f"{c['name']}.mo", registry=reg, run_layer_b=run_layer_b,
@@ -479,8 +486,11 @@ def run_mutant_battery(*, run_layer_b: bool = False) -> dict[str, Any]:
         rep = lint_source(m["source"], file_path=f"{m['id']}.mo", registry=reg, run_layer_b=run_layer_b,
                           omc_env=env, extra_mo_files=PACK_FILES if m["allow_pack"] else None,
                           allow_pack=m["allow_pack"])
-        codes = {f.refusal for f in rep.findings}
+        codes = {f.refusal for f in rep.findings if f.severity == "error"}
         caught = (not rep.ok) and bool(codes & m["expect_refusals"])
+        if m.get("verdict") == 2:  # caught by G-review on the hash-bound math.json (tests/test_m2_foundations.py)
+            verdict2.append({"id": m["id"], "lint_ok": rep.ok, "codes": sorted(codes)})
+            continue
         mut_results.append({
             "id": m["id"], "group": m["group"], "desc": m["desc"],
             "caught": caught, "refusal": rep.refusal, "codes": sorted(codes),
@@ -489,6 +499,7 @@ def run_mutant_battery(*, run_layer_b: bool = False) -> dict[str, Any]:
     return {
         "controls_all_pass": all(c["ok"] for c in ctrl_results),
         "mutants_all_caught": all(r["caught"] for r in mut_results),
+        "verdict2_witnesses": verdict2,
         "total_controls": len(ctrl_results),
         "total_mutants": len(mut_results),
         "controls": ctrl_results,

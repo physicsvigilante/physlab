@@ -19,6 +19,7 @@ PINNED_MSL_PACKAGE_SHA256 = "b9fe3f8b6259cf5715906b96b35523c7222259a2b86fff9394b
 PINNED_MSL_TREE_SHA256 = "e2710780c717181aaa14a8cef5427a88a21d56c12b2bee138eb1ffecd1644ab9"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SANDBOX_ROOT = REPO_ROOT / ".physlab_tmp"
+PACK_PACKAGE_MO = Path(__file__).resolve().with_name("pack") / "PhysLab" / "package.mo"
 
 
 @dataclass
@@ -209,6 +210,177 @@ def read_csv_columns(csv_path: Path) -> dict[str, list[float]]:
             for h, val in zip(headers, row):
                 cols[h].append(float(val))
     return cols
+
+
+# ------------------------------------------------------------------ compile-once content-addressed bundles
+CACHE_ROOT = SANDBOX_ROOT / "cache"
+BUNDLE_SCHEMA = "physlab-bundle/1"
+_PRUNE = {".c", ".o", ".h", ".makefile", ".libs", ".log", ".bat"}
+
+
+class CacheError(RuntimeError):
+    """A cache bundle is missing, corrupt or could not be published (always RF-TOOLCHAIN)."""
+
+
+@dataclass
+class Bundle:
+    dir: Path
+    key: str
+    model: str
+    built: bool
+    manifest: dict
+    diagnostics: dict
+
+    def file(self, suffix: str) -> Path:
+        return self.dir / f"{self.model}{suffix}"
+
+    @property
+    def output(self) -> str:
+        return self.diagnostics["stdout"] + "\n" + self.diagnostics["stderr"]
+
+    @property
+    def build_output(self) -> str:
+        return self.output.split("__BUILD__", 1)[-1]
+
+
+def read_source(path: Path) -> str:
+    """Decode a .mo file as UTF-8, accepting (and dropping) a UTF-8 byte-order mark."""
+    return Path(path).read_bytes().decode("utf-8-sig")
+
+
+def pack_roots(files) -> list[Path]:
+    """Map each extra Modelica file to the root package.mo of its package tree (OMC loads only roots)."""
+    roots: list[Path] = []
+    for f in files:
+        path = Path(f).resolve()
+        top = path.parent
+        while (top.parent / "package.mo").is_file():
+            top = top.parent
+        root = top / "package.mo" if (top / "package.mo").is_file() else path
+        if root not in roots:
+            roots.append(root)
+    return roots
+
+
+def tree_hashes(roots) -> dict[str, str]:
+    """SHA-256 of every *.mo file beneath each root package, keyed by POSIX path from the package's parent."""
+    out = {}
+    for root in roots:
+        base = root.parent.parent if root.name == "package.mo" else root.parent
+        files = sorted(root.parent.rglob("*.mo")) if root.name == "package.mo" else [root]
+        out.update({p.relative_to(base).as_posix(): sha256_file(p) for p in files})
+    return out
+
+
+def _load_bundle(folder: Path) -> Bundle:
+    try:
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        for name, digest in manifest["files"].items():
+            if sha256_file(folder / name) != digest:
+                raise CacheError(f"cache bundle {folder.name}: {name} does not match its manifest checksum")
+        diagnostics = json.loads((folder / "omc_diagnostics.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, KeyError) as exc:
+        raise CacheError(f"cache bundle {folder.name} is missing or corrupt: {exc}") from exc
+    return Bundle(folder, manifest["key"], manifest["model"], manifest["built"], manifest, diagnostics)
+
+
+def bundle_key(omc_env: OmcEnv, model: str, source: str, extra_mo_files=(), *, mathml: bool = False):
+    """Cache key: effective source, full pack trees, pinned toolchain and compile flags (never horizon, grid,
+    tolerance, mode or changeable override values)."""
+    key_doc = {"schema": BUNDLE_SCHEMA, "model": model, "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
+               "packs": tree_hashes(pack_roots(extra_mo_files)), "omc_sha256": omc_env.omc_sha256,
+               "msl_tree_sha256": PINNED_MSL_TREE_SHA256, "flags": ["--unitChecking", "dassl", "csv", "dae_flat"],
+               "mathml": mathml}
+    return hashlib.sha256(json.dumps(key_doc, sort_keys=True).encode("utf-8")).hexdigest()[:24], key_doc
+
+
+def compile_model(omc_env: OmcEnv, model: str, source: str, extra_mo_files=(), *, mathml: bool = False,
+                  timeout: int = 600) -> Bundle:
+    """One OMC launch per effective source: checkModel, instantiateModel, dumpXMLDAE(flat) and buildModel,
+    published atomically as a content-addressed bundle that every later run reuses."""
+    roots = pack_roots(extra_mo_files)
+    key, key_doc = bundle_key(omc_env, model, source, extra_mo_files, mathml=mathml)
+    final = CACHE_ROOT / key
+    if (final / "manifest.json").is_file():
+        return _load_bundle(final)
+    tmp = CACHE_ROOT / f".tmp-{key}-{os.getpid()}-{os.urandom(4).hex()}"
+    tmp.mkdir(parents=True)
+    mo = tmp / f"{model}.mo"
+    mo.write_bytes(source.encode("utf-8"))  # exact source bytes (no newline translation)
+    msg = 'print("__MSG__\\n" + getErrorString() + "\\n__END__\\n");\n'
+    script = msl_preamble(omc_env.msl_dir) + 'print("__VERSION__=" + getVersion() + "\\n");\n'
+    for f in [*roots, mo]:
+        script += (f'if not loadFile({json.dumps(f.as_posix())}, uses=false) then print("Error: loadFile failed\\n" '
+                   f'+ getErrorString()); exit(1); end if;\n{msg}')
+    dumps = [("false", f"{model}_dae_flat")] + ([("true", f"{model}_dae_flat_mathml")] if mathml else [])
+    script += (f'print("__CHECK__=" + checkModel({model}) + "\\n__END__\\n");\n{msg}'
+               f'writeFile("flat.mo", instantiateModel({model}));\n{msg}'
+               + "".join(f'dumpXMLDAE({model}, translationLevel="flat", addOriginalAdjacencyMatrix=false, '
+                         f'addSolvingInfo=false, addMathMLCode={math}, dumpResiduals=false, fileNamePrefix="{prefix}");\n{msg}'
+                         for math, prefix in dumps)
+               + f'print("__BUILD__\\n");\nbuildModel({model}, startTime=0.0, stopTime=1.0, numberOfIntervals=500, '
+                 f'tolerance=1e-6, method="dassl", outputFormat="csv");\nprint(getErrorString());\n')
+    try:
+        proc, wall = run_mos(omc_env, script, tmp, timeout=timeout)
+    except Exception as exc:  # noqa: BLE001 - never publish a bundle from an interrupted launch
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise CacheError(f"omc invocation failed: {exc}") from exc
+    (tmp / "omc_diagnostics.json").write_text(json.dumps(
+        {"returncode": proc.returncode, "stdout": proc.stdout, "stderr": proc.stderr, "wall_s": wall}), encoding="utf-8")
+    for p in tmp.iterdir():
+        if p.suffix in _PRUNE:
+            p.unlink()
+    required = [f"{model}{s}" for s in (".exe", "_init.xml", "_info.json", "_dae_flat.xml")] + ["flat.mo"]
+    built = proc.returncode == 0 and all((tmp / r).is_file() for r in required)
+    manifest = {"schema": BUNDLE_SCHEMA, "key": key, "key_doc": key_doc, "model": model, "built": built,
+                "files": {p.name: sha256_file(p) for p in sorted(tmp.iterdir()) if p.is_file()}}
+    (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
+    try:
+        os.rename(tmp, final)
+    except OSError:  # lost a publish race (FileExistsError / PermissionError on Windows)
+        shutil.rmtree(tmp, ignore_errors=True)
+        if not (final / "manifest.json").is_file():
+            raise CacheError(f"could not publish cache bundle {key}")
+    return _load_bundle(final)
+
+
+def run_bundle(omc_env: OmcEnv, bundle: Bundle, folder: Path, start: float, stop: float, count: int, rtol: float,
+               max_step: float | None = None, overrides: dict | None = None, outputs=(), timeout: int = 180):
+    """Run a cached executable against a patched DefaultExperiment copy of its _init.xml (cwd = bundle)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    xml = folder / f"{bundle.model}_init.xml"
+    tree = ET.parse(bundle.file("_init.xml"))
+    experiment = tree.getroot().find("DefaultExperiment")
+    for name, value in (("startTime", start), ("stopTime", stop), ("stepSize", (stop - start) / count),
+                        ("tolerance", rtol)):
+        experiment.set(name, f"{value:.15g}")  # OMC serializes DefaultExperiment with %.15g
+    tree.write(xml, encoding="UTF-8", xml_declaration=True)
+    csv_path = folder / f"{bundle.model}_res.csv"
+    args = [str(bundle.file(".exe")), f"-f={xml}", "-emit_protected", f"-r={csv_path}"]
+    if max_step:
+        args.append(f"-maxStepSize={max_step!r}")
+    if overrides:
+        args.append("-override=" + ",".join(f"{k}={v!r}" for k, v in sorted(overrides.items())))
+    if outputs:
+        args.append("-output=" + ",".join(outputs))
+    proc = subprocess.run(args, env=omc_env.env, cwd=bundle.dir, capture_output=True, text=True, timeout=timeout)
+    return proc, xml, csv_path
+
+
+def prune_cache(older_than_days: float = 0.0, cache_root: Path = CACHE_ROOT) -> dict[str, list[str]]:
+    """Explicit eviction (`physlab cache prune`); never called during runs. Skips recent or locked entries."""
+    report: dict[str, list[str]] = {"removed": [], "skipped": [], "failed": []}
+    cutoff = time.time() - max(older_than_days, 0.0) * 86400
+    for entry in sorted(cache_root.iterdir()) if cache_root.is_dir() else []:
+        if not entry.is_dir() or entry.stat().st_mtime > cutoff or time.time() - entry.stat().st_mtime < 60:
+            report["skipped"].append(entry.name)
+            continue
+        try:
+            shutil.rmtree(entry)
+            report["removed"].append(entry.name)
+        except OSError as exc:
+            report["failed"].append(f"{entry.name}: {exc}")
+    return report
 
 
 def read_init_xml_values(xml_path: Path) -> dict[str, float]:

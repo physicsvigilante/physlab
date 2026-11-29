@@ -1,0 +1,98 @@
+{
+ "benchmarks/r1a/w1_compose/B1_DampedThermal.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 1,
+   "omc_wall_s": 3.1544247999991057,
+   "total_wall_s": 4.493753800001286
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 0,
+   "omc_wall_s": 0,
+   "total_wall_s": 1.4367703999996593
+  }
+ },
+ "benchmarks/r1a/w1_compose/B3_DrainingTankFHF.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 1,
+   "omc_wall_s": 3.186597300002177,
+   "total_wall_s": 4.428873400000157
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 0,
+   "omc_wall_s": 0,
+   "total_wall_s": 1.119213199999649
+  }
+ },
+ "benchmarks/r1a/w1_compose/B3_HeatedPipeFHF.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 1,
+   "omc_wall_s": 3.12077280000085,
+   "total_wall_s": 4.6466107000014745
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 0,
+   "omc_wall_s": 0,
+   "total_wall_s": 1.4869980000003125
+  }
+ },
+ "benchmarks/r1b/phase_change/P1_PrescribedCycle.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 1,
+   "omc_wall_s": 3.108695599999919,
+   "total_wall_s": 4.07506359999752
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 0,
+   "omc_wall_s": 0,
+   "total_wall_s": 0.9805137999974249
+  }
+ },
+ ".physlab_tmp/r2_runs/submissions/R-mo/F1/base/rep1/att1/model.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 1,
+   "omc_wall_s": 3.1924283000007563,
+   "total_wall_s": 4.230541199998697
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 0,
+   "omc_wall_s": 0,
+   "total_wall_s": 0.9921894000035536
+  }
+ },
+ ".physlab_tmp/r2_runs/submissions/R-mo/T1/base/rep1/att1/model.mo": {
+  "nominal": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 1,
+   "omc_wall_s": 3.263141999999789,
+   "total_wall_s": 4.359579200001463
+  },
+  "perturbed": {
+   "verdict": "accepted",
+   "refusal": null,
+   "omc_launches": 0,
+   "omc_wall_s": 0,
+   "total_wall_s": 1.1313721000005899
+  }
+ }
+}

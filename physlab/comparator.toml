@@ -1,0 +1,210 @@
+# physlab comparator registry (schema 1): Tier-C Modelica.Fluid rows, merged into allowlist.toml only by
+# load_registry(profile="comparator") (option E1). Both files are hashed into registry.sha256.
+
+[[connector]]
+name = "FluidPort"
+path = "Modelica.Fluid.Interfaces.FluidPort"
+family = "fluid"
+status = "comparator"
+potential = ["p"]
+flow = ["m_flow"]
+same_param = ["Medium"]
+flow_units = { m_flow = "kg/s" }
+power_in = { hydraulic = "integral($.p * $.m_flow / 995.586)" }
+mass_flow = "integral($.m_flow)"
+
+# ================================================================== Tier C: Modelica.Fluid comparator (5 + 2 media)
+[[class]]
+path = "Modelica.Fluid.System"
+id = "W1-C01"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/System.mo", lines = "8,11,14,19,22-27,44,47,60,63" }
+ports = []
+inner_required = true
+mandatory = ["g", "p_ambient", "T_ambient"]
+optional = ["use_eps_Re", "dp_small", "energyDynamics", "massDynamics", "allowFlowReversal"]
+required_values = { energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", use_eps_Re = false, dp_small = 1 }
+literal_ok = ["dp_small"]
+bounds = { dp_small = "dp_small > 0" }
+datum = { g = "g", p_ambient = "p_amb" }
+traps = ["K2", "K4", "K7", "K9"]
+[class.ledger]
+role = "environment"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Fluid.Machines.SweptVolume"
+id = "W1-C02"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Machines.mo", lines = "5-32" }
+ports = [{ name = "flange", connector = "Flange", must_connect = true },
+         { name = "heatPort", connector = "HeatPort", must_connect = true, exists_if = "use_HeatTransfer" }]
+mandatory = ["Medium", "pistonCrossArea", "clearance", "nPorts", "use_portsData", "use_HeatTransfer",
+             "p_start", "use_T_start", "T_start", "energyDynamics", "massDynamics"]
+required_values = { nPorts = 0, use_portsData = false, use_T_start = true, massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+literal_ok = ["nPorts"]
+redeclare_ok = { Medium = ["Modelica.Media.Air.SimpleAir"] }
+banned_redeclare = ["HeatTransfer"]
+connected_value_rule = { param = "energyDynamics", port = "heatPort", if_connected_to = ["Modelica.Thermal.HeatTransfer.Sources.FixedTemperature", "Modelica.Thermal.HeatTransfer.Sources.PrescribedTemperature"], then = "Modelica.Fluid.Types.Dynamics.DynamicFreeInitial", else = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+bounds = { pistonCrossArea = "pistonCrossArea > 0", clearance = "clearance > 0" }
+traps = ["K1", "K3", "K4", "K8"]
+[class.ledger]
+role = "storage"
+family = "thermal"
+volume_work = { pressure = "$.medium.p", volume = "$.V", to = "mechanical" }
+E = "$.U"
+S = "$.m * (1005.45 * ln($.medium.T) - $.medium.R_s * ln($.medium.p))"   # SimpleAir cp_const = 1005.45
+W_in = "0"
+S_in = "0"
+W_amb = "system.p_ambient * delta($.V)"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "$.m"
+
+[[class]]
+path = "Modelica.Fluid.Vessels.OpenTank"
+id = "W1-C03"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Vessels.mo", lines = "47-182" }
+ports = [{ name = "ports", connector = "FluidPort", must_connect = true, array = true }]
+cutoff_positive = ["level"]
+mandatory = ["Medium", "nPorts", "use_portsData", "crossArea", "height", "level_start", "p_ambient",
+             "massDynamics", "energyDynamics", "use_T_start", "T_start"]
+optional = ["use_HeatTransfer"]
+required_values = { nPorts = 1, use_portsData = false, use_T_start = true, use_HeatTransfer = false, massDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial", energyDynamics = "Modelica.Fluid.Types.Dynamics.FixedInitial" }
+literal_ok = ["nPorts"]
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater"] }
+datum = { p_ambient = "p_amb" }
+bounds = { crossArea = "crossArea > 0", height = "height > 0", level_start = "level_start > 0 and level_start <= height" }
+traps = ["K1", "K2", "K3"]
+[class.ledger]
+role = "storage"
+temp_invariance = "$.medium.T"
+E = { hydraulic = "$.m * system.g * $.level / 2" }
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "$.p_ambient * delta($.V)"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "$.m"
+
+[[class]]
+path = "Modelica.Fluid.Valves.ValveIncompressible"
+id = "W1-C04"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Valves.mo", lines = "5-56,484-546,649-651" }
+ports = [{ name = "port_a", connector = "FluidPort", must_connect = true },
+         { name = "port_b", connector = "FluidPort", must_connect = true },
+         { name = "opening", connector = "RealInput", must_connect = true, driven_by_tier = ["B"] }]
+mandatory = ["Medium", "CvData", "Av", "dp_nominal", "m_flow_nominal", "rho_nominal", "checkValve",
+             "allowFlowReversal", "filteredOpening", "use_Re"]
+required_values = { CvData = "Modelica.Fluid.Types.CvTypes.Av", use_Re = false, checkValve = false, allowFlowReversal = false, filteredOpening = false }
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater"] }
+bounds = { Av = "Av > 0", dp_nominal = "dp_nominal > 0", m_flow_nominal = "m_flow_nominal > 0", rho_nominal = "rho_nominal > 0" }
+notes = ["P-04: Av = sqrt(2)*Cd*a", "isenthalpic: hydraulic-only comparator, U_unacc = D documented sink"]
+traps = ["K1", "K7", "K11"]
+[class.ledger]
+role = "transfer"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"   # isenthalpic comparator valve: the hydraulic loss is a documented sink (U_unacc), not delivered heat
+U_unacc = "$.dp * $.m_flow / 995.586"
+sink_ok_profiles = ["comparator"]
+sigma = "0"
+
+[[class]]
+path = "Modelica.Fluid.Sources.Boundary_pT"
+id = "W1-C05"
+tier = "C"
+wave = 1
+status = "comparator"
+source = { file = "Fluid/Sources.mo", lines = "126-269" }
+ports = [{ name = "ports", connector = "FluidPort", must_connect = true, array = true }]
+mandatory = ["Medium", "nPorts", "use_p_in", "use_T_in", "p", "T"]
+required_values = { nPorts = 1, use_p_in = false, use_T_in = false }
+literal_ok = ["nPorts"]
+redeclare_ok = { Medium = ["Modelica.Media.Water.ConstantPropertyLiquidWater"] }
+datum = { p = "p_amb" }
+reservoir_allowed = true
+traps = ["K2"]
+[class.ledger]
+role = "boundary"
+E = "0"
+S = "0"
+W_in = { hydraulic = "integral(-$.ports[1].p * $.ports[1].m_flow / 995.586)" }
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+mass = "integral(-$.ports[1].m_flow)"
+
+[[class]]
+path = "Modelica.Media.Air.SimpleAir"
+id = "W1-C06"
+tier = "C"
+wave = 1
+status = "comparator"
+kind = "media"
+source = { file = "Media/Air/SimpleAir.mo", lines = "2-14" }
+fields = { cp_const = 1005.45, MM_const = 0.0289651159, T_min = 273.15, T_max = 373.15 }
+banned_functions = ["setState_psX"]   # Media/package.mo:6280-6281 defect, confirmed live (findings §1.4)
+[class.ledger]
+role = "data"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+
+[[class]]
+path = "Modelica.Media.Water.ConstantPropertyLiquidWater"
+id = "W1-C07"
+tier = "C"
+wave = 1
+status = "comparator"
+kind = "media"
+source = { file = "Media/Water/package.mo", lines = "34-65" }
+fields = { cp_const = 4184.0, cv_const = 4184.0, d_const = 995.586 }
+[class.ledger]
+role = "data"
+E = "0"
+S = "0"
+W_in = "0"
+S_in = "0"
+W_amb = "0"
+W_exp = "0"
+D = "0"
+U_unacc = "0"
+sigma = "0"
+

@@ -7,14 +7,11 @@ from bisect import bisect_left
 from collections import defaultdict
 from itertools import accumulate
 
-from .registry import eval_expr
+from .registry import eval_expr, load_registry
 
-FLOORS = {
-    "K": 1e-6, "Pa": 1e-2, "m": 1e-7, "m/s": 1e-7, "m3": 1e-9,
-    "m3/s": 1e-9, "kg": 1e-7, "kg/s": 1e-7, "N": 1e-5, "W": 1e-5,
-    "J": 1e-4, "J/K": 1e-7, "W/K": 1e-7, "s": 1e-6, "1/s": 1e-6,
-    "N/m": 1e-6, "1": 1e-7, "rad": 1e-6,
-}
+FLOORS = load_registry().meta["floors"]  # unit floors live in allowlist.toml [floors]
+HEAT = "thermal"  # energy family that receives dissipation
+INERT_ROLES = {"environment", "signal", "observer", "data"}
 LEDGER_RTOL = 2e-5
 REFINEMENT_RTOL = 0.25 * 2e-4
 Series = list[float]
@@ -89,19 +86,29 @@ def _groups(connections, scope):
     return [sorted(group) for group in groups]
 
 
-def _metric(stores, transfers, zero, unit, *, internal_scale=0.0):
+def _metric(stores, transfers, zero, unit, *, internal_scale=0.0, floors=None):
     terms = [*stores, *[[-v for v in w] for w, _ in transfers]]
     residual = list(map(math.fsum, zip(*terms))) if terms else zero
     storage_scale = max((math.fsum(map(abs, row)) for row in zip(*stores)), default=0)
     scale = max(storage_scale, sum(s for _, s in transfers) + internal_scale)
     error = max(map(abs, residual))
-    limit = FLOORS.get(unit, 1e-5) + LEDGER_RTOL * scale
+    limit = (floors or FLOORS).get(unit, 1e-5) + LEDGER_RTOL * scale
     return dict(max_abs_residual=error, rel=error / scale if scale else 0.0,
                 scale=scale, limit=limit, final=residual[-1], minimum=min(residual), ok=error <= limit)
 
 
+def _conn(expr, port):
+    """Connector expression -> instance expression ("$." is port-relative, "$$." instance-relative)."""
+    return expr.replace("$$.", "@@").replace("$.", f"$.{port}.").replace("@@", "$.")
+
+
 def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="teach", events=None, evaluator=None):
-    """Check each element from native port fluxes and aggregate external balances."""
+    """Check each element from native port fluxes and aggregate external balances.
+
+    Dispatch is by registry `ledger.role` and connector data only (storage, transfer, transducer, boundary;
+    environment/signal/observer/data are inert); an unknown role fails closed."""
+    meta = getattr(registry, "meta", {})
+    floors = meta.get("floors") or FLOORS
     t = columns["time"]
     cuts = event_split_indices(t, events or ())
     zero = [0.0] * len(t)
@@ -112,6 +119,8 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
     exchanges, sink_devices = set(), set()
     connections = _groups(parsed.connections, scope)
     connected = {p for group in connections for p in group}
+    components = parsed.components.values() if isinstance(parsed.components, dict) else parsed.components
+    rows = {c.name: registry.get_class(c.type_path) for c in components}
 
     def series(value):
         values = value if isinstance(value, list) else [value] * len(t)
@@ -126,6 +135,9 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
         scale = math.fsum(0.5 * (abs(values[i - 1]) + abs(values[i])) * abs(x[i] - x[i - 1])
                           for i in range(1, len(t)) if i not in cut_set)
         return total, scale
+
+    def metric(stores, inputs, unit="J", **kw):
+        return _metric(stores, inputs, zero, unit, floors=floors, **kw)
 
     def book(key, values, family):
         named[key] = {"export": -values[0][-1], "throughput": values[1]}
@@ -159,10 +171,10 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
 
     cut_set = set(cuts)
     for c, name in _instances(parsed, scope):
-        row = registry.get_class(c.type_path)
+        row = rows[c.name]
         if row is None:
             raise ValueError(f"Missing ledger registry row for {c.type_path}")
-        law, rid, tier = row.get("ledger", {}), row.get("id", ""), row.get("tier", "")
+        law = row.get("ledger", {})
         role = law.get("role", "")
         inst_env = {k[len(name) + 1:]: v for k, v in scope.items() if k.startswith(name + ".")}
 
@@ -174,14 +186,40 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
         def power(expr):
             return work(read(expr))
 
-        def mechanical(port):
-            return work(read(f"$.{port}.f"), read(f"$.{port}.s"))
+        # Active physical ports (connected, non-signal), in registry order; array ports use element [1].
+        conns = [(p["name"] + ("[1]" if p.get("array") else ""), registry.get_connector(p["connector"]))
+                 for p in row.get("ports", [])]
+        row_families = [f for _, k in conns for f in k.get("energy_families", ())]
+        ports = [(ref, k) for ref, k in conns if k["family"] != "signal" and f"{name}.{ref}" in connected]
+        heat_ports = [(ref, k) for ref, k in ports if k.get("energy_families") == [HEAT]]
+
+        def port_power(ref, conn, family):
+            spec = conn["power_in"]
+            return flux(_conn(spec[family] if isinstance(spec, dict) else spec, ref))
+
+        def powers(family):
+            return [port_power(ref, k, family) for ref, k in ports if family in k.get("energy_families", ())]
+
+        for ref, k in ports:
+            if k.get("stream"):
+                densities[f"{name}.{ref}"] = tuple(read(_conn(k["stream"][v], ref)) for v in ("m_flow", "H_flow", "cp"))
+
+        def entropy_inputs():
+            out = []
+            for ref, k in ports:
+                if k.get("stream"):
+                    m_s, h, cp_s = densities[f"{name}.{ref}"]
+                    out.append(work([mi * ci * math.log(hi / (mi * ci)) if (mi and hi / (mi * ci) > 0) else 0.0
+                                     for hi, mi, ci in zip(h, m_s, cp_s)]))
+                elif k.get("entropy_in"):
+                    out.append(flux(_conn(k["entropy_in"], ref)))
+            return out
 
         def store(family, *inputs):
             storage = law["E"][family] if isinstance(law["E"], dict) else law["E"]
             delta = delta_series(read(storage))
             energy[family][0].append(delta)
-            local[f"{name}.{family}"] = _metric([delta], inputs, zero, "J")
+            local[f"{name}.{family}"] = metric([delta], inputs)
 
         def entropy_row(inputs, use_store=True):
             s_expr, sig_expr = law.get("S", "0"), law.get("sigma", "0")
@@ -190,143 +228,129 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
             entropy[name][0].append(delta)
             entropy[name][1].extend([*inputs, work(sigma[name])])
 
-        ports = ("flange_a", "flange_b")
-        heat = "heatPort" if f"{name}.heatPort" in connected else None
-        q_heat = [power(f"$.{heat}.Q_flow")] if heat else []
-        s_heat = [power(f"$.{heat}.Q_flow / $.{heat}.T")] if heat else []
-
-        if rid in {"W1-H01", "W1-P01"}:
-            store("thermal", power("$.port.Q_flow"))
-            entropy_row([power("$.port.Q_flow / $.port.T")])
-        elif rid in {"W1-H02", "W1-H03", "W1-H04"}:
-            hports = [p["name"] for p in row.get("ports", []) if p["connector"] == "HeatPort"]
-            local[name] = _metric([], [power(f"$.{p}.Q_flow") for p in hports], zero, "J")
-            entropy_row([power(f"$.{p}.Q_flow / $.{p}.T") for p in hports], use_store=False)
-        elif rid in {"W1-H05", "W1-H06", "W1-H07", "W1-H08"}:
-            energy["thermal"][1].append(flux(law["W_in"]))
-            entropy["boundary"][1].append(flux(law["S_in"]))
-        elif rid == "W1-M01":
-            p, f = read("$.m * $.v"), read("$.flange_a.f + $.flange_b.f")
-            store("mechanical", *[mechanical(port) for port in ports if f"{name}.{port}" in connected])
-            forces[f"{name}.impulse"] = _metric([delta_series(p)], [work(f)], zero, "N.s")
-            forces[f"{name}.instantaneous"] = _pointwise(read("$.m * $.a"), f, "N")
-        elif rid == "W1-M02":
-            store("mechanical", *[mechanical(port) for port in ports])
-        elif rid == "W1-M03":
-            loss = power(law["D"])
-            delivered = power("-$.heatPort.Q_flow") if heat else (zero, 0.0)
-            exchange(name, "mechanical", "thermal", delivered)
-            if not heat:
-                if any(read(law["D"])):
-                    sink_devices.add(name)
-                book(f"{name}.U_unacc", neg(loss), "mechanical")
-            local[name] = _metric([loss[0]], [mechanical(p) for p in ports], zero, "J")
-            if heat:
-                local[f"{name}.heat"] = _metric([loss[0]], [delivered], zero, "J")
-                entropy_row(s_heat, use_store=False)
-        elif rid in {"W1-M04", "W1-M05", "W1-M06", "W1-M07"}:
-            if rid == "W1-M04":
-                forces[name] = _pointwise(read("$.flange.s"), read("$.s0"), "m")
-            else:
-                energy["mechanical"][1].append(flux(law["W_in"]))
-                if rid != "W1-M05" and f"{name}.support" in connected:
-                    energy["mechanical"][1].append(neg(mechanical("support")))
-        elif rid in {"W1-C02", "W1-P02"}:
-            p_expr = "$.medium.p" if rid == "W1-C02" else "$.p"
-            if "* delta" not in law["W_amb"]:
-                raise ValueError(f"Unsupported W_amb form for {rid}: {law['W_amb']}")
-            amb_p = law["W_amb"].split("* delta", 1)[0].strip()
-            gas_work = work(read("-" + p_expr), read("$.V"))
-            book(f"{name}.W_amb", neg(flux(law["W_amb"])), "thermal")
-            transfer = work(read(f"({p_expr}) - ({amb_p})"), read("$.V"))
-            exchange(name, "thermal", "mechanical", transfer)
-            store("thermal", *q_heat, gas_work)
-            mports = [port for port in ("flange", *ports) if f"{name}.{port}" in connected]
-            local[f"{name}.mechanical"] = _metric([], [transfer, *map(mechanical, mports)], zero, "J")
-            mass[name][0].append(delta_series(read(law.get("mass", "0"))))
-            entropy_row(s_heat)
-        elif tier == "F" and role != "data":
-            fports = [p["name"] for p in row.get("ports", []) if p["connector"] == "FlowPort"]
-            for port in fports:
-                p = f"$.{port}"
-                densities[f"{name}.{port}"] = (read(p + ".m_flow"), read(p + ".H_flow"), read("$.medium.cp"))
-            if rid == "W1-F05":
-                for family, expr in (("hydraulic", law["W_in"]["hydraulic"]), ("thermal", law["W_in"]["thermal"]),
-                                     ("mass", law["mass"]), ("entropy", law["S_in"])):
-                    target = {"mass": mass, "entropy": entropy}.get(family, energy)
-                    target["boundary" if family in {"mass", "entropy"} else family][1].append(flux(expr))
-                continue
-            hydraulic, thermal, streams, flows = [], [], [], []
-            for port in fports:
-                p = f"$.{port}"
-                flow = p + ".m_flow"
-                flows.append(power(flow))
-                hydraulic.append(power(f"{p}.p * {flow} / $.medium.rho"))
-                thermal.append(power(p + ".H_flow"))
-                m_s, h, cp_s = densities[f"{name}.{port}"]
-                streams.append(work([mi * ci * math.log(hi / (mi * ci)) if (mi and hi / (mi * ci) > 0) else 0.0
-                                     for hi, mi, ci in zip(h, m_s, cp_s)]))
-            mass[name][0].append(delta_series(read(law["mass"])))
-            mass[name][1].extend(flows)
-            if rid == "W1-F01":
-                amb = neg(flux(law["W_amb"]["hydraulic"]))
-                book(f"{name}.W_amb", amb, "hydraulic")
-                store("hydraulic", *hydraulic, amb)
-            elif rid == "W1-F04":
-                transfer = work(read("$.flowPort.p * $.A"), read("$.s"))
-                exchange(name, "hydraulic", "mechanical", transfer)
-                local[f"{name}.hydraulic"] = _metric([transfer[0]], hydraulic, zero, "J")
-                local[f"{name}.mechanical"] = _metric([], [transfer, mechanical("flange"),
-                    *([mechanical("support")] if f"{name}.support" in connected else [])], zero, "J")
-            elif rid in {"W1-F02", "W1-F03"}:
-                diss = power(law["D"])
-                friction = power(f"$.frictionLoss * ({law['D']})")
-                missing = read(law["U_unacc"])
-                if any(missing):
-                    sink_devices.add(name)
-                exchange(name, "hydraulic", "thermal", friction)
-                book(f"{name}.U_unacc", neg(work(missing)), "hydraulic")
-                w_exp = law["W_exp"]["hydraulic"] if isinstance(law["W_exp"], dict) else law["W_exp"]
-                elevation = neg(flux(w_exp))
-                book(f"{name}.W_exp_elev", elevation, "hydraulic")
-                local[f"{name}.hydraulic"] = _metric([diss[0]], [*hydraulic, elevation], zero, "J")
-                thermal.append(friction)
-            else:
-                raise ValueError(f"Unknown F-tier ledger row {rid}")
-            store("thermal", *thermal, *q_heat)
-            entropy_row([*streams, *s_heat])
-        elif rid in {"W1-C03", "W1-C04", "W1-C05"}:
-            if rid == "W1-C03":
-                amb = neg(flux(law["W_amb"]))
-                book(f"{name}.W_amb", amb, "hydraulic")
-                c_port = registry.get_connector("FluidPort")["power_in"]["hydraulic"].replace("$.", "$.ports[1].")
-                store("hydraulic", flux(c_port), amb)
+        def stored_mass():
+            if "mass" in law:
                 mass[name][0].append(delta_series(read(law["mass"])))
-                mass[name][1].append(power("$.ports[1].m_flow"))
-                local[f"{name}.temperature"] = _pointwise(read("$.medium.T"), series(read("$.medium.T")[0]), "K")
-            elif rid == "W1-C04":
-                sink = read(law["U_unacc"])
-                if any(sink) and profile != "comparator":
-                    sink_devices.add(name)
-                book(f"{name}.U_unacc", neg(work(sink)), "hydraulic")
-            else:
-                energy["hydraulic"][1].append(flux(law["W_in"]["hydraulic"]))
-                mass["boundary"][1].append(flux(law["mass"]))
-        elif role not in {"environment", "signal", "observer", "data"}:
-            raise ValueError(f"No conservation equations for {c.type_path}")
+                mass[name][1].extend(flux(_conn(k["mass_flow"], ref)) for ref, k in ports if k.get("mass_flow"))
 
-    for group in connections:
+        def unaccounted(values, family):
+            if any(values) and profile not in law.get("sink_ok_profiles", []):
+                sink_devices.add(name)
+            book(f"{name}.U_unacc", neg(work(values)), family)
+
+        if role == "storage":
+            fams = list(law["E"]) if isinstance(law["E"], dict) else [law["family"]]
+            inputs = {f: powers(f) for f in fams}
+            vw = law.get("volume_work")
+            if vw:  # p dV boundary work: thermal store <-> mechanical ports, ambient share booked as W_amb
+                if "* delta" not in law["W_amb"]:
+                    raise ValueError(f"Unsupported W_amb form for {row['id']}: {law['W_amb']}")
+                amb_p = law["W_amb"].split("* delta", 1)[0].strip()
+                inputs[fams[0]].append(work(read("-" + vw["pressure"]), read(vw["volume"])))
+                book(f"{name}.W_amb", neg(flux(law["W_amb"])), fams[0])
+                transfer = work(read(f"({vw['pressure']}) - ({amb_p})"), read(vw["volume"]))
+                exchange(name, fams[0], vw["to"], transfer)
+                local[f"{name}.{vw['to']}"] = metric([], [transfer, *powers(vw["to"])])
+            elif law["W_amb"] != "0":
+                for f, expr in (law["W_amb"] if isinstance(law["W_amb"], dict) else {fams[0]: law["W_amb"]}).items():
+                    amb = neg(flux(expr))
+                    book(f"{name}.W_amb", amb, f)
+                    inputs[f].append(amb)
+            stored_mass()
+            for f in fams:
+                store(f, *inputs[f])
+            if "momentum" in law:
+                mom = law["momentum"]
+                f = read(mom["f"])
+                forces[f"{name}.impulse"] = metric([delta_series(read(mom["p"]))], [work(f)], "N.s")
+                forces[f"{name}.instantaneous"] = _pointwise(read(mom["ma"]), f, "N", floors=floors)
+            if "temp_invariance" in law:
+                temps = read(law["temp_invariance"])
+                local[f"{name}.temperature"] = _pointwise(temps, series(temps[0]), "K", floors=floors)
+            if law["S"] != "0" or law["sigma"] != "0":
+                entropy_row(entropy_inputs())
+        elif role == "transfer":
+            src = next((f for _, k in ports for f in k.get("energy_families", ()) if f != HEAT), HEAT)
+            dissipation = law["D"]
+            if dissipation != "0":
+                loss = power(dissipation)
+                if "friction" in law:  # dissipated into the element's own heat store
+                    delivered = power(f"{law['friction']} * ({dissipation})")
+                else:  # delivered through a heat port; without one the loss is unaccounted
+                    delivered = neg(port_power(*heat_ports[0], HEAT)) if heat_ports else (zero, 0.0)
+                exchange(name, src, HEAT, delivered)
+                if law["U_unacc"] != "0":
+                    unaccounted(read(law["U_unacc"]), src)
+                elif not heat_ports and "friction" not in law:
+                    if any(read(dissipation)) and profile not in law.get("sink_ok_profiles", []):
+                        sink_devices.add(name)
+                    book(f"{name}.U_unacc", neg(loss), src)
+                if "friction" in law:
+                    w_exp = law["W_exp"][src] if isinstance(law["W_exp"], dict) else law["W_exp"]
+                    elevation = neg(flux(w_exp))
+                    book(f"{name}.W_exp_elev", elevation, src)
+                    local[f"{name}.{src}"] = metric([loss[0]], [*powers(src), elevation])
+                else:
+                    local[name] = metric([loss[0]], powers(src))
+                    if heat_ports:
+                        local[f"{name}.heat"] = metric([loss[0]], [delivered])
+            elif law["U_unacc"] != "0":  # documented sink only
+                unaccounted(read(law["U_unacc"]), src)
+            else:  # lossless: net port power vanishes
+                local[name] = metric([], [x for f in dict.fromkeys(row_families) for x in powers(f)])
+            stored_mass()
+            if "family" in law:
+                store(law["family"], *powers(law["family"]), *([delivered] if "friction" in law else []))
+            if "friction" in law:
+                entropy_row(entropy_inputs())
+            elif law["sigma"] != "0" and (dissipation == "0" or heat_ports):
+                entropy_row(entropy_inputs(), use_store=False)
+        elif role == "transducer":
+            ex = law["exchange"]
+            transfer = flux(ex["expr"])
+            exchange(name, ex["from"], ex["to"], transfer)
+            local[f"{name}.{ex['from']}"] = metric([transfer[0]], powers(ex["from"]))
+            local[f"{name}.{ex['to']}"] = metric([], [transfer, *powers(ex["to"])])
+            stored_mass()
+            if "family" in law:
+                store(law["family"], *powers(law["family"]))
+            if law["S"] != "0" or law["sigma"] != "0":
+                entropy_row(entropy_inputs())
+        elif role == "boundary":
+            if law["W_in"] != "0":
+                for f, expr in (law["W_in"] if isinstance(law["W_in"], dict) else {row_families[0]: law["W_in"]}).items():
+                    energy[f][1].append(flux(expr))
+            support = law.get("support_work")
+            if support and f"{name}.{support}" in connected:
+                ref, k = next((r, k) for r, k in ports if r == support)
+                energy[k["energy_families"][0]][1].append(neg(port_power(ref, k, k["energy_families"][0])))
+            if "mass" in law:
+                mass["boundary"][1].append(flux(law["mass"]))
+            if law["S_in"] != "0":
+                entropy["boundary"][1].append(flux(law["S_in"]))
+            if "potential_lock" in law:
+                lock = law["potential_lock"]
+                forces[name] = _pointwise(read(lock["var"]), read(lock["target"]), lock["unit"], floors=floors)
+        elif role not in INERT_ROLES:
+            raise ValueError(f"Unknown ledger role {role!r} for {c.type_path}")
+
+    for group in connections:  # connector-driven Kirchhoff flow balances per connection set
         key = " | ".join(group)
-        for flow, unit in (("Q_flow", "W"), ("m_flow", "kg/s"), ("H_flow", "W")):
+        conn = next((registry.get_connector(spec["connector"]) for ep in group
+                     for spec in (rows.get(re.sub(r"\[\d+\]", "", ep.split(".")[0])) or {}).get("ports", [])
+                     if spec["name"] == re.sub(r"\[\d+\]", "", ep.split(".", 1)[1])), None)
+        for flow in (conn or {}).get("flow", []):
+            unit = conn.get("flow_units", {}).get(flow)
             fields = [port + "." + flow for port in group]
-            if all(field in scope for field in fields):
-                samples = [series(scope[field]) for field in fields]
-                local[f"{key}.{flow}"] = _pointwise(list(map(math.fsum, zip(*samples))), zero, unit,
-                                                   scale=sum(max(map(abs, v)) for v in samples))
-        if any(port + ".f" in scope for port in group):
-            values = [series(scope[port + ".f"]) for port in group]
-            forces[key] = _pointwise(list(map(math.fsum, zip(*values))), zero, "N",
-                                     scale=sum(max(map(abs, v)) for v in values))
+            if unit is None or not all(field in scope for field in fields):
+                continue
+            samples = [series(scope[field]) for field in fields]
+            check = _pointwise(list(map(math.fsum, zip(*samples))), zero, unit,
+                               scale=sum(max(map(abs, v)) for v in samples), floors=floors)
+            if conn.get("flow_ledger") == "momentum":
+                forces[key] = check
+            else:
+                local[f"{key}.{flow}"] = check
         if len(group) > 2 and all(port in densities for port in group):
             production = []
             for sample in zip(*(zip(*densities[port]) for port in group)):
@@ -338,21 +362,22 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
                 ratios = [(m, cp, h / (m * cp * mixed)) for m, h, cp in donors]
                 production.append(math.fsum(-m * cp * (x - 1 - math.log(x)) for m, cp, x in ratios))
             sigma[key] = production
-    families = ("thermal", "mechanical", "hydraulic")
-    first = {f: _metric(*energy[f], zero, "J") for f in families}
+    families = list(meta.get("energy_families") or ("thermal", "mechanical", "hydraulic"))
+    families += [f for f in energy if f not in families]
+    first = {f: metric(*energy[f]) for f in families}
     stores, inputs = _combine(energy.values())
-    first["combined"] = _metric(stores, [x for x in inputs if id(x[0]) not in exchanges], zero, "J",
-                                internal_scale=sum(x["scale"] for x in transfers.values()))
-    masses = {k: _metric(*v, zero, "kg") for k, v in mass.items() if k != "boundary"}
-    masses["global"] = _metric(*_combine(mass.values(), boundary_only=True), zero, "kg")
-    second = {k: _metric(*v, zero, "J/K") for k, v in entropy.items() if k != "boundary"}
+    first["combined"] = metric(stores, [x for x in inputs if id(x[0]) not in exchanges],
+                               internal_scale=sum(x["scale"] for x in transfers.values()))
+    masses = {k: metric(*v, "kg") for k, v in mass.items() if k != "boundary"}
+    masses["global"] = metric(*_combine(mass.values(), boundary_only=True), "kg")
+    second = {k: metric(*v, "J/K") for k, v in entropy.items() if k != "boundary"}
     # Aggregate external entropy flux, every store, and each internal production once.
     productions = [work(v) for v in sigma.values()]
     stores, inputs = [x for a, _ in entropy.values() for x in a], entropy["boundary"][1]
-    closure = _metric(stores, inputs + productions, zero, "J/K")
-    generation = _metric(stores, inputs, zero, "J/K")
+    closure = metric(stores, inputs + productions, "J/K")
+    generation = metric(stores, inputs, "J/K")
     sigma_min = {k: min(v) for k, v in sigma.items()}
-    nonnegative = all(sigma_min[k] >= -FLOORS["W/K"] - LEDGER_RTOL * max((abs(x) for x in v), default=0.0)
+    nonnegative = all(sigma_min[k] >= -floors["W/K"] - LEDGER_RTOL * max((abs(x) for x in v), default=0.0)
                       for k, v in sigma.items())
     energy_ok = not sink_devices and all(x["ok"] for x in [*first.values(), *local.values(), *masses.values(), *forces.values()])
     entropy_ok = nonnegative and generation["minimum"] >= -closure["limit"] and closure["ok"] and all(x["ok"] for x in second.values())
@@ -373,11 +398,11 @@ def _combine(rows, boundary_only=False):
             [term for stores, terms in rows if not boundary_only or not stores for term in terms])
 
 
-def _pointwise(a, b, unit, *, scale=None):
+def _pointwise(a, b, unit, *, scale=None, floors=None):
     error = max(abs(x - y) for x, y in zip(a, b))
     if scale is None:
         scale = max(max(map(abs, a)), max(map(abs, b))) if unit != "K" else 0.0
-    limit = FLOORS[unit] + LEDGER_RTOL * scale
+    limit = (floors or FLOORS)[unit] + LEDGER_RTOL * scale
     return dict(max_abs_residual=error, scale=scale, limit=limit, ok=error <= limit)
 
 
@@ -403,7 +428,8 @@ def evaluate_observables(parsed, registry, columns, init_values=None, *, events=
     return result
 
 
-def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_events=None, rtol=1e-8):
+def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_events=None, rtol=1e-8, floors=None):
+    floors = floors or FLOORS
     t, u = base["time"], refined["time"]
     a, b = event_split_indices(t, base_events or ()), event_split_indices(u, refined_events or ())
     spans = list(zip(zip([0, *a], [*a, len(t)]), zip([0, *b], [*b, len(u)])))
@@ -413,7 +439,7 @@ def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_
         dt = max(abs(t[lo] - u[left]), abs(t[hi - 1] - u[right - 1]))
         timing.append(dt)
         scale = max(t[hi - 1] - t[lo], u[right - 1] - u[left])
-        ok &= dt <= max(FLOORS["s"], 10.0 * rtol * scale, 1e-9 * scale)
+        ok &= dt <= max(floors["s"], 10.0 * rtol * scale, 1e-9 * scale)
         excluded.update(t[i] for i in range(lo + 1, hi - 1) if not u[left] <= t[i] <= u[right - 1])
     if units is None:
         units = dict.fromkeys(set(base) - {"time"}, "1")
@@ -423,7 +449,7 @@ def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_
         if any(not math.isfinite(v) for values in (x, y) for v in values):
             raise ValueError(f"Nonfinite refinement signal {name}")
         scale = max(max(x) - min(x), max(y) - min(y))
-        floor = max(FLOORS.get(unit, FLOORS["1"]), 10 * rtol * max(map(abs, y)) if rtol > 1e-8 else 0)
+        floor = max(floors.get(unit, floors["1"]), 10 * rtol * max(map(abs, y)) if rtol > 1e-8 else 0)
         error = 0.0
         for (lo, hi), (left, right) in spans:
             error = max(error, abs(x[lo] - y[left]), abs(x[hi - 1] - y[right - 1]))

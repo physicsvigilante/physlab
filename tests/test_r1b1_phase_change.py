@@ -83,7 +83,9 @@ class PhaseChangeQualification(unittest.TestCase):
         layers = receipt["lint"].get("effective_layers", receipt["lint"]["layers"])
         self.assertEqual(layers, {"A0": "pass", "A": "pass", "B": "pass"})
         self.assertEqual("W1-P01" in receipt["model"]["rows_used"], pack_row)
-        self.assertEqual(set(receipt["toolchain"]["pack_sha256"]), {"package.mo", "PhaseChangeBody.mo"})
+        self.assertEqual(set(receipt["toolchain"]["pack_sha256"]),  # M-next-2 RC-3: full pack tree, root package only
+                         {"PhysLab/package.mo", "PhysLab/Pack/package.mo", "PhysLab/Pack/PhaseChangeBody.mo",
+                          "PhysLab/Pack/IdealGasCylinder.mo"})
         self.assertTrue(all(m.get("disposition") == "record" for m in receipt["messages"]), receipt["messages"])
         self.assertTrue(receipt["refinement"]["ok"])
         self.assertEqual(receipt["ledger"]["gate"], "refined")
@@ -183,8 +185,10 @@ class PhaseChangeQualification(unittest.TestCase):
         self.assertLessEqual(loc, 60)
         row = self.registry.get_class("PhysLab.Pack.PhaseChangeBody")
         declared = dict(re.findall(r"^\s*parameter Modelica\.Units\.SI\.\w+ (\w+)( =)?", source, re.M))
-        self.assertEqual(set(declared), set(row["mandatory"]))
-        self.assertTrue(all(binding == "" for binding in declared.values()), "numeric parameters carry no default")
+        # M-next-2 C-02.6 (1d) / contract v1.1 A-1: envelope bounds are optional with defaults; physical ones are not.
+        self.assertEqual(set(declared), set(row["mandatory"]) | set(row["optional"]))
+        self.assertTrue(all(declared[k] == "" for k in row["mandatory"]), "physical parameters carry no default")
+        self.assertTrue(all(declared[k] == " =" for k in row["optional"]), "envelope bounds carry pack defaults")
         self.assertEqual(re.findall(r"^\s*(Modelica\.\S+Interfaces\.\w+) (\w+)", source, re.M),
                          [("Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a", "port")])
         self.assertEqual(row["init"]["vars"], ["H"])
