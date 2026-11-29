@@ -565,5 +565,5 @@ Static inspection of `physlab/lint.py`, `physlab/ledger.py`, `physlab/receipt.py
    - Connector-driven KCL checks (`ledger.py:337-353`) activate automatically once `Pin` sets `flow_units = { i = "A" }`.
 4. **TOML data reminders for Slice B (zero Python):**
    - Add `"Ohm" = 1e-6` (and optionally `"S"`, `"F"`, `"H"`, `"C"`, `"Wb"`, `"N/A"`, `"N.m"`, `"N.s"`) to `[floors]` in `physlab/allowlist.toml` (note: `E3` observes `res.R_actual` with unit `"Ohm"`; `evaluate_refinement` falls back to `floors["1"] = 1e-7` if absent, so adding `"Ohm" = 1e-6` gives the exact floor).
-   - Key `Transformer`'s multi-parameter bound `L1 * L2 > M ** 2` on `"M"` in `bounds` per Addendum A-6(iii) so both Layer-A `A-08` and echo-based `B-04` evaluate it.
+   - Key `Transformer`'s multi-parameter bound `L1 * L2 > M ^ 2` on `"M"` in `bounds` per Addendum A-6(iii) so both Layer-A `A-08` and echo-based `B-04` evaluate it.
    - Note: `sin` / `cos` are not in `[meta.expr].functions` in `allowlist.toml:59`; `E3` therefore parameterizes the 30-degree incline with `parameter Real sin_theta = 0.5;` rather than calling `sin(...)` in a parameter expression. (This is recorded for awareness, not as a Slice-B Python blocker.)
