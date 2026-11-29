@@ -296,3 +296,21 @@
     - Suggested prompt: [CLOSEOUT_REREVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/CLOSEOUT_REREVIEW_SUGGESTED_PROMPT.md).
     - Target: the commit adding this entry.
   - **Still pending:** the owner's E3/E4 spot-check. **Fresh blind qualification is not authorized.**
+- **rev 21 (2026-11-30): M-next-2 is technically complete. The closure record is prepared, and the storage cleanup is fully planned, with nothing deleted. STOPPING for owner decisions.**
+  - **Neon's targeted re-review** (`2ca7504`, model check `gemini-4-neon`) returned **PASS with advisories**, with no blocking finding, and accepts the CA-1 to CA-3 closures.
+  - **RR-1 and RR-2** are evaluated as valid but bounded, with no shipped case affected. Per the owner's preference they are recorded as future items **N-7 and N-8**, and the milestone is not extended.
+  - **Closure record:** `docs/m_next_2/M-NEXT-2_CLOSURE.md`. It covers:
+    - the deliverables;
+    - the review chain, with the actual model for each review;
+    - the carried limitations (B-8);
+    - the backlog N-7 to N-12;
+    - the open E3/E4 spot-check.
+  - **Cleanup:** `scripts/tmp_cleanup.py` (plan is read-only; apply is hash-bound and fail-closed). Two manifests are ready:
+    - **A:** Tier A only; deletes 27.21 GiB of 39.02 GiB. SHA-256 `658c653f…`.
+    - **R:** Tier A plus Neon's clones; deletes 31.39 GiB. SHA-256 `1852aa85…`.
+
+    The R2-era runs are excluded. Neon's `ngm` mutation diff is preserved.
+  - **Owner decisions pending:**
+    1. sign off M-next-2 closure, with the E3/E4 spot-check done or carried as a C-09 entry condition;
+    2. approve manifest A or R (or neither), and the prevention items N-10;
+    3. next milestone. **Fresh blind qualification (C-09) is not authorized and has not started.**

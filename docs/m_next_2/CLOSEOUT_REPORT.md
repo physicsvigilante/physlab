@@ -124,3 +124,13 @@ The helper was written by Opus, so it is labelled a convenience, not independent
 - **Kernel: 3,224 of 3,225.**
 
 **Review need.** The CA-1 change touches kernel code after the review, so the cross-model policy applies. A **targeted Neon re-review** of just this delta is prepared: `handoff/CLOSEOUT_REREVIEW_BRIEF.md`.
+
+## 7. Targeted re-review and closure (appended)
+- **The re-review.** Neon's targeted re-review, `handoff/CLOSEOUT_REREVIEW_NEON.md` (`2ca7504`, model check `gemini-4-neon`), returned **PASS with advisories**, with no blocking finding.
+  - **What it established:** the CA-1 to CA-3 closures are complete for M-next-2.
+  - **Mutations:** (i) to (iii) all discriminate.
+  - **Regression:** 115/115 (Neon's own run).
+  - **Replay:** `neon_co_rr` is bit-identical.
+- **RR-1 and RR-2** are recorded as future items **N-7 and N-8**, per the owner's preference. They do not extend M-next-2 (`M-NEXT-2_CLOSURE.md` §2).
+- **Correction to §6.1:** the CA-2 guard accepts Modelica `<>`, **but `load_registry` currently refuses a `<>` rule** (fail-closed; N-8).
+- **The milestone record** is `M-NEXT-2_CLOSURE.md`.

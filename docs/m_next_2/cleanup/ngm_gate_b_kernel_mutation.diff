@@ -1,0 +1,13 @@
+diff --git a/physlab/ledger.py b/physlab/ledger.py
+index 5c24a47..65c9178 100644
+--- a/physlab/ledger.py
++++ b/physlab/ledger.py
+@@ -306,6 +306,7 @@ def evaluate_ledger(parsed, registry, columns, init_values=None, *, profile="tea
+             elif law["sigma"] != "0" and (dissipation == "0" or heat_ports):
+                 entropy_row(entropy_inputs(), use_store=False)
+         elif role == "transducer":
++            ports = [x for x in ports if x[0] != "support"]  # NEON MUTATION: drop support-port power
+             ex = law["exchange"]
+             transfer = flux(ex["expr"])
+             exchange(name, ex["from"], ex["to"], transfer)
+63617aad750cd2d200271bcab5991f336e17101f

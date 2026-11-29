@@ -1,0 +1,6247 @@
+{
+ "created": "2026-11-30 00:56:55",
+ "created_epoch": 1795980415.0099375,
+ "delete_bytes": 33702247890,
+ "delete_files": 80403,
+ "entries": [
+  {
+   "bytes": 941805543,
+   "files": 479,
+   "newest": "2026-11-29 17:45:46",
+   "path": "r1b2-2cfzlufh",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941824947,
+   "files": 479,
+   "newest": "2026-11-30 00:16:48",
+   "path": "r1b2-3xmxh03q",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941824947,
+   "files": 479,
+   "newest": "2026-11-29 21:41:21",
+   "path": "r1b2-5zq6way6",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941824947,
+   "files": 479,
+   "newest": "2026-11-30 00:40:50",
+   "path": "r1b2-6apzv2r0",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941805543,
+   "files": 479,
+   "newest": "2026-11-29 17:02:43",
+   "path": "r1b2-6qs6qa6t",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941824947,
+   "files": 479,
+   "newest": "2026-11-29 22:25:00",
+   "path": "r1b2-br2_14j3",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941824947,
+   "files": 479,
+   "newest": "2026-11-29 23:56:52",
+   "path": "r1b2-j9_sl0l9",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 11441912,
+   "files": 253,
+   "newest": "2026-11-28 03:13:46",
+   "path": "r1b2-ljb6e7r8",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941824947,
+   "files": 479,
+   "newest": "2026-11-29 23:38:11",
+   "path": "r1b2-lr1uqe82",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 896078454,
+   "files": 419,
+   "newest": "2026-11-29 16:38:44",
+   "path": "r1b2-po34_0cp",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 977260631,
+   "files": 5405,
+   "newest": "2026-11-28 03:33:27",
+   "path": "r1b2-q5qjd0i1",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55056227,
+   "files": 882,
+   "newest": "2026-11-28 03:35:34",
+   "path": "r1b2-qddtxzgi",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941806467,
+   "files": 479,
+   "newest": "2026-11-29 16:42:39",
+   "path": "r1b2-rbg1fl6d",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 811306053,
+   "files": 3886,
+   "newest": "2026-11-28 03:12:32",
+   "path": "r1b2-sc02xryk",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941805543,
+   "files": 479,
+   "newest": "2026-11-29 18:01:12",
+   "path": "r1b2-t1eyuzrs",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 941805543,
+   "files": 479,
+   "newest": "2026-11-29 17:14:41",
+   "path": "r1b2-wp4nhd1p",
+   "pattern": "r1b2-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300715565,
+   "files": 234,
+   "newest": "2026-11-29 17:00:56",
+   "path": "qualification-49im_sfl",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62352442,
+   "files": 816,
+   "newest": "2026-11-28 01:50:33",
+   "path": "qualification-4eitbc3u",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27779815,
+   "files": 767,
+   "newest": "2026-11-28 02:05:38",
+   "path": "qualification-5b5r94wf",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 331648864,
+   "files": 2537,
+   "newest": "2026-11-28 01:06:16",
+   "path": "qualification-8q22n77j",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300714571,
+   "files": 234,
+   "newest": "2026-11-29 23:34:23",
+   "path": "qualification-a232p_kb",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300715565,
+   "files": 234,
+   "newest": "2026-11-29 17:11:46",
+   "path": "qualification-d5cgs7k2",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 331659414,
+   "files": 2537,
+   "newest": "2026-11-28 02:14:29",
+   "path": "qualification-dkhxmliy",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300714571,
+   "files": 234,
+   "newest": "2026-11-29 23:52:51",
+   "path": "qualification-dszxljly",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 331654136,
+   "files": 2537,
+   "newest": "2026-11-28 01:29:48",
+   "path": "qualification-k5mlhg3i",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 331659869,
+   "files": 2537,
+   "newest": "2026-11-28 02:02:34",
+   "path": "qualification-kppqhf0v",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300715559,
+   "files": 234,
+   "newest": "2026-11-29 16:36:36",
+   "path": "qualification-l_emd6up",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300707240,
+   "files": 234,
+   "newest": "2026-11-29 17:58:21",
+   "path": "qualification-ncryv53c",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300714448,
+   "files": 234,
+   "newest": "2026-11-29 22:19:32",
+   "path": "qualification-quncb2hq",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300714571,
+   "files": 234,
+   "newest": "2026-11-30 00:12:26",
+   "path": "qualification-soz96yo8",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300714478,
+   "files": 234,
+   "newest": "2026-11-29 21:35:52",
+   "path": "qualification-tj2ur9pd",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300714571,
+   "files": 234,
+   "newest": "2026-11-30 00:36:37",
+   "path": "qualification-v38de8mp",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 331659036,
+   "files": 2537,
+   "newest": "2026-11-28 02:29:57",
+   "path": "qualification-wwdweers",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 300707240,
+   "files": 234,
+   "newest": "2026-11-29 17:43:50",
+   "path": "qualification-ytt3s0jf",
+   "pattern": "qualification-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87972468,
+   "files": 111,
+   "newest": "2026-11-29 17:43:05",
+   "path": "r1b1-0kwb25j9",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87972468,
+   "files": 111,
+   "newest": "2026-11-29 17:12:05",
+   "path": "r1b1-2atl3bh0",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87972274,
+   "files": 111,
+   "newest": "2026-11-29 16:35:35",
+   "path": "r1b1-32vlqnwk",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87972468,
+   "files": 111,
+   "newest": "2026-11-29 17:00:15",
+   "path": "r1b1-3u48f3f4",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87976708,
+   "files": 111,
+   "newest": "2026-11-30 00:37:07",
+   "path": "r1b1-7i972r46",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87972468,
+   "files": 111,
+   "newest": "2026-11-29 17:58:39",
+   "path": "r1b1-ap_96f6a",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87976708,
+   "files": 111,
+   "newest": "2026-11-29 21:36:27",
+   "path": "r1b1-e35rfc7n",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87972688,
+   "files": 111,
+   "newest": "2026-11-29 16:37:25",
+   "path": "r1b1-fu3jv9xr",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99480821,
+   "files": 1383,
+   "newest": "2026-11-28 02:49:43",
+   "path": "r1b1-gx16t2qy",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99495715,
+   "files": 1389,
+   "newest": "2026-11-28 02:57:11",
+   "path": "r1b1-hb1ru13x",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87976708,
+   "files": 111,
+   "newest": "2026-11-29 23:53:18",
+   "path": "r1b1-i4o_zoi9",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87976708,
+   "files": 111,
+   "newest": "2026-11-29 23:34:48",
+   "path": "r1b1-kclnk9le",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99495715,
+   "files": 1389,
+   "newest": "2026-11-28 03:02:50",
+   "path": "r1b1-r8fko9ka",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87976708,
+   "files": 111,
+   "newest": "2026-11-29 22:20:13",
+   "path": "r1b1-subyzozu",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 87976708,
+   "files": 111,
+   "newest": "2026-11-30 00:12:55",
+   "path": "r1b1-wvqs7pbe",
+   "pattern": "r1b1-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084515895,
+   "files": 794,
+   "newest": "2026-11-29 23:41:58",
+   "path": "m_next_2/gate_a/work_closeout",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084515895,
+   "files": 794,
+   "newest": "2026-11-30 00:22:02",
+   "path": "m_next_2/gate_a/work_closeout_ca",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084515529,
+   "files": 794,
+   "newest": "2026-11-29 22:31:57",
+   "path": "m_next_2/gate_a/work_gateb",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084473553,
+   "files": 794,
+   "newest": "2026-11-29 16:56:28",
+   "path": "m_next_2/gate_a/work_head",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084473553,
+   "files": 794,
+   "newest": "2026-11-29 17:48:00",
+   "path": "m_next_2/gate_a/work_head2",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084515895,
+   "files": 794,
+   "newest": "2026-11-30 00:01:37",
+   "path": "m_next_2/gate_a/work_neon_co",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084473553,
+   "files": 794,
+   "newest": "2026-11-29 17:26:03",
+   "path": "m_next_2/gate_a/work_neon_head",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1084473553,
+   "files": 794,
+   "newest": "2026-11-29 18:04:43",
+   "path": "m_next_2/gate_a/work_neon_rr",
+   "pattern": "m_next_2/gate_a/work_*",
+   "tier": "A"
+  },
+  {
+   "bytes": 392551886,
+   "files": 100,
+   "newest": "2026-11-29 23:29:37",
+   "path": "opus_r3a_probe",
+   "pattern": "opus_r3a_probe",
+   "tier": "A"
+  },
+  {
+   "bytes": 137809476,
+   "files": 72,
+   "newest": "2026-11-29 21:30:53",
+   "path": "opus_r3a_blind",
+   "pattern": "opus_r3a_blind",
+   "tier": "A"
+  },
+  {
+   "bytes": 137809476,
+   "files": 72,
+   "newest": "2026-11-30 00:43:27",
+   "path": "r3a_oracle_benchmarks",
+   "pattern": "r3a_oracle_benchmarks",
+   "tier": "A"
+  },
+  {
+   "bytes": 137879045,
+   "files": 797,
+   "newest": "2026-11-30 00:42:28",
+   "path": "m2_tests",
+   "pattern": "m2_tests",
+   "tier": "A"
+  },
+  {
+   "bytes": 59058182,
+   "files": 9,
+   "newest": "2026-11-30 00:43:06",
+   "path": "m2_closeout",
+   "pattern": "m2_closeout",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 21:43:57",
+   "path": "equations-00iyhnts",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 21:43:47",
+   "path": "equations-04j1i241",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-30 00:17:33",
+   "path": "equations-05qfy6ya",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 94323,
+   "files": 2,
+   "newest": "2026-11-29 16:44:56",
+   "path": "equations-0_ald2pc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 22:27:17",
+   "path": "equations-0bnjf6bp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 18:02:23",
+   "path": "equations-0bsvbpp9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 17:24:17",
+   "path": "equations-0cuyiaeo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-30 00:18:18",
+   "path": "equations-0d3pql04",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 24739,
+   "files": 2,
+   "newest": "2026-11-29 16:45:19",
+   "path": "equations-0et2pf2h",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-30 00:42:01",
+   "path": "equations-0ht8voxs",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:12:21",
+   "path": "equations-0kxxcqra",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:47:32",
+   "path": "equations-0p660mt1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 17:43:27",
+   "path": "equations-0qpbvjaj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-30 00:18:05",
+   "path": "equations-0quhj8iq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142586,
+   "files": 3,
+   "newest": "2026-11-29 16:47:21",
+   "path": "equations-0r0bii22",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 49314,
+   "files": 3,
+   "newest": "2026-11-29 16:47:23",
+   "path": "equations-0r0pwt01",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 65037,
+   "files": 2,
+   "newest": "2026-11-29 16:45:15",
+   "path": "equations-0rlbm7xn",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:47:19",
+   "path": "equations-0uqszg3j",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 121475,
+   "files": 3,
+   "newest": "2026-11-29 17:00:58",
+   "path": "equations-10qw18h6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 18:02:15",
+   "path": "equations-12lc6a7z",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 17127,
+   "files": 3,
+   "newest": "2026-11-29 17:01:12",
+   "path": "equations-131qc1uu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89147,
+   "files": 3,
+   "newest": "2026-11-29 16:47:29",
+   "path": "equations-17u6iimz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-30 00:18:27",
+   "path": "equations-187mnbt9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 234092,
+   "files": 3,
+   "newest": "2026-11-29 17:15:43",
+   "path": "equations-1hvwj8d6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 132696,
+   "files": 3,
+   "newest": "2026-11-29 16:47:30",
+   "path": "equations-1i50otqf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 64636,
+   "files": 3,
+   "newest": "2026-11-29 16:50:11",
+   "path": "equations-1ix1zakl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 23:39:34",
+   "path": "equations-1kry4p3p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 21:43:39",
+   "path": "equations-1m3c4bgx",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:41:56",
+   "path": "equations-1nn80nks",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 111825,
+   "files": 3,
+   "newest": "2026-11-29 17:15:46",
+   "path": "equations-1rkz1ho2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-30 00:18:22",
+   "path": "equations-1u2bcz2_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 23:58:11",
+   "path": "equations-21qd1gr3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 21:43:50",
+   "path": "equations-27rr_152",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 22:26:58",
+   "path": "equations-28cpk9sy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66830,
+   "files": 3,
+   "newest": "2026-11-29 16:50:13",
+   "path": "equations-2_ejeu19",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-30 00:42:02",
+   "path": "equations-2cj9obv4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 23:39:37",
+   "path": "equations-2f2m3caa",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58533,
+   "files": 3,
+   "newest": "2026-11-29 16:47:25",
+   "path": "equations-2fladc85",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 23:39:34",
+   "path": "equations-2g3qzsxh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 78264,
+   "files": 2,
+   "newest": "2026-11-29 16:45:05",
+   "path": "equations-2hvcrhoq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 52388,
+   "files": 2,
+   "newest": "2026-11-29 16:45:16",
+   "path": "equations-2l4ivhvj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 18:02:25",
+   "path": "equations-2ozywhr3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 22:26:55",
+   "path": "equations-2qle2abr",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 16:48:47",
+   "path": "equations-2t5vd9e4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 23:12:22",
+   "path": "equations-2u4w_pq9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 23:39:33",
+   "path": "equations-2v9di4cm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-30 00:41:57",
+   "path": "equations-2w8is13y",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:48:53",
+   "path": "equations-2yst0jc7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 18:02:17",
+   "path": "equations-35r9ws6n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 22:26:46",
+   "path": "equations-3act10mu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 18:02:19",
+   "path": "equations-3bs2p0u4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 96922,
+   "files": 3,
+   "newest": "2026-11-29 16:47:22",
+   "path": "equations-3kzg_3t6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 21:43:43",
+   "path": "equations-3m8by2dj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-30 00:42:03",
+   "path": "equations-3oa6wb57",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 21:43:26",
+   "path": "equations-3pc4dyi4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 74850,
+   "files": 2,
+   "newest": "2026-11-29 16:44:51",
+   "path": "equations-3sb9idbr",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 23:12:27",
+   "path": "equations-3vettr6h",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 23:12:49",
+   "path": "equations-3xrks3es",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 23:58:17",
+   "path": "equations-3yyq0y5d",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 23:58:02",
+   "path": "equations-41tf3lhr",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 23:58:29",
+   "path": "equations-42wx9niw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 234092,
+   "files": 3,
+   "newest": "2026-11-29 16:50:03",
+   "path": "equations-43wt8krj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66726,
+   "files": 3,
+   "newest": "2026-11-29 16:50:08",
+   "path": "equations-46oqpug3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 17127,
+   "files": 3,
+   "newest": "2026-11-29 16:47:30",
+   "path": "equations-49ob0wbu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 21:43:54",
+   "path": "equations-4a9dsht2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 17:44:12",
+   "path": "equations-4ftw6jtj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-30 00:42:19",
+   "path": "equations-4kfhhre9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:21:07",
+   "path": "equations-4pjfnnmc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 17:44:03",
+   "path": "equations-4pkh2tyd",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51033,
+   "files": 3,
+   "newest": "2026-11-29 17:15:51",
+   "path": "equations-4qbfuvz6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 21:43:34",
+   "path": "equations-4tsmdwo1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 49314,
+   "files": 3,
+   "newest": "2026-11-29 16:50:08",
+   "path": "equations-4ukd7iz0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27807,
+   "files": 3,
+   "newest": "2026-11-29 16:50:16",
+   "path": "equations-4ygugwhq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 23:39:21",
+   "path": "equations-53f70ajp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 23:12:44",
+   "path": "equations-549t2gpj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 17:44:09",
+   "path": "equations-54xkkame",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 18:02:12",
+   "path": "equations-55fvki8h",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 34054,
+   "files": 3,
+   "newest": "2026-11-29 16:50:09",
+   "path": "equations-59imzyl6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 23:12:42",
+   "path": "equations-5_78_uy8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 114195,
+   "files": 2,
+   "newest": "2026-11-29 16:44:38",
+   "path": "equations-5_k1q7pp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:48:20",
+   "path": "equations-5dsy9hru",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:41:57",
+   "path": "equations-5ed77pu5",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82722,
+   "files": 2,
+   "newest": "2026-11-29 16:45:18",
+   "path": "equations-5fe6s31h",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-30 00:18:08",
+   "path": "equations-5g752263",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-30 00:42:15",
+   "path": "equations-5j11l9np",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90142,
+   "files": 3,
+   "newest": "2026-11-29 16:50:13",
+   "path": "equations-5j9h5wyg",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 61049,
+   "files": 2,
+   "newest": "2026-11-29 16:45:12",
+   "path": "equations-5lomkbs_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 23:12:40",
+   "path": "equations-5m6ibdsa",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 23:58:04",
+   "path": "equations-5pwosxjs",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 23:12:26",
+   "path": "equations-5q8x54oe",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 22:26:52",
+   "path": "equations-5y7d54k_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 46643,
+   "files": 2,
+   "newest": "2026-11-29 16:45:11",
+   "path": "equations-5zdez87t",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-30 00:18:00",
+   "path": "equations-64m9dvuk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 17:43:53",
+   "path": "equations-64ovok57",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 18:02:19",
+   "path": "equations-65y96k3a",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-30 00:42:04",
+   "path": "equations-67z_a7ff",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90222,
+   "files": 3,
+   "newest": "2026-11-29 17:15:55",
+   "path": "equations-691fo_eq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58533,
+   "files": 3,
+   "newest": "2026-11-29 16:50:10",
+   "path": "equations-6a1h79dm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 17:44:08",
+   "path": "equations-6cmsozcc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66830,
+   "files": 3,
+   "newest": "2026-11-29 17:15:54",
+   "path": "equations-6flrkb40",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 16:47:44",
+   "path": "equations-6p0nxelf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 21:42:35",
+   "path": "equations-6s0hotho",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 74987,
+   "files": 2,
+   "newest": "2026-11-29 16:44:37",
+   "path": "equations-6zrmhk7l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-30 00:18:19",
+   "path": "equations-733kjvpo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 21:43:16",
+   "path": "equations-73__ln6i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 23:12:38",
+   "path": "equations-75f923zy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-30 00:42:10",
+   "path": "equations-763_rltp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 17:43:58",
+   "path": "equations-76wtdc5r",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27807,
+   "files": 3,
+   "newest": "2026-11-29 17:01:14",
+   "path": "equations-7725cx_s",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 23:39:40",
+   "path": "equations-77qh7eg8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 22:27:01",
+   "path": "equations-7_3q83ql",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 23:12:23",
+   "path": "equations-7_6tvykq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-30 00:42:17",
+   "path": "equations-7am5dw5i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 56652,
+   "files": 3,
+   "newest": "2026-11-29 17:01:09",
+   "path": "equations-7b9qfx_g",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:42:19",
+   "path": "equations-7czycp36",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 16:50:16",
+   "path": "equations-7dtwayk6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54612,
+   "files": 2,
+   "newest": "2026-11-29 16:45:21",
+   "path": "equations-7e4o04hl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 18:02:15",
+   "path": "equations-7eusswv0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 16:49:44",
+   "path": "equations-7f1h0tai",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 21:43:42",
+   "path": "equations-7fnujuf0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 18:02:17",
+   "path": "equations-7ks071a6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 23:58:14",
+   "path": "equations-7s_dj4ww",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66726,
+   "files": 3,
+   "newest": "2026-11-29 16:47:23",
+   "path": "equations-7u6f4n3i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 22:27:15",
+   "path": "equations-7z3ov7xp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 22:26:54",
+   "path": "equations-81idv5zx",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54612,
+   "files": 2,
+   "newest": "2026-11-29 16:44:46",
+   "path": "equations-82u4afig",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 18:02:28",
+   "path": "equations-84b0dzsw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-30 00:18:22",
+   "path": "equations-8_6t4d93",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 22:26:12",
+   "path": "equations-8csnrydu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 18:02:27",
+   "path": "equations-8fg_j60b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 23:58:12",
+   "path": "equations-8j7gr9n4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 18:02:26",
+   "path": "equations-8lcaoczk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 23:39:36",
+   "path": "equations-8qrnvvso",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 23:58:24",
+   "path": "equations-8sd0ka1j",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 21:43:18",
+   "path": "equations-8t1zot51",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 23:58:13",
+   "path": "equations-8vs2mf1f",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-30 00:42:20",
+   "path": "equations-8y_0v4n8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 21:43:36",
+   "path": "equations-8ynyvwgg",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 18:02:21",
+   "path": "equations-93_hbtys",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 18:02:22",
+   "path": "equations-941hsold",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 17:15:59",
+   "path": "equations-94fp60wd",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 122242,
+   "files": 3,
+   "newest": "2026-11-29 17:15:42",
+   "path": "equations-96y3bqn5",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 23:58:09",
+   "path": "equations-9b507mnc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 17:44:08",
+   "path": "equations-9efowf_n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-30 00:18:15",
+   "path": "equations-9fdkgogh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 234092,
+   "files": 3,
+   "newest": "2026-11-29 17:00:59",
+   "path": "equations-9gaqmyjo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 59421,
+   "files": 2,
+   "newest": "2026-11-29 16:45:13",
+   "path": "equations-9hzbnaqh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 18:02:16",
+   "path": "equations-9iv_e0xq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71396,
+   "files": 3,
+   "newest": "2026-11-29 17:15:53",
+   "path": "equations-9k48cjqf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:43:55",
+   "path": "equations-9ko6odyg",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58577,
+   "files": 2,
+   "newest": "2026-11-29 16:45:15",
+   "path": "equations-9pyb0prb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77788,
+   "files": 3,
+   "newest": "2026-11-29 17:15:45",
+   "path": "equations-9q8331tw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 22:27:09",
+   "path": "equations-9veqfkip",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 17:44:07",
+   "path": "equations-9xbk0cr2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:58:28",
+   "path": "equations-9y2gpxjh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 22:26:47",
+   "path": "equations-_1v6czzg",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 23:39:24",
+   "path": "equations-_2632x_e",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 23:39:42",
+   "path": "equations-_26o7dki",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 23:39:42",
+   "path": "equations-_6k16r77",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 86811,
+   "files": 3,
+   "newest": "2026-11-29 16:47:18",
+   "path": "equations-_85wux5l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 106305,
+   "files": 2,
+   "newest": "2026-11-29 16:45:01",
+   "path": "equations-_axgd15i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-30 00:18:11",
+   "path": "equations-_cnza4h0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 23:12:43",
+   "path": "equations-_d0fir8j",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 22:26:53",
+   "path": "equations-_gpmrij4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-30 00:42:11",
+   "path": "equations-_os1ni_1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77788,
+   "files": 3,
+   "newest": "2026-11-29 16:50:04",
+   "path": "equations-_p3ab6_w",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-30 00:18:04",
+   "path": "equations-_rwe4scl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 17:44:02",
+   "path": "equations-_skskxjl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-30 00:42:09",
+   "path": "equations-_z98ecaq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98481,
+   "files": 3,
+   "newest": "2026-11-29 17:15:45",
+   "path": "equations-_zgpb73y",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 21:43:45",
+   "path": "equations-a0xv9d7u",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 23:39:20",
+   "path": "equations-a43wcs4h",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 21:43:56",
+   "path": "equations-a53fpj5l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 22:26:45",
+   "path": "equations-a621pn88",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-30 00:18:14",
+   "path": "equations-a_68fjxe",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 18:02:30",
+   "path": "equations-aa4qf7qs",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 23:39:27",
+   "path": "equations-aam0aune",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 18:02:21",
+   "path": "equations-acqs503m",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 34054,
+   "files": 3,
+   "newest": "2026-11-29 17:15:50",
+   "path": "equations-aesb5u66",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 65575,
+   "files": 3,
+   "newest": "2026-11-29 16:50:09",
+   "path": "equations-ajnhp635",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 23:12:32",
+   "path": "equations-alhunyjc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 64636,
+   "files": 3,
+   "newest": "2026-11-29 17:15:52",
+   "path": "equations-aobl7p5q",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 18:02:18",
+   "path": "equations-aoeinojq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 113620,
+   "files": 2,
+   "newest": "2026-11-29 16:44:37",
+   "path": "equations-aos4qvot",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:37:31",
+   "path": "equations-asb4si0i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 22:27:01",
+   "path": "equations-ass94omb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 23:39:19",
+   "path": "equations-ay0a5jqv",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-30 00:42:04",
+   "path": "equations-b2m796gf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 23:39:22",
+   "path": "equations-bfme2oda",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82220,
+   "files": 2,
+   "newest": "2026-11-29 16:45:17",
+   "path": "equations-bkgga1mn",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 121475,
+   "files": 3,
+   "newest": "2026-11-29 17:15:42",
+   "path": "equations-bkhebv5q",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 17127,
+   "files": 3,
+   "newest": "2026-11-29 17:15:56",
+   "path": "equations-bkxxzbs4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90142,
+   "files": 3,
+   "newest": "2026-11-29 17:01:10",
+   "path": "equations-bob74y4b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 18:02:13",
+   "path": "equations-bswco8ce",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 23:39:25",
+   "path": "equations-bzf_l9xh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 23:39:28",
+   "path": "equations-c12emkmc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 23:58:14",
+   "path": "equations-c3fgf32_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:41:57",
+   "path": "equations-c577y9dd",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77788,
+   "files": 3,
+   "newest": "2026-11-29 17:01:00",
+   "path": "equations-c66948bw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 18:02:28",
+   "path": "equations-c_90s2nm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 21:43:52",
+   "path": "equations-c_q6umyb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 23:39:26",
+   "path": "equations-cah_egb9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 23:12:39",
+   "path": "equations-cb6bjdit",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27807,
+   "files": 3,
+   "newest": "2026-11-29 17:15:58",
+   "path": "equations-cemo27hu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-30 00:18:17",
+   "path": "equations-ckf2h_am",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 23:12:50",
+   "path": "equations-ckjn4xc8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 23:12:47",
+   "path": "equations-cnojbr03",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:18:30",
+   "path": "equations-cnsk2t_d",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 17:41:05",
+   "path": "equations-cpggskzj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 17:44:06",
+   "path": "equations-cs_0hjk4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89147,
+   "files": 3,
+   "newest": "2026-11-29 16:50:14",
+   "path": "equations-ctm9b4lf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 132696,
+   "files": 3,
+   "newest": "2026-11-29 16:50:14",
+   "path": "equations-ctnxz69j",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 96922,
+   "files": 3,
+   "newest": "2026-11-29 16:50:07",
+   "path": "equations-ctz2s98o",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 114195,
+   "files": 2,
+   "newest": "2026-11-29 16:40:16",
+   "path": "equations-curv1vcl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 57473,
+   "files": 3,
+   "newest": "2026-11-29 16:47:26",
+   "path": "equations-cw1kvxgk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 17:44:13",
+   "path": "equations-cxrz7p58",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90222,
+   "files": 3,
+   "newest": "2026-11-29 16:50:14",
+   "path": "equations-cxv9rf3y",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-30 00:42:14",
+   "path": "equations-d09yv_8g",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77788,
+   "files": 3,
+   "newest": "2026-11-29 16:47:19",
+   "path": "equations-d0dcgrfv",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-30 00:42:07",
+   "path": "equations-d132w76a",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-30 00:42:10",
+   "path": "equations-d14lldfu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58553,
+   "files": 2,
+   "newest": "2026-11-29 16:45:20",
+   "path": "equations-d1a9hmyz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:39:43",
+   "path": "equations-d2qo0_yl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 23:12:41",
+   "path": "equations-d2wpc79j",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71396,
+   "files": 3,
+   "newest": "2026-11-29 16:47:27",
+   "path": "equations-d4oemnrt",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 18:02:14",
+   "path": "equations-d9_mmrfk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 22:27:19",
+   "path": "equations-d_6deb6p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 21:43:30",
+   "path": "equations-dhehvrfm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 17:41:05",
+   "path": "equations-dipzqjz5",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 49314,
+   "files": 3,
+   "newest": "2026-11-29 17:01:05",
+   "path": "equations-djulry8u",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 23:12:53",
+   "path": "equations-dkatrjgv",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 81381,
+   "files": 3,
+   "newest": "2026-11-29 16:50:05",
+   "path": "equations-dkpc1pot",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 122242,
+   "files": 3,
+   "newest": "2026-11-29 16:50:02",
+   "path": "equations-dmwh1wwq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 16:50:18",
+   "path": "equations-dp0b_jgs",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82172,
+   "files": 2,
+   "newest": "2026-11-29 16:45:17",
+   "path": "equations-dq5wykay",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 23:38:55",
+   "path": "equations-dv0em8mq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 92088,
+   "files": 2,
+   "newest": "2026-11-29 16:45:10",
+   "path": "equations-dvdktagc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 57473,
+   "files": 3,
+   "newest": "2026-11-29 17:01:08",
+   "path": "equations-dx51d1bq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 65575,
+   "files": 3,
+   "newest": "2026-11-29 17:15:50",
+   "path": "equations-dx7g53jt",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 81381,
+   "files": 3,
+   "newest": "2026-11-29 17:15:46",
+   "path": "equations-dxd903ir",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 23:58:07",
+   "path": "equations-dyz0v933",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 23:39:35",
+   "path": "equations-e0geypp3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 22:27:20",
+   "path": "equations-e1apf_ty",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:24:17",
+   "path": "equations-e87kmmg7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-30 00:18:16",
+   "path": "equations-e9hm75mp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 23:12:34",
+   "path": "equations-earwnnoj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 21:43:25",
+   "path": "equations-eavu3jlp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 23:11:42",
+   "path": "equations-eej38czw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 121475,
+   "files": 3,
+   "newest": "2026-11-29 16:50:01",
+   "path": "equations-ehrz7geo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 96922,
+   "files": 3,
+   "newest": "2026-11-29 17:01:04",
+   "path": "equations-eistue7_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-30 00:42:14",
+   "path": "equations-eiws7j_6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 23:12:17",
+   "path": "equations-ekxvnml8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-30 00:18:21",
+   "path": "equations-em0v3fjz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 23:12:20",
+   "path": "equations-eolk7eyy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-30 00:42:16",
+   "path": "equations-eolx24xt",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 23:12:25",
+   "path": "equations-erhv827m",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 23:58:22",
+   "path": "equations-evwl9grb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89147,
+   "files": 3,
+   "newest": "2026-11-29 17:01:11",
+   "path": "equations-ew48ck0v",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:39:23",
+   "path": "equations-ewjoe6kw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:12:51",
+   "path": "equations-ez30fdva",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-30 00:41:32",
+   "path": "equations-ezt_lpg3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 17:41:55",
+   "path": "equations-f09genmc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 22:26:49",
+   "path": "equations-f1c8369p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:58:32",
+   "path": "equations-f2ou45ka",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90002,
+   "files": 2,
+   "newest": "2026-11-29 16:40:04",
+   "path": "equations-f38sx2jy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:12:56",
+   "path": "equations-f3p9uplk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27339,
+   "files": 3,
+   "newest": "2026-11-29 17:15:57",
+   "path": "equations-f53d_1bu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 23:58:20",
+   "path": "equations-f54v8kja",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-30 00:41:59",
+   "path": "equations-f6pp447b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 52095,
+   "files": 2,
+   "newest": "2026-11-29 16:45:14",
+   "path": "equations-f7kw_9r3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 17:43:58",
+   "path": "equations-fcbxm6q5",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51261,
+   "files": 3,
+   "newest": "2026-11-29 16:50:07",
+   "path": "equations-fd_3z8m8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:58:07",
+   "path": "equations-ff02gc2c",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63425,
+   "files": 3,
+   "newest": "2026-11-29 17:01:14",
+   "path": "equations-fg2ayj07",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 16:47:31",
+   "path": "equations-fgbeu2gj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 21:43:22",
+   "path": "equations-fh8_iks7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 17:43:52",
+   "path": "equations-fhgo9rsi",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:41:05",
+   "path": "equations-fqfek_6p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-30 00:42:12",
+   "path": "equations-fs8gphn9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:15:59",
+   "path": "equations-fuxiirna",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 23:39:30",
+   "path": "equations-fviznxm0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-30 00:41:58",
+   "path": "equations-g0o700j6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 17:00:35",
+   "path": "equations-g0udcnqx",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 65575,
+   "files": 3,
+   "newest": "2026-11-29 17:01:06",
+   "path": "equations-g4i84998",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:01:15",
+   "path": "equations-g6tfe5jx",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 22:27:07",
+   "path": "equations-g7dnc1a0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 113620,
+   "files": 2,
+   "newest": "2026-11-29 16:40:12",
+   "path": "equations-g97dsl3t",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 23:58:23",
+   "path": "equations-gce9bb2z",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 22:27:18",
+   "path": "equations-gdvtshwf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:44:12",
+   "path": "equations-gegzjgeu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 56652,
+   "files": 3,
+   "newest": "2026-11-29 16:47:27",
+   "path": "equations-gf5c86xc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 18:02:24",
+   "path": "equations-gg1fp4qu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 18:02:16",
+   "path": "equations-gg_9oe6i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 23:12:52",
+   "path": "equations-ghwu_yr0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-30 00:18:23",
+   "path": "equations-gj4dpd3m",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 17:44:11",
+   "path": "equations-gph1bhw4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 220968,
+   "files": 2,
+   "newest": "2026-11-29 16:44:42",
+   "path": "equations-gs8ilikc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 125928,
+   "files": 2,
+   "newest": "2026-11-29 16:45:18",
+   "path": "equations-gsuj1l1v",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-29 17:44:06",
+   "path": "equations-gu6_sh5i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 22:27:12",
+   "path": "equations-h2byt3gl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 21:43:31",
+   "path": "equations-h7uj1fdy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 18:02:22",
+   "path": "equations-has6ot4k",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-30 00:18:14",
+   "path": "equations-hbyeketh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 94871,
+   "files": 3,
+   "newest": "2026-11-29 16:47:21",
+   "path": "equations-hcc5cq_b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:42:23",
+   "path": "equations-he__0aoj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142586,
+   "files": 3,
+   "newest": "2026-11-29 17:15:47",
+   "path": "equations-hicw6x_1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51261,
+   "files": 3,
+   "newest": "2026-11-29 16:47:22",
+   "path": "equations-hj26u6hd",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 81381,
+   "files": 3,
+   "newest": "2026-11-29 17:01:02",
+   "path": "equations-hlrxoz4j",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 17:44:05",
+   "path": "equations-hlzgbjzj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 65575,
+   "files": 3,
+   "newest": "2026-11-29 16:47:24",
+   "path": "equations-how0ucid",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 18:02:32",
+   "path": "equations-hqaxy1i1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 22:27:10",
+   "path": "equations-hr76zuzb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-30 00:18:07",
+   "path": "equations-hrkrbrea",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 18:03:28",
+   "path": "equations-hwerdv17",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 22:27:14",
+   "path": "equations-hwy_ojc0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:39:43",
+   "path": "equations-hxbnzgj2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 18:03:27",
+   "path": "equations-i0cn6ign",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 18:02:24",
+   "path": "equations-i_9sksn7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-30 00:42:15",
+   "path": "equations-ihbq3ni3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 17:44:01",
+   "path": "equations-iiof4ukp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-30 00:18:20",
+   "path": "equations-ij_pd_6s",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:44:15",
+   "path": "equations-ijgpijnl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 17:43:55",
+   "path": "equations-ikv14oa4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 21:43:40",
+   "path": "equations-in_l5miz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 18:02:14",
+   "path": "equations-ipl6ovvw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 23:12:28",
+   "path": "equations-iro4ujpa",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90002,
+   "files": 2,
+   "newest": "2026-11-29 16:45:06",
+   "path": "equations-iv9cyvk7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 15649,
+   "files": 2,
+   "newest": "2026-11-29 16:45:19",
+   "path": "equations-ixgnni8p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 23:58:26",
+   "path": "equations-izhn0h5e",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82278,
+   "files": 3,
+   "newest": "2026-11-29 17:15:41",
+   "path": "equations-j1a36k8n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82278,
+   "files": 3,
+   "newest": "2026-11-29 16:50:01",
+   "path": "equations-j1k4yxvt",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 23:58:06",
+   "path": "equations-j6_kp_c3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-30 00:42:01",
+   "path": "equations-j7np2fze",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:58:31",
+   "path": "equations-j7yvrtw6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-30 00:18:10",
+   "path": "equations-j8n2ulma",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 22:27:06",
+   "path": "equations-j9_dwpzq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-30 00:42:18",
+   "path": "equations-j9mvrra2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 21:43:51",
+   "path": "equations-j_wric_n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 61245,
+   "files": 2,
+   "newest": "2026-11-29 16:45:16",
+   "path": "equations-ja1ogip2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-30 00:42:08",
+   "path": "equations-jbl1zlrk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 17:01:15",
+   "path": "equations-jceur179",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 21:43:20",
+   "path": "equations-jcyvd6zm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 17:44:13",
+   "path": "equations-jd2ahj4n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 56652,
+   "files": 3,
+   "newest": "2026-11-29 17:15:53",
+   "path": "equations-jkzt4mhe",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 17127,
+   "files": 3,
+   "newest": "2026-11-29 16:50:15",
+   "path": "equations-jmrt58iu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 122242,
+   "files": 3,
+   "newest": "2026-11-29 17:00:58",
+   "path": "equations-jpyclsc9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 64636,
+   "files": 3,
+   "newest": "2026-11-29 17:01:08",
+   "path": "equations-jv4_w1zw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-30 00:18:02",
+   "path": "equations-k52ml728",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 16:47:04",
+   "path": "equations-k58hmdp1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 17:44:00",
+   "path": "equations-k5e6bdq1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 21:43:49",
+   "path": "equations-k77_oiuk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 23:58:16",
+   "path": "equations-k9klkov1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-30 00:18:02",
+   "path": "equations-k_tlxvqk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 21:43:23",
+   "path": "equations-k_y_h289",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 22:27:02",
+   "path": "equations-kefyeb6w",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:39:42",
+   "path": "equations-kfdlgike",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-30 00:18:16",
+   "path": "equations-kfs74eay",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 18:02:20",
+   "path": "equations-kgtr77_0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 22:26:51",
+   "path": "equations-kl4l50ic",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 17:44:03",
+   "path": "equations-km5qk5op",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-30 00:42:05",
+   "path": "equations-knnd8c9l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 23:39:36",
+   "path": "equations-kqf20iyf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 17:43:59",
+   "path": "equations-ksyq_5iy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 18:02:25",
+   "path": "equations-kvesbdc7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 23:12:36",
+   "path": "equations-kvvitls4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 111825,
+   "files": 3,
+   "newest": "2026-11-29 17:01:02",
+   "path": "equations-kxbcrh5d",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 22:27:03",
+   "path": "equations-kyw6um_l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 44738,
+   "files": 2,
+   "newest": "2026-11-29 16:45:12",
+   "path": "equations-kztvkg53",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 18:02:12",
+   "path": "equations-l1axcv_4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:18:25",
+   "path": "equations-l1e4496_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 22:26:59",
+   "path": "equations-l26fly0y",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 18:02:18",
+   "path": "equations-l2kfrmqa",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 94871,
+   "files": 3,
+   "newest": "2026-11-29 16:50:06",
+   "path": "equations-l5tzwled",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 18:02:27",
+   "path": "equations-l6ev5_gy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 23:39:39",
+   "path": "equations-l_yxch0c",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27339,
+   "files": 3,
+   "newest": "2026-11-29 17:01:13",
+   "path": "equations-ljr908rn",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 21:43:54",
+   "path": "equations-ljs1p0m1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 96922,
+   "files": 3,
+   "newest": "2026-11-29 17:15:48",
+   "path": "equations-ll49oohs",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 21:43:58",
+   "path": "equations-lpc3_ifx",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-30 00:18:13",
+   "path": "equations-lpsx5dwo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-30 00:42:08",
+   "path": "equations-lt4pug4v",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:42:23",
+   "path": "equations-lu0vwppv",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66830,
+   "files": 3,
+   "newest": "2026-11-29 16:47:28",
+   "path": "equations-lz36jvz_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-30 00:18:01",
+   "path": "equations-m50x08g1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 18:02:29",
+   "path": "equations-m9m1_vx0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-30 00:18:24",
+   "path": "equations-mamuqxwa",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 34054,
+   "files": 3,
+   "newest": "2026-11-29 16:47:24",
+   "path": "equations-md6o6l8t",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 22:26:50",
+   "path": "equations-mhh6cdno",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 17:44:09",
+   "path": "equations-mhx_mk1c",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 18:02:13",
+   "path": "equations-mjqx_es_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51033,
+   "files": 3,
+   "newest": "2026-11-29 17:01:07",
+   "path": "equations-mk1grxw1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 21:43:15",
+   "path": "equations-mlnorl58",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 22:27:00",
+   "path": "equations-mmkqsojh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89147,
+   "files": 3,
+   "newest": "2026-11-29 17:15:55",
+   "path": "equations-mo_hm5wn",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51033,
+   "files": 3,
+   "newest": "2026-11-29 16:47:25",
+   "path": "equations-msdlcbf_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 80726,
+   "files": 4,
+   "newest": "2026-11-29 23:39:23",
+   "path": "equations-mu8f58j6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53212,
+   "files": 2,
+   "newest": "2026-11-29 16:45:13",
+   "path": "equations-mv9hec4z",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 86811,
+   "files": 3,
+   "newest": "2026-11-29 16:50:03",
+   "path": "equations-mxbci45i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-30 00:41:56",
+   "path": "equations-n06mnse9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 21:43:32",
+   "path": "equations-n2c4s6_v",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 17:41:55",
+   "path": "equations-n74ng_x2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 81794,
+   "files": 2,
+   "newest": "2026-11-29 16:44:46",
+   "path": "equations-n9bcc7x4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 18:02:30",
+   "path": "equations-nbf2q5h7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 22:27:17",
+   "path": "equations-nd0zm4z0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 23:58:22",
+   "path": "equations-nd63e3yw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-30 00:41:57",
+   "path": "equations-nfipzjas",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:50:17",
+   "path": "equations-nlad888o",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 17:44:10",
+   "path": "equations-noz1l_5k",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 23:39:38",
+   "path": "equations-nqye9qv9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 23:58:10",
+   "path": "equations-nsmr51w2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63425,
+   "files": 3,
+   "newest": "2026-11-29 16:50:17",
+   "path": "equations-nsrbsi4_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 23:58:19",
+   "path": "equations-ntwsah1n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:50:03",
+   "path": "equations-nuch_bns",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-30 00:42:21",
+   "path": "equations-nwl19tl_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 17:43:54",
+   "path": "equations-nxpowzwp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-30 00:42:06",
+   "path": "equations-nyu3qejk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 23:39:20",
+   "path": "equations-o36g10al",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 49314,
+   "files": 3,
+   "newest": "2026-11-29 17:15:49",
+   "path": "equations-o47jl5fw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:18:29",
+   "path": "equations-o6x92m7f",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 22:27:05",
+   "path": "equations-o8tdz6g_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 23:58:29",
+   "path": "equations-o99bu9jl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 23:39:30",
+   "path": "equations-oa2bzlms",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-30 00:42:13",
+   "path": "equations-ob1qasar",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 91828,
+   "files": 4,
+   "newest": "2026-11-29 22:26:48",
+   "path": "equations-ofokg3of",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 22:27:09",
+   "path": "equations-ojwcl2is",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 50205,
+   "files": 2,
+   "newest": "2026-11-29 16:45:19",
+   "path": "equations-okpunauu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142586,
+   "files": 3,
+   "newest": "2026-11-29 17:01:03",
+   "path": "equations-okws0aq2",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 84498,
+   "files": 4,
+   "newest": "2026-11-29 17:43:57",
+   "path": "equations-oqfiz_hl",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 23:58:26",
+   "path": "equations-osrvluwv",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 64636,
+   "files": 3,
+   "newest": "2026-11-29 16:47:26",
+   "path": "equations-ouy18v8l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 22:27:13",
+   "path": "equations-ovt23fak",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 23:12:19",
+   "path": "equations-ox_kcqbm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:44:14",
+   "path": "equations-oz47ahua",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27807,
+   "files": 3,
+   "newest": "2026-11-29 16:47:31",
+   "path": "equations-oz715nyf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58559,
+   "files": 3,
+   "newest": "2026-11-29 17:37:30",
+   "path": "equations-p3ev7j5v",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:46:29",
+   "path": "equations-p9q6ykzk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71396,
+   "files": 3,
+   "newest": "2026-11-29 17:01:09",
+   "path": "equations-p__ue_fy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 121475,
+   "files": 3,
+   "newest": "2026-11-29 16:47:17",
+   "path": "equations-pkz37yz4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71396,
+   "files": 3,
+   "newest": "2026-11-29 16:50:12",
+   "path": "equations-pnnxq6ri",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 22:27:04",
+   "path": "equations-ps_r22j3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:42:00",
+   "path": "equations-pslqfu9i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-30 00:18:11",
+   "path": "equations-pzyfvgx1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 17:15:57",
+   "path": "equations-q5g1pif_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 22:26:44",
+   "path": "equations-q8_efb6a",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 21:43:33",
+   "path": "equations-q9g5m__9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 23:39:38",
+   "path": "equations-q9r5ci0d",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 21:43:21",
+   "path": "equations-qaip_m8g",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 23:12:48",
+   "path": "equations-qb_zc4vg",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 56652,
+   "files": 3,
+   "newest": "2026-11-29 16:50:12",
+   "path": "equations-qd22x8w0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 81381,
+   "files": 3,
+   "newest": "2026-11-29 16:47:20",
+   "path": "equations-qenfwxdh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 16:48:54",
+   "path": "equations-qhxw1fxp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 23:12:16",
+   "path": "equations-qi112e9s",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 23:39:26",
+   "path": "equations-qla10bwk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 21:43:44",
+   "path": "equations-qojzldzu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82278,
+   "files": 3,
+   "newest": "2026-11-29 17:00:57",
+   "path": "equations-qp386uzc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 23:58:17",
+   "path": "equations-qqbu052i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66726,
+   "files": 3,
+   "newest": "2026-11-29 17:15:49",
+   "path": "equations-qqyw75en",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 17:44:05",
+   "path": "equations-rb12_42s",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51033,
+   "files": 3,
+   "newest": "2026-11-29 16:50:10",
+   "path": "equations-rf99ia58",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 23:12:35",
+   "path": "equations-rfzfs3i0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90222,
+   "files": 3,
+   "newest": "2026-11-29 17:01:11",
+   "path": "equations-rgyidhhy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-29 23:58:19",
+   "path": "equations-rjnw9_xy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90222,
+   "files": 3,
+   "newest": "2026-11-29 16:47:29",
+   "path": "equations-rklrcp_x",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:39:40",
+   "path": "equations-rlsaxdmc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:18:29",
+   "path": "equations-rr7cw_0l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 18:03:27",
+   "path": "equations-ru3bucxh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98224,
+   "files": 4,
+   "newest": "2026-11-29 22:27:08",
+   "path": "equations-ry28amme",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-30 00:18:27",
+   "path": "equations-s1_pd7al",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 22:26:48",
+   "path": "equations-s1_sk72b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 21:43:53",
+   "path": "equations-s2uw3yid",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 23:58:23",
+   "path": "equations-s43fj10m",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 17:21:07",
+   "path": "equations-sayqki78",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 0,
+   "files": 0,
+   "newest": "2026-11-29 23:58:30",
+   "path": "equations-si_723uj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58490,
+   "files": 3,
+   "newest": "2026-11-29 16:48:24",
+   "path": "equations-sj2_wbbo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 92088,
+   "files": 2,
+   "newest": "2026-11-29 16:39:59",
+   "path": "equations-sjxbzk15",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:37:31",
+   "path": "equations-sk5pifro",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 17:44:10",
+   "path": "equations-sm6xtajq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 23:12:30",
+   "path": "equations-sq9alu73",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 21:43:37",
+   "path": "equations-sqyhm3h6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 234092,
+   "files": 3,
+   "newest": "2026-11-29 16:47:18",
+   "path": "equations-stnawssb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 23:39:37",
+   "path": "equations-sxg_1_ep",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 50205,
+   "files": 2,
+   "newest": "2026-11-29 16:44:10",
+   "path": "equations-szziialf",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 22:27:11",
+   "path": "equations-t5bn9ir0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 25281,
+   "files": 2,
+   "newest": "2026-11-29 16:45:20",
+   "path": "equations-t5sc63av",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-30 00:18:25",
+   "path": "equations-ta2vor2x",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 17:44:14",
+   "path": "equations-td0b5r4i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 18:02:32",
+   "path": "equations-teihh7h7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 86811,
+   "files": 3,
+   "newest": "2026-11-29 17:15:43",
+   "path": "equations-tfcl0927",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 21:43:46",
+   "path": "equations-thto7zze",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 23:39:31",
+   "path": "equations-tq_1yfnq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 23:39:29",
+   "path": "equations-ttoi0lk_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 94871,
+   "files": 3,
+   "newest": "2026-11-29 17:15:47",
+   "path": "equations-tv2l43pb",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 23:39:41",
+   "path": "equations-txudlzzk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 132696,
+   "files": 3,
+   "newest": "2026-11-29 17:15:56",
+   "path": "equations-u13va49a",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 23:58:18",
+   "path": "equations-u674924e",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 21:43:28",
+   "path": "equations-u_26bx0o",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 77755,
+   "files": 4,
+   "newest": "2026-11-30 00:42:12",
+   "path": "equations-ucoovsll",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 21:43:41",
+   "path": "equations-udzalvz8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 82278,
+   "files": 3,
+   "newest": "2026-11-29 16:47:16",
+   "path": "equations-ufcj4r6y",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 86811,
+   "files": 3,
+   "newest": "2026-11-29 17:00:59",
+   "path": "equations-uibh4d9l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27339,
+   "files": 3,
+   "newest": "2026-11-29 16:47:31",
+   "path": "equations-ukbx3_7b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66726,
+   "files": 3,
+   "newest": "2026-11-29 17:01:05",
+   "path": "equations-unl7ba2r",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 21:43:48",
+   "path": "equations-uq2jgz6n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 17:43:59",
+   "path": "equations-uqcf20eu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62851,
+   "files": 4,
+   "newest": "2026-11-29 21:43:38",
+   "path": "equations-uqq40fzk",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-29 21:43:27",
+   "path": "equations-uuh268gq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27339,
+   "files": 3,
+   "newest": "2026-11-29 16:50:15",
+   "path": "equations-uvimxqpw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 46188,
+   "files": 2,
+   "newest": "2026-11-29 16:45:14",
+   "path": "equations-uwk2sq3l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 18:02:26",
+   "path": "equations-uxo3ae2t",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98481,
+   "files": 3,
+   "newest": "2026-11-29 16:47:19",
+   "path": "equations-v135_5it",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 23:58:08",
+   "path": "equations-v4933cqc",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-29 17:43:52",
+   "path": "equations-v49tu6qw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58533,
+   "files": 3,
+   "newest": "2026-11-29 17:01:07",
+   "path": "equations-v5klpm5f",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98481,
+   "files": 3,
+   "newest": "2026-11-29 17:01:01",
+   "path": "equations-v9ykh4d4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-29 23:12:53",
+   "path": "equations-vaq71nns",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-30 00:42:17",
+   "path": "equations-vl1m0eyi",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-29 17:43:56",
+   "path": "equations-vndw6yh8",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:42:22",
+   "path": "equations-voi1msum",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72415,
+   "files": 4,
+   "newest": "2026-11-29 23:58:21",
+   "path": "equations-vorc2ozz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 23:12:33",
+   "path": "equations-vrmic4m5",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 57473,
+   "files": 3,
+   "newest": "2026-11-29 17:15:52",
+   "path": "equations-vuqe8qrq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 17:15:22",
+   "path": "equations-vvb_jef7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58533,
+   "files": 3,
+   "newest": "2026-11-29 17:15:51",
+   "path": "equations-vxtw0pqu",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 18605,
+   "files": 4,
+   "newest": "2026-11-29 23:12:47",
+   "path": "equations-w0_9o57s",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3946,
+   "files": 1,
+   "newest": "2026-11-30 00:42:21",
+   "path": "equations-w19zjlz0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 23:12:31",
+   "path": "equations-w2roph0b",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63425,
+   "files": 3,
+   "newest": "2026-11-29 16:47:32",
+   "path": "equations-w46md4ff",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 129330,
+   "files": 4,
+   "newest": "2026-11-29 23:58:03",
+   "path": "equations-w4902mt3",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 23:12:46",
+   "path": "equations-w4mks49o",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-30 00:18:26",
+   "path": "equations-whagefbq",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90142,
+   "files": 3,
+   "newest": "2026-11-29 16:47:28",
+   "path": "equations-whw3bhbz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 57473,
+   "files": 3,
+   "newest": "2026-11-29 16:50:11",
+   "path": "equations-wiscicah",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 17:44:02",
+   "path": "equations-wjje5r_f",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30333,
+   "files": 4,
+   "newest": "2026-11-29 23:39:40",
+   "path": "equations-wjy24v8k",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62368,
+   "files": 4,
+   "newest": "2026-11-29 22:27:16",
+   "path": "equations-wl8drmzp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:15:44",
+   "path": "equations-wn1saaws",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 95572,
+   "files": 4,
+   "newest": "2026-11-29 23:12:45",
+   "path": "equations-wu83dyx6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63425,
+   "files": 3,
+   "newest": "2026-11-29 17:15:58",
+   "path": "equations-wyzi3b9a",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-29 23:39:28",
+   "path": "equations-x0j90qj_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 18:02:33",
+   "path": "equations-x8pidoiz",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 111825,
+   "files": 3,
+   "newest": "2026-11-29 16:47:20",
+   "path": "equations-x8py5z5i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 18:01:54",
+   "path": "equations-x95sikmy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 122242,
+   "files": 3,
+   "newest": "2026-11-29 16:47:17",
+   "path": "equations-x_swpz6p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 21:43:35",
+   "path": "equations-xa4nxm78",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 23:12:18",
+   "path": "equations-xajrcs4h",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 17:43:53",
+   "path": "equations-xcbx5wn7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 23:39:39",
+   "path": "equations-xdaxk6f6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 71729,
+   "files": 4,
+   "newest": "2026-11-29 18:02:20",
+   "path": "equations-xi726n5l",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 111825,
+   "files": 3,
+   "newest": "2026-11-29 16:50:05",
+   "path": "equations-xo_1e_lo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 23:39:32",
+   "path": "equations-xonrwyi_",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 29939,
+   "files": 4,
+   "newest": "2026-11-29 23:58:25",
+   "path": "equations-xqte3cmh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 247216,
+   "files": 4,
+   "newest": "2026-11-29 23:58:05",
+   "path": "equations-xus1xkiy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 94871,
+   "files": 3,
+   "newest": "2026-11-29 17:01:03",
+   "path": "equations-xw3akfm7",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98481,
+   "files": 3,
+   "newest": "2026-11-29 16:50:04",
+   "path": "equations-xyakiibp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 60916,
+   "files": 4,
+   "newest": "2026-11-29 18:02:23",
+   "path": "equations-xzu3m0ai",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 132696,
+   "files": 3,
+   "newest": "2026-11-29 17:01:12",
+   "path": "equations-y12pf9bo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 101756,
+   "files": 4,
+   "newest": "2026-11-30 00:18:09",
+   "path": "equations-y3kltvyh",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 102639,
+   "files": 4,
+   "newest": "2026-11-29 17:43:56",
+   "path": "equations-y65vps7n",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 16:48:46",
+   "path": "equations-y6hya50r",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51261,
+   "files": 3,
+   "newest": "2026-11-29 17:15:48",
+   "path": "equations-y82ozxzp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55878,
+   "files": 4,
+   "newest": "2026-11-29 23:12:37",
+   "path": "equations-y9ps_018",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 139464,
+   "files": 4,
+   "newest": "2026-11-29 18:02:25",
+   "path": "equations-y_5gvx3s",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 99740,
+   "files": 4,
+   "newest": "2026-11-30 00:18:08",
+   "path": "equations-yarjyp7i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-29 17:44:01",
+   "path": "equations-yc4_eksw",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 34054,
+   "files": 3,
+   "newest": "2026-11-29 17:01:06",
+   "path": "equations-yh_zcm7u",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-30 00:18:12",
+   "path": "equations-yjwitvfm",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 130289,
+   "files": 4,
+   "newest": "2026-11-29 21:43:17",
+   "path": "equations-yn53m47d",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58743,
+   "files": 4,
+   "newest": "2026-11-29 23:57:36",
+   "path": "equations-yprn15uv",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 90142,
+   "files": 3,
+   "newest": "2026-11-29 17:15:54",
+   "path": "equations-yq3_zphy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 55879,
+   "files": 4,
+   "newest": "2026-11-29 22:26:56",
+   "path": "equations-ytbflc5m",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54612,
+   "files": 2,
+   "newest": "2026-11-29 16:40:08",
+   "path": "equations-yursmv24",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 51261,
+   "files": 3,
+   "newest": "2026-11-29 17:01:04",
+   "path": "equations-yzencxnr",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 117345,
+   "files": 4,
+   "newest": "2026-11-30 00:18:06",
+   "path": "equations-z1w76x1d",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142586,
+   "files": 3,
+   "newest": "2026-11-29 16:50:06",
+   "path": "equations-z23i_hay",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:12:56",
+   "path": "equations-z2aeewcj",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 72403,
+   "files": 4,
+   "newest": "2026-11-29 22:26:57",
+   "path": "equations-z7qgrdve",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 54474,
+   "files": 3,
+   "newest": "2026-11-29 17:01:13",
+   "path": "equations-z_euvrhp",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:58:31",
+   "path": "equations-z_opv0o0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 147227,
+   "files": 4,
+   "newest": "2026-11-29 23:58:12",
+   "path": "equations-z_rpz27k",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 58557,
+   "files": 3,
+   "newest": "2026-11-29 17:01:00",
+   "path": "equations-zah086z5",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 30798,
+   "files": 2,
+   "newest": "2026-11-29 16:45:12",
+   "path": "equations-zav19ar4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 70695,
+   "files": 4,
+   "newest": "2026-11-29 17:44:04",
+   "path": "equations-zb2nqzuy",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-30 00:18:03",
+   "path": "equations-zdiog6ku",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 66830,
+   "files": 3,
+   "newest": "2026-11-29 17:01:10",
+   "path": "equations-zi8mmfz0",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 137945,
+   "files": 2,
+   "newest": "2026-11-29 16:45:10",
+   "path": "equations-zluout3c",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 98112,
+   "files": 4,
+   "newest": "2026-11-30 00:18:19",
+   "path": "equations-zopbsj3i",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 68297,
+   "files": 4,
+   "newest": "2026-11-29 23:58:27",
+   "path": "equations-zsokl7s4",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 53890,
+   "files": 4,
+   "newest": "2026-11-30 00:42:07",
+   "path": "equations-ztiftfg6",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 62502,
+   "files": 4,
+   "newest": "2026-11-29 23:12:55",
+   "path": "equations-ztql7c2p",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 89569,
+   "files": 4,
+   "newest": "2026-11-30 00:17:59",
+   "path": "equations-zx44mppo",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 37310,
+   "files": 4,
+   "newest": "2026-11-29 23:58:15",
+   "path": "equations-zyoogae9",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 63854,
+   "files": 4,
+   "newest": "2026-11-29 23:39:32",
+   "path": "equations-zzcfced1",
+   "pattern": "equations-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927051,
+   "files": 8,
+   "newest": "2026-11-29 16:44:10",
+   "path": "verified-0lmpmgtl",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-29 22:26:10",
+   "path": "verified-0zsg4ti8",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 17:00:34",
+   "path": "verified-45kg27sr",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 23:58:34",
+   "path": "verified-4g6cqu5u",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 23:12:58",
+   "path": "verified-57ho0gyv",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 22:27:22",
+   "path": "verified-5co1pz7v",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-29 21:42:33",
+   "path": "verified-5r1mjeih",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 18:01:53",
+   "path": "verified-7rw01jzr",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-30 00:41:31",
+   "path": "verified-a7toeiq2",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 23:39:44",
+   "path": "verified-abronx20",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 18:02:34",
+   "path": "verified-adsc_kpe",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-29 23:57:35",
+   "path": "verified-b6p20sc4",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 17:43:26",
+   "path": "verified-bqgwa6bf",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 16:47:43",
+   "path": "verified-csbzm955",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 22:26:11",
+   "path": "verified-egz2ev9l",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 17:00:35",
+   "path": "verified-ejk2koqo",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 4739722,
+   "files": 8,
+   "newest": "2026-11-29 17:21:31",
+   "path": "verified-ex12wjhi",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-29 23:11:40",
+   "path": "verified-gn3ihbdq",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 17:41:58",
+   "path": "verified-if9fokm5",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-29 23:38:54",
+   "path": "verified-inh9_yyf",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 5778297,
+   "files": 124,
+   "newest": "2026-11-28 01:07:22",
+   "path": "verified-ix4j5cpz",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 16:47:03",
+   "path": "verified-k7g9nrra",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 4741587,
+   "files": 8,
+   "newest": "2026-11-29 16:33:04",
+   "path": "verified-lcirmz_3",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 18:03:06",
+   "path": "verified-lgdjab33",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-30 00:41:32",
+   "path": "verified-ln27eh8r",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 17:44:16",
+   "path": "verified-m4y8okw2",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142841,
+   "files": 6,
+   "newest": "2026-11-29 16:44:10",
+   "path": "verified-mzwx3274",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-30 00:42:25",
+   "path": "verified-okf0c5vz",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 2781022,
+   "files": 9,
+   "newest": "2026-11-29 16:33:05",
+   "path": "verified-oz0nlz28",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 23:38:55",
+   "path": "verified-p0aih5wj",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 16:47:44",
+   "path": "verified-p5jn9x4q",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 16:49:43",
+   "path": "verified-q1x910zh",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 17:43:26",
+   "path": "verified-qgd4x5na",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 16:49:43",
+   "path": "verified-qkab6ewa",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 17:15:22",
+   "path": "verified-qz9ipbez",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927453,
+   "files": 8,
+   "newest": "2026-11-30 00:17:31",
+   "path": "verified-r5oa2wy0",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 23:57:35",
+   "path": "verified-ux6dc6o4",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 17:56:57",
+   "path": "verified-v001_178",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 17:15:22",
+   "path": "verified-vae56ens",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-30 00:18:31",
+   "path": "verified-vmkt2ru7",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 819,
+   "files": 1,
+   "newest": "2026-11-29 21:44:00",
+   "path": "verified-we2ouhbj",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 1927029,
+   "files": 8,
+   "newest": "2026-11-29 18:01:53",
+   "path": "verified-wsyn0uit",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-30 00:17:32",
+   "path": "verified-xh6ozwfd",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 21:42:34",
+   "path": "verified-xnpoyg30",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 16:47:04",
+   "path": "verified-xpbp9j7g",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 142819,
+   "files": 6,
+   "newest": "2026-11-29 23:11:41",
+   "path": "verified-z2mu3wcw",
+   "pattern": "verified-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3269237,
+   "files": 71,
+   "newest": "2026-11-29 17:19:27",
+   "path": "speed-cache-ayhnpzk7",
+   "pattern": "speed-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3269238,
+   "files": 71,
+   "newest": "2026-11-29 16:59:33",
+   "path": "speed-cache-h2hq_q27",
+   "pattern": "speed-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27773254,
+   "files": 102,
+   "newest": "2026-11-29 16:59:34",
+   "path": "speed-ky9uflw8",
+   "pattern": "speed-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 27773254,
+   "files": 102,
+   "newest": "2026-11-29 17:19:29",
+   "path": "speed-x859b0_r",
+   "pattern": "speed-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 358105,
+   "files": 11,
+   "newest": "2026-11-29 18:03:27",
+   "path": "tmp4m22wfay",
+   "pattern": "tmp*",
+   "tier": "A"
+  },
+  {
+   "bytes": 141334,
+   "files": 3,
+   "newest": "2026-11-29 17:37:31",
+   "path": "tmp6y7eg5zv",
+   "pattern": "tmp*",
+   "tier": "A"
+  },
+  {
+   "bytes": 358105,
+   "files": 11,
+   "newest": "2026-11-29 17:37:30",
+   "path": "tmpdzezgj25",
+   "pattern": "tmp*",
+   "tier": "A"
+  },
+  {
+   "bytes": 358105,
+   "files": 11,
+   "newest": "2026-11-29 17:41:04",
+   "path": "tmpi60a8j_q",
+   "pattern": "tmp*",
+   "tier": "A"
+  },
+  {
+   "bytes": 141334,
+   "files": 3,
+   "newest": "2026-11-29 17:41:05",
+   "path": "tmprxei3uib",
+   "pattern": "tmp*",
+   "tier": "A"
+  },
+  {
+   "bytes": 141334,
+   "files": 3,
+   "newest": "2026-11-29 18:03:28",
+   "path": "tmptjef74rj",
+   "pattern": "tmp*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 23:40:42",
+   "path": "r2-neg-test-0mjikhrm",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:33:02",
+   "path": "r2-neg-test-0wctahqp",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 23:53:03",
+   "path": "r2-neg-test-0x70ha47",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:41:57",
+   "path": "r2-neg-test-2e3leg25",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:29:14",
+   "path": "r2-neg-test-3ah7cew8",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:30:42",
+   "path": "r2-neg-test-53ls05nm",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:28:00",
+   "path": "r2-neg-test-8fqmuoaa",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 2603,
+   "files": 1,
+   "newest": "2026-11-29 16:34:38",
+   "path": "r2-neg-test-973na5qp",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:27:25",
+   "path": "r2-neg-test-9yr6p21e",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:44:49",
+   "path": "r2-neg-test-b9s1e8go",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:38:02",
+   "path": "r2-neg-test-cx2cyf0t",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 16:59:46",
+   "path": "r2-neg-test-dg4uss2j",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:47:24",
+   "path": "r2-neg-test-efbru8pc",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 16:38:14",
+   "path": "r2-neg-test-epokqdg_",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:30:02",
+   "path": "r2-neg-test-ij7fy2un",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-30 00:19:59",
+   "path": "r2-neg-test-iqcpc4__",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:28:33",
+   "path": "r2-neg-test-ix0khw89",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-30 00:43:30",
+   "path": "r2-neg-test-ix6jcq_5",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:40:49",
+   "path": "r2-neg-test-kcuys8ia",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 22:29:06",
+   "path": "r2-neg-test-n4e4a99_",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:38:37",
+   "path": "r2-neg-test-o8soeo45",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 7810,
+   "files": 3,
+   "newest": "2026-11-28 10:31:15",
+   "path": "r2-neg-test-pne1uf_c",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 17:16:04",
+   "path": "r2-neg-test-psag78xt",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:46:27",
+   "path": "r2-neg-test-qtug_q1s",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 21:34:19",
+   "path": "r2-neg-test-snrfgxj_",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 17:55:16",
+   "path": "r2-neg-test-tz7tf0q6",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 2603,
+   "files": 1,
+   "newest": "2026-11-29 16:37:32",
+   "path": "r2-neg-test-u01r0m8e",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-29 11:12:10",
+   "path": "r2-neg-test-um528ooo",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 8282,
+   "files": 5,
+   "newest": "2026-11-28 10:43:45",
+   "path": "r2-neg-test-w3wlhh52",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 22:40:30",
+   "path": "r2-neg-test-wifrmk9x",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 9765,
+   "files": 5,
+   "newest": "2026-11-29 17:42:39",
+   "path": "r2-neg-test-zsqbdhoz",
+   "pattern": "r2-neg-test-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 23:53:16",
+   "path": "r2-rode-mut-2ljnwghi",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 17:00:06",
+   "path": "r2-rode-mut-38o8lrhl",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:33:06",
+   "path": "r2-rode-mut-3culd26q",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:30:06",
+   "path": "r2-rode-mut-475jd0eh",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 22:40:52",
+   "path": "r2-rode-mut-4sd8bvrt",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:30:46",
+   "path": "r2-rode-mut-5lxb4m85",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 23:40:52",
+   "path": "r2-rode-mut-8it1o9j_",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:31:19",
+   "path": "r2-rode-mut-8sfodl3z",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:29:18",
+   "path": "r2-rode-mut-9ek_qd9p",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 16:35:03",
+   "path": "r2-rode-mut-9invfest",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 17:55:26",
+   "path": "r2-rode-mut-ctq3_r3w",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3402,
+   "files": 14,
+   "newest": "2026-11-28 10:43:53",
+   "path": "r2-rode-mut-du1jvt36",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 2955,
+   "files": 11,
+   "newest": "2026-11-28 10:40:58",
+   "path": "r2-rode-mut-emgsq7z_",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 11:12:21",
+   "path": "r2-rode-mut-fj1209uy",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-30 00:20:10",
+   "path": "r2-rode-mut-hry_nefa",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:28:03",
+   "path": "r2-rode-mut-idusmbf4",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3402,
+   "files": 14,
+   "newest": "2026-11-28 10:44:58",
+   "path": "r2-rode-mut-jdot3jau",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:28:37",
+   "path": "r2-rode-mut-js55hfnz",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 660,
+   "files": 5,
+   "newest": "2026-11-28 10:27:27",
+   "path": "r2-rode-mut-m4zqi8mz",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 21:34:38",
+   "path": "r2-rode-mut-n1_mxl13",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 17:16:15",
+   "path": "r2-rode-mut-ohfkegz6",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-30 00:43:40",
+   "path": "r2-rode-mut-q4ieuzmn",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 22:29:24",
+   "path": "r2-rode-mut-rwmvz8mv",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 16:37:45",
+   "path": "r2-rode-mut-rx97odbp",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 17:42:58",
+   "path": "r2-rode-mut-t9_ncbxt",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 879,
+   "files": 7,
+   "newest": "2026-11-28 10:38:07",
+   "path": "r2-rode-mut-u2yqcren",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 2955,
+   "files": 11,
+   "newest": "2026-11-28 10:42:03",
+   "path": "r2-rode-mut-u9dz8x60",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-29 16:38:30",
+   "path": "r2-rode-mut-vcy4ytxg",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-28 10:47:34",
+   "path": "r2-rode-mut-w4wjxrwb",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 3725,
+   "files": 16,
+   "newest": "2026-11-28 10:46:38",
+   "path": "r2-rode-mut-xr5vbiuz",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 879,
+   "files": 7,
+   "newest": "2026-11-28 10:38:41",
+   "path": "r2-rode-mut-zav9hadz",
+   "pattern": "r2-rode-mut-*",
+   "tier": "A"
+  },
+  {
+   "bytes": 17651,
+   "files": 1,
+   "newest": "2026-11-28 09:28:53",
+   "path": "__pycache__",
+   "pattern": "__pycache__",
+   "tier": "A"
+  },
+  {
+   "bytes": 2990485469,
+   "files": 10693,
+   "newest": "2026-11-30 00:24:09",
+   "path": "ngb",
+   "pattern": "ngb",
+   "tier": "B"
+  },
+  {
+   "bytes": 134392872,
+   "files": 6189,
+   "newest": "2026-11-30 00:56:22",
+   "path": "ncr",
+   "pattern": "ncr",
+   "tier": "B"
+  },
+  {
+   "bytes": 1276962182,
+   "files": 8263,
+   "newest": "2026-11-30 00:56:22",
+   "path": "nrr",
+   "pattern": "nrr",
+   "tier": "B"
+  },
+  {
+   "bytes": 79784312,
+   "files": 6100,
+   "newest": "2026-11-29 22:51:18",
+   "path": "ngm",
+   "pattern": "ngm",
+   "tier": "B"
+  }
+ ],
+ "protected": [
+  "r2_escrow",
+  "r2_runs",
+  "omc_env",
+  "m_next_1",
+  "post_r2",
+  "lint",
+  "r3a_electrical",
+  "cache",
+  "cleanup",
+  "m_next_2/gate_a/replay_*.json",
+  "m_next_2/gate_a/ledger_identity.json",
+  "m_next_2/ledger_dump"
+ ],
+ "sandbox": "C:\\Users\\samee\\Documents\\physlab\\.physlab_tmp",
+ "sandbox_bytes": 41893171167,
+ "schema": "physlab-tmp-cleanup/1",
+ "tier_b": [
+  "ngb",
+  "ncr",
+  "nrr",
+  "ngm"
+ ]
+}
