@@ -1,0 +1,561 @@
+[
+  {
+    "id": "E0a_RCCharging",
+    "model_file": "benchmarks/r3a/E0a_RCCharging.mo",
+    "class": "E0a_RCCharging",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 10.0,
+    "min_period": 1.0,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "v_cap",
+        "expr": "cap.v",
+        "unit": "V",
+        "convention": "cap.p.v - cap.n.v, positive when capacitor top plate is above ground"
+      },
+      {
+        "name": "i_res",
+        "expr": "res.i",
+        "unit": "A",
+        "convention": "res.p.i, MSL flow positive into res.p (charging current from src.p toward cap.p)"
+      },
+      {
+        "name": "P_loss",
+        "expr": "res.LossPower",
+        "unit": "W",
+        "convention": "res.v * res.i >= 0, Joule heating power leaving res.heatPort into hcap"
+      },
+      {
+        "name": "T_cal",
+        "expr": "hcap.T",
+        "unit": "K",
+        "convention": "calorimeter temperature"
+      }
+    ],
+    "oracle": "values/E0a_RCCharging.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "V": 1e-6,
+        "A": 1e-6,
+        "W": 1e-5,
+        "K": 1e-6,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.thermal",
+      "first_law.combined",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E0b_RLDecay",
+    "model_file": "benchmarks/r3a/E0b_RLDecay.mo",
+    "class": "E0b_RLDecay",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 2.5,
+    "min_period": 0.25,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "i_ind",
+        "expr": "ind.i",
+        "unit": "A",
+        "convention": "ind.p.i, MSL flow positive from ind.p (ground) to ind.n (entering res.p)"
+      },
+      {
+        "name": "v_res",
+        "expr": "res.v",
+        "unit": "V",
+        "convention": "res.p.v - res.n.v, positive voltage drop across resistor in direction of i_ind"
+      },
+      {
+        "name": "P_loss",
+        "expr": "res.LossPower",
+        "unit": "W",
+        "convention": "res.v * res.i >= 0, Joule power delivered to hcap"
+      },
+      {
+        "name": "T_cal",
+        "expr": "hcap.T",
+        "unit": "K",
+        "convention": "calorimeter temperature"
+      }
+    ],
+    "oracle": "values/E0b_RLDecay.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "A": 1e-6,
+        "V": 1e-6,
+        "W": 1e-5,
+        "K": 1e-6,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.thermal",
+      "first_law.combined",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E0c_LCExchange",
+    "model_file": "benchmarks/r3a/E0c_LCExchange.mo",
+    "class": "E0c_LCExchange",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 0.5,
+    "min_period": 0.125,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "v_cap",
+        "expr": "cap.v",
+        "unit": "V",
+        "convention": "cap.p.v - cap.n.v, common top-node voltage above ground"
+      },
+      {
+        "name": "i_ind",
+        "expr": "ind.i",
+        "unit": "A",
+        "convention": "ind.p.i, MSL flow positive from top node through inductor to ground (= -cap.i)"
+      },
+      {
+        "name": "E_elec",
+        "expr": "0.5 * cap.C * cap.v^2 + 0.5 * ind.L * ind.i^2",
+        "unit": "J",
+        "convention": "total stored electromagnetic energy (constant invariant)"
+      }
+    ],
+    "oracle": "values/E0c_LCExchange.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "V": 1e-6,
+        "A": 1e-6,
+        "J": 1e-4,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.combined",
+      "second_law.trivial"
+    ]
+  },
+  {
+    "id": "E1_WheatstoneBridge",
+    "model_file": "benchmarks/r3a/E1_WheatstoneBridge.mo",
+    "class": "E1_WheatstoneBridge",
+    "mode": "equilibrium",
+    "allow_pack": false,
+    "stop_time": 0.0,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "v_node_A",
+        "expr": "r2.v",
+        "unit": "V",
+        "convention": "potential of left bridge node A (r1.n/r2.p/r5.p) above ground"
+      },
+      {
+        "name": "v_node_B",
+        "expr": "r4.v",
+        "unit": "V",
+        "convention": "potential of right bridge node B (r3.n/r4.p/r5.n) above ground"
+      },
+      {
+        "name": "v_bridge",
+        "expr": "r5.v",
+        "unit": "V",
+        "convention": "v_node_A - v_node_B, bridge voltage drop from node A to node B"
+      },
+      {
+        "name": "i_bridge",
+        "expr": "r5.i",
+        "unit": "A",
+        "convention": "r5.p.i, MSL flow positive from node A (r5.p) to node B (r5.n)"
+      },
+      {
+        "name": "i_source",
+        "expr": "src.i",
+        "unit": "A",
+        "convention": "src.p.i, MSL flow positive into src.p (negative when source delivers power)"
+      },
+      {
+        "name": "Q_sink",
+        "expr": "amb.port.Q_flow",
+        "unit": "W",
+        "convention": "MSL heat flow positive into amb.port (equals total resistor Joule power)"
+      },
+      {
+        "name": "P_source",
+        "expr": "-src.v * src.i",
+        "unit": "W",
+        "convention": "electrical power delivered by src into the bridge (> 0)"
+      }
+    ],
+    "oracle": "values/E1_WheatstoneBridge.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "V": 1e-6,
+        "A": 1e-6,
+        "W": 1e-5,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.thermal",
+      "first_law.combined",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E2_SwitchedCapShare",
+    "model_file": "benchmarks/r3a/E2_SwitchedCapShare.mo",
+    "class": "E2_SwitchedCapShare",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 1.0,
+    "min_period": 0.05,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "v_c1",
+        "expr": "c1.v",
+        "unit": "V",
+        "convention": "c1.p.v - c1.n.v, voltage of initially charged capacitor c1"
+      },
+      {
+        "name": "v_c2",
+        "expr": "c2.v",
+        "unit": "V",
+        "convention": "c2.p.v - c2.n.v, voltage of initially uncharged capacitor c2"
+      },
+      {
+        "name": "i_sw",
+        "expr": "sw.i",
+        "unit": "A",
+        "convention": "sw.p.i, MSL flow positive from c1.p through sw into c2.p (jumps at t_sw)"
+      },
+      {
+        "name": "T_cal",
+        "expr": "hcap.T",
+        "unit": "K",
+        "convention": "calorimeter temperature"
+      }
+    ],
+    "oracle": "values/E2_SwitchedCapShare.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "V": 1e-6,
+        "A": 1e-6,
+        "K": 1e-6,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.thermal",
+      "first_law.combined",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E3_SlidingRodPCM",
+    "model_file": "benchmarks/r3a/E3_SlidingRodPCM.mo",
+    "class": "E3_SlidingRodPCM",
+    "mode": "simulate",
+    "allow_pack": true,
+    "stop_time": 15.0,
+    "min_period": 0.4,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "s_rod",
+        "expr": "rod.s",
+        "unit": "m",
+        "convention": "rod position down the inclined rails (+s downslope)"
+      },
+      {
+        "name": "v_rod",
+        "expr": "rod.v",
+        "unit": "m/s",
+        "convention": "rod velocity down the inclined rails (+v downslope)"
+      },
+      {
+        "name": "i_res",
+        "expr": "res.i",
+        "unit": "A",
+        "convention": "res.p.i, MSL flow positive from emf.p through res to ground (= -emf.i > 0 during braking)"
+      },
+      {
+        "name": "f_elec",
+        "expr": "emf.fElectrical",
+        "unit": "N",
+        "convention": "-emf.flange.f = +k_emf * emf.i = rod.flange_b.f, electromagnetic force exerted ON rod in +s direction (negative = magnetic braking)"
+      },
+      {
+        "name": "R_actual",
+        "expr": "res.R_actual",
+        "unit": "Ohm",
+        "convention": "temperature-dependent resistance R_ref * (1 + alpha_R * (pcm.T - T_ref))"
+      },
+      {
+        "name": "H_pcm",
+        "expr": "pcm.H",
+        "unit": "J",
+        "convention": "PCM enthalpy relative to pure solid at T_melt"
+      },
+      {
+        "name": "T_pcm",
+        "expr": "pcm.T",
+        "unit": "K",
+        "convention": "PCM temperature (= res.heatPort.T)"
+      },
+      {
+        "name": "f_liq",
+        "expr": "pcm.f_liq",
+        "unit": "1",
+        "convention": "PCM liquid mass fraction in [0, 1]"
+      }
+    ],
+    "oracle": "values/E3_SlidingRodPCM.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "m": 1e-7,
+        "m/s": 1e-7,
+        "A": 1e-6,
+        "N": 1e-5,
+        "Ohm": 1e-6,
+        "J": 1e-4,
+        "K": 1e-6,
+        "1": 1e-7,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.mechanical",
+      "first_law.thermal",
+      "first_law.combined",
+      "momentum",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E4_TransformerRectifier",
+    "model_file": "benchmarks/r3a/E4_TransformerRectifier.mo",
+    "class": "E4_TransformerRectifier",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 0.6,
+    "min_period": 0.05,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "i_pri",
+        "expr": "xf.i1",
+        "unit": "A",
+        "convention": "xf.p1.i, MSL flow positive into primary winding pin xf.p1"
+      },
+      {
+        "name": "i_sec",
+        "expr": "xf.i2",
+        "unit": "A",
+        "convention": "xf.p2.i, MSL flow positive into secondary winding pin xf.p2 (= -diode.i, negative during forward conduction)"
+      },
+      {
+        "name": "i_load",
+        "expr": "r_load.i",
+        "unit": "A",
+        "convention": "r_load.p.i, MSL flow positive through diode and load toward gnd2 (= diode.i = -xf.i2)"
+      },
+      {
+        "name": "v_load",
+        "expr": "r_load.v",
+        "unit": "V",
+        "convention": "r_load.p.v - r_load.n.v, rectified load voltage above gnd2"
+      },
+      {
+        "name": "P_load",
+        "expr": "r_load.LossPower",
+        "unit": "W",
+        "convention": "instantaneous Joule power dissipated in r_load"
+      },
+      {
+        "name": "P_diode",
+        "expr": "diode.LossPower",
+        "unit": "W",
+        "convention": "instantaneous conduction/leakage loss power in diode"
+      }
+    ],
+    "oracle": "values/E4_TransformerRectifier.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "A": 1e-6,
+        "V": 1e-6,
+        "W": 1e-5,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.thermal",
+      "first_law.combined",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E5_RailGunLauncher",
+    "model_file": "benchmarks/r3a/E5_RailGunLauncher.mo",
+    "class": "E5_RailGunLauncher",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 1.0,
+    "min_period": 0.0625,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "v_cap",
+        "expr": "cap.v",
+        "unit": "V",
+        "convention": "cap.p.v - cap.n.v, capacitor bank voltage above ground"
+      },
+      {
+        "name": "i_loop",
+        "expr": "emf.i",
+        "unit": "A",
+        "convention": "emf.p.i, MSL flow positive from cap.p through sw, res, emf to ground (jumps at t_sw)"
+      },
+      {
+        "name": "v_rod",
+        "expr": "rod.v",
+        "unit": "m/s",
+        "convention": "projectile velocity in +s launch direction"
+      },
+      {
+        "name": "s_rod",
+        "expr": "rod.s",
+        "unit": "m",
+        "convention": "projectile displacement in +s launch direction"
+      },
+      {
+        "name": "f_elec",
+        "expr": "emf.fElectrical",
+        "unit": "N",
+        "convention": "-emf.flange.f = +k_emf * emf.i = rod.flange_a.f, electromagnetic launch force exerted ON rod (> 0 during launch)"
+      },
+      {
+        "name": "T_cal",
+        "expr": "hcap.T",
+        "unit": "K",
+        "convention": "calorimeter temperature (absorbs both sw.LossPower and res.LossPower)"
+      }
+    ],
+    "oracle": "values/E5_RailGunLauncher.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "V": 1e-6,
+        "A": 1e-6,
+        "m/s": 1e-7,
+        "m": 1e-7,
+        "N": 1e-5,
+        "K": 1e-6,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.mechanical",
+      "first_law.thermal",
+      "first_law.combined",
+      "momentum",
+      "second_law.nontrivial"
+    ]
+  },
+  {
+    "id": "E5b_EmfCapCoupled",
+    "model_file": "benchmarks/r3a/E5b_EmfCapCoupled.mo",
+    "class": "E5b_EmfCapCoupled",
+    "mode": "simulate",
+    "allow_pack": false,
+    "stop_time": 6.0,
+    "min_period": 1.0,
+    "rtol": 1e-6,
+    "observables": [
+      {
+        "name": "v_rod",
+        "expr": "rod.v",
+        "unit": "m/s",
+        "convention": "rod velocity in +s direction"
+      },
+      {
+        "name": "s_rod",
+        "expr": "rod.s",
+        "unit": "m",
+        "convention": "rod displacement in +s direction"
+      },
+      {
+        "name": "v_cap",
+        "expr": "cap.v",
+        "unit": "V",
+        "convention": "cap.p.v - cap.n.v = k_emf * rod.v, bus voltage above ground"
+      },
+      {
+        "name": "i_res",
+        "expr": "res.i",
+        "unit": "A",
+        "convention": "res.p.i, MSL flow positive from bus through resistor to ground"
+      },
+      {
+        "name": "T_cal",
+        "expr": "hcap.T",
+        "unit": "K",
+        "convention": "calorimeter temperature"
+      }
+    ],
+    "oracle": "values/E5b_EmfCapCoupled.json",
+    "tolerance": {
+      "rule": "|sim - oracle| <= a_z + 2e-4 * S_z",
+      "rtol": 2e-4,
+      "a_z": {
+        "m/s": 1e-7,
+        "m": 1e-7,
+        "V": 1e-6,
+        "A": 1e-6,
+        "K": 1e-6,
+        "s": 1e-6
+      }
+    },
+    "ledger_expectations": [
+      "first_law.electrical",
+      "first_law.mechanical",
+      "first_law.thermal",
+      "first_law.combined",
+      "momentum",
+      "second_law.nontrivial"
+    ]
+  }
+]

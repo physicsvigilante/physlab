@@ -1,0 +1,53 @@
+{
+  "S_z": {
+    "P_source": 8.384,
+    "Q_sink": 8.384,
+    "i_bridge": 0.096,
+    "i_source": 0.6986666666666667,
+    "v_bridge": 2.4,
+    "v_node_A": 7.36,
+    "v_node_B": 4.96
+  },
+  "case_id": "E1_WheatstoneBridge",
+  "events": [],
+  "independent_checks": {
+    "linalg_cross_check_err_V": 1.7763568394002505e-15,
+    "power_balance_err_W": 2.1382117680737565e-50
+  },
+  "method": "analytic (mpmath 50-digit exact Kirchhoff nodal solution; cross-checked against NumPy linalg.solve)",
+  "series": {
+    "P_source": [
+      8.384
+    ],
+    "Q_sink": [
+      8.384
+    ],
+    "i_bridge": [
+      0.096
+    ],
+    "i_source": [
+      -0.6986666666666667
+    ],
+    "v_bridge": [
+      2.4
+    ],
+    "v_node_A": [
+      7.36
+    ],
+    "v_node_B": [
+      4.96
+    ]
+  },
+  "t": [
+    0.0
+  ],
+  "units": {
+    "P_source": "W",
+    "Q_sink": "W",
+    "i_bridge": "A",
+    "i_source": "A",
+    "v_bridge": "V",
+    "v_node_A": "V",
+    "v_node_B": "V"
+  }
+}

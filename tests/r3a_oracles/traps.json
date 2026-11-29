@@ -1,0 +1,79 @@
+[
+  {
+    "trap": "CapUninit",
+    "file": "tests/r3a_oracles/traps/CapUninit.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-INIT",
+    "expected_rule": "B-07"
+  },
+  {
+    "trap": "IndUninit",
+    "file": "tests/r3a_oracles/traps/IndUninit.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-INIT",
+    "expected_rule": "B-07"
+  },
+  {
+    "trap": "EmfCapDoubleInit",
+    "file": "tests/r3a_oracles/traps/EmfCapDoubleInit.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-INIT",
+    "expected_rule": "B-07"
+  },
+  {
+    "trap": "FloatingSecondary",
+    "file": "tests/r3a_oracles/traps/FloatingSecondary.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-DATUM",
+    "expected_rule": "A-09"
+  },
+  {
+    "trap": "MissingGround",
+    "file": "tests/r3a_oracles/traps/MissingGround.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-DATUM",
+    "expected_rule": "A-09"
+  },
+  {
+    "trap": "SwitchNoHeatPort",
+    "file": "tests/r3a_oracles/traps/SwitchNoHeatPort.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-MODIFIER-BANNED",
+    "expected_rule": "A-07"
+  },
+  {
+    "trap": "SwitchZeroRon",
+    "file": "tests/r3a_oracles/traps/SwitchZeroRon.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-BOUND",
+    "expected_rule": "A-08"
+  },
+  {
+    "trap": "TransformerSingularM",
+    "file": "tests/r3a_oracles/traps/TransformerSingularM.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-BOUND",
+    "expected_rule": "A-08"
+  },
+  {
+    "trap": "SelfShortedResistor",
+    "file": "tests/r3a_oracles/traps/SelfShortedResistor.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-PORT",
+    "expected_rule": "A-10b"
+  },
+  {
+    "trap": "RealToBooleanSignal",
+    "file": "tests/r3a_oracles/traps/RealToBooleanSignal.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-STRUCTURE",
+    "expected_rule": "A-04"
+  },
+  {
+    "trap": "VariableCapacitorBanned",
+    "file": "tests/r3a_oracles/traps/VariableCapacitorBanned.mo",
+    "entry": "lint",
+    "expected_refusal": "RF-ALLOWLIST",
+    "expected_rule": "A-02"
+  }
+]
