@@ -255,3 +255,28 @@
     3. close-out before C-09 (recommended).
 
     **Fresh blind qualification is not authorized and has not started.**
+- **rev 19 (2026-11-29): M-next-2 close-out implemented, and its prechecks pass. STOPPING for the owner's handoff of the cross-model close-out review to Neon (`gemini-4-neon`), plus the owner's E3/E4 spot-check.**
+  - **Owner approvals:**
+    - the full close-out scope;
+    - a kernel ceiling of 3,225 (`CONTRACT_v1.2_ADDENDUM.md` B-9);
+    - the spot-check aid;
+    - the close-out before fresh blind qualification, which is **not started**.
+  - **Gate B is preserved,** at `63617aa` and with its B-8 limitations. `test_zero_python` is now pinned to `28cdad1..63617aa`.
+  - **Close-out** (`docs/m_next_2/CLOSEOUT_REPORT.md`):
+    - **N-1:** sorted DATUM-REF families.
+    - **N-2:** a malformed `_init.xml` is `B-01 RF-TOOLCHAIN`.
+    - **N-3:** `extract_equations` `work_dir` containment.
+    - **N-5:** malformed registry rules fail at load.
+    - **N-6:** event episodes within one base step; E4 at `G_off = 5e-6` now verifies.
+    - **Port-group `A-10b`:** `self_short_ok` removed from the transformers.
+    - **Data:** `Lm1` added to `literal_ok`.
+  - **Evidence:**
+    - 7 new witnesses, all failing on the Gate-B kernel;
+    - 112/112 tests;
+    - R2 replay against `gateb`: 100/100 identical and 95 verified models bit-identical;
+    - kernel 3,218 of 3,225.
+  - **Spot-check aid:** `docs/m_next_2/SPOTCHECK_E3_E4.md`, with the optional helper `scripts/spotcheck_e3_e4.py`.
+  - **Handoff:**
+    - Brief: [CLOSEOUT_REVIEW_BRIEF.md](../docs/m_next_2/handoff/CLOSEOUT_REVIEW_BRIEF.md). It opens with a model check.
+    - Suggested prompt: [CLOSEOUT_REVIEW_SUGGESTED_PROMPT.md](../docs/m_next_2/handoff/CLOSEOUT_REVIEW_SUGGESTED_PROMPT.md).
+    - Target: the commit adding this entry.

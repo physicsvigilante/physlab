@@ -37,6 +37,14 @@ _IDENT = re.compile(r"(?<![\w])[A-Za-z_]\w*")  # identifiers and dotted segments
 _KEEP = {"and", "or", "not", "True", "False"}
 
 
+def _relation(expr: str) -> bool:
+    """A registry rule is a Modelica relation (`^` for powers; Python `**` is rejected, Layer A cannot read it)."""
+    try:
+        return "**" not in expr and isinstance(ast.parse(expr.replace("^", "**"), mode="eval").body, (ast.Compare, ast.BoolOp))
+    except SyntaxError:
+        return False
+
+
 def _unmangle(name: str) -> str:
     return name[5:-2] if name.startswith("__kw_") and name.endswith("__") else name
 
@@ -121,6 +129,10 @@ def load_registry(path: Path | None = None, *, profile: str = "teach") -> Regist
             raise ValueError(f"duplicate class row {row['path']} / {row['id']}")
         for key in LEDGER_KEYS:  # uniform ledger rows for G-ledger
             row["ledger"].setdefault(key, "0")
+        for expr in [*row.get("bounds", {}).values(), *row.get("banned", {}).values(),
+                     *(rule[k] for rule in row.get("required_if", []) for k in ("when", "require"))]:
+            if not _relation(expr):  # N-5: a malformed rule expression fails closed at load, never skips silently
+                raise ValueError(f"class row {row['path']}: malformed rule expression {expr!r}")
         for port in row.get("ports", []):
             if port["connector"] not in by_short:
                 raise ValueError(f"{row['path']}.{port['name']}: unknown connector {port['connector']}")

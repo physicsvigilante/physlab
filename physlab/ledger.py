@@ -432,7 +432,10 @@ def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_
     floors = floors or FLOORS
     t, u = base["time"], refined["time"]
     a, b = event_split_indices(t, base_events or ()), event_split_indices(u, refined_events or ())
-    spans = list(zip(zip([0, *a], [*a, len(t)]), zip([0, *b], [*b, len(u)])))
+    # N-6: events closer than one base output step (e.g. diode chatter) are one switching episode, paired at its end
+    step = (t[-1] - t[0]) / max(len(t) - 1, 1)
+    a, b = ([i for k, i in enumerate(s) if k + 1 == len(s) or x[s[k + 1]] - x[i] > step] for s, x in ((a, t), (b, u)))
+    spans =list(zip(zip([0, *a], [*a, len(t)]), zip([0, *b], [*b, len(u)])))
     timing, ok = [], len(a) == len(b)
     excluded = set()
     for (lo, hi), (left, right) in spans:

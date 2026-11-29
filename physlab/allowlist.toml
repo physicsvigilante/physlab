@@ -1278,8 +1278,7 @@ status = "active"
 source = { file = "Electrical/Analog/Basic/Transformer.mo", lines = "3-19" }
 ports = [{ name = "p1", connector = "Pin", must_connect = true }, { name = "n1", connector = "Pin", must_connect = true },
          { name = "p2", connector = "Pin", must_connect = true }, { name = "n2", connector = "Pin", must_connect = true }]
-port_groups = [["p1", "n1"], ["p2", "n2"]]   # two galvanic islands (C-02.4)
-self_short_ok = true   # A-10b exemption: n1 and n2 on one common ground is a standard reference idiom
+port_groups = [["p1", "n1"], ["p2", "n2"]]   # two galvanic islands (C-02.4); scopes A-10b per winding
 mandatory = ["L1", "L2", "M"]
 bounds = { L1 = "L1 > 0", L2 = "L2 > 0", M = "L1 * L2 > M ^ 2" }   # A-6(iii): keyed on M; Modelica ^ (B-04 maps it to **)
 init = { vars = ["i1", "i2"], required = [], alias = {} }
@@ -1306,10 +1305,10 @@ status = "active"
 source = { file = "Electrical/Analog/Ideal/IdealTransformer.mo", lines = "3-22" }
 ports = [{ name = "p1", connector = "Pin", must_connect = true }, { name = "n1", connector = "Pin", must_connect = true },
          { name = "p2", connector = "Pin", must_connect = true }, { name = "n2", connector = "Pin", must_connect = true }]
-port_groups = [["p1", "n1"], ["p2", "n2"]]
-self_short_ok = true
+port_groups = [["p1", "n1"], ["p2", "n2"]]   # also scopes A-10b: n1 and n2 may share a ground
 mandatory = ["n", "considerMagnetization", "Lm1"]   # Lm1 is inert at considerMagnetization = false, but OMC refuses it unvalued (W-PARAM-START)
 required_values = { considerMagnetization = false }   # N§4.2.6
+literal_ok = ["Lm1"]   # inert at considerMagnetization = false
 bounds = { n = "n > 0", Lm1 = "Lm1 > 0" }
 [class.ledger]
 role = "transfer"

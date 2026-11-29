@@ -1,0 +1,12 @@
+test_lint_and_registry EXIT 0
+test_r1a_qualification EXIT 0
+test_r1b1_phase_change EXIT 0
+test_r1b2_ideal_gas EXIT 0
+test_m2_foundations EXIT 0
+test_r3a_electrical EXIT 1
+test_m2_closeout EXIT 1
+test_r3a_oracles EXIT 0
+test_r2_mutants EXIT 0
+replay EXIT 0
+test_r3a_electrical (rerun after test fixes) EXIT 0
+test_m2_closeout (rerun after test fixes) EXIT 0

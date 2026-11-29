@@ -1,0 +1,8 @@
+{
+ "new_refusals": [],
+ "new_accepts": [],
+ "nonidentical": [],
+ "wall_base_s": 404.1222050000033,
+ "wall_head_s": 201.16240610000932
+}
+warnings in 100 cases; wrote C:\Users\samee\Documents\physlab\.physlab_tmp\m_next_2\gate_a\replay_diff_gateb_vs_closeout.json

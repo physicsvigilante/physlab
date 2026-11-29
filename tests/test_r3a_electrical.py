@@ -33,6 +33,7 @@ from tests.r3a_oracles.compare import compare  # noqa: E402
 
 HAVE_OMC = omc.DEFAULT_OMC.is_file()
 GATE_A = "28cdad1b8dfa90faaa82a914a4552e0d6cbe17ed"
+GATE_B = "63617aad750cd2d200271bcab5991f336e17101f"  # pinned Gate-B head (the close-out changes Python after it)
 CASES = json.loads((ROOT / "benchmarks/r3a/oracles/cases.json").read_text(encoding="utf-8"))
 TRAPS = json.loads((ROOT / "tests/r3a_oracles/traps.json").read_text(encoding="utf-8"))
 EA = "Modelica.Electrical.Analog."
@@ -81,8 +82,8 @@ class RegistryR3a(unittest.TestCase):
         self.assertFalse(REG.is_admitted(EA + "Basic.VariableCapacitor"))  # N§4.2.6 exclusion: no row
 
     def test_zero_python(self):
-        # C-05 / [N§4.4]: Slice B is data, models and tests only.
-        out = subprocess.run(["git", "diff", "--name-only", GATE_A, "--", "physlab/*.py"], cwd=ROOT,
+        # C-05 / [N§4.4]: Slice B is data, models and tests only (Gate-A head to Gate-B head; confirmed at Gate B).
+        out = subprocess.run(["git", "diff", "--name-only", GATE_A, GATE_B, "--", "physlab/*.py"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(out.strip(), "")
 
@@ -121,6 +122,8 @@ class OraclesR3a(unittest.TestCase):
 
     def test_emf_sign_chain_in_math(self):
         # C-05: the TranslationalEMF sign convention is exposed in physlab-math/1 (eq text and observable chain).
+        # These are class-level facts: they do not detect a model wired with reversed polarity (Gate-B review AD-4).
+        # Polarity is discriminated by the oracle cases (E3, E5) and, for other models, by G-review on `convention=`.
         for cid in ("E3_SlidingRodPCM", "E5_RailGunLauncher", "E5b_EmfCapCoupled"):
             with self.subTest(case=cid):
                 math_doc = json.loads((self.results[cid][1] / "math.json").read_text(encoding="utf-8"))

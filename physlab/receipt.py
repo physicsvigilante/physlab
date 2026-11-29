@@ -260,7 +260,11 @@ def extract_equations(mo_path, *, profile="teach", overrides=None, extra_mo_file
     registry = registry or load_registry(profile=profile)
     path = Path(mo_path).resolve()
     record = {"lint": {}, "overrides": [], "model": {}}
-    folder = Path(tempfile.mkdtemp(prefix="equations-", dir=Path(work_dir or SANDBOX_ROOT)))
+    root = Path(work_dir or SANDBOX_ROOT).resolve()
+    if not root.is_relative_to(SANDBOX_ROOT.resolve()):  # N-3: same containment as run_verified_simulation
+        return {"ok": False, "refusal": "RF-TOOLCHAIN", "overrides": [],
+                "findings": [{"message": "Work directory must be inside the OpenModelica sandbox"}]}
+    folder = Path(tempfile.mkdtemp(prefix="equations-", dir=root))
     try:
         env = omc_env or prepare_omc_env()
         extras = _extras(extra_mo_files, allow_pack)

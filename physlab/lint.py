@@ -709,8 +709,9 @@ class _Lint:
                 for p in row.get("ports", []):
                     family = self.reg.get_connector(p["connector"])["family"]
                     if family != "signal" and p["name"] not in rigid and f"{name}.{p['name']}" in connected:
-                        by_family[family].append(self.find(f"{name}.{p['name']}"))
-                for family, roots in by_family.items():
+                        group = next((k for k, g in enumerate(row.get("port_groups", [])) if p["name"] in g), -1)
+                        by_family[(family, group)].append(self.find(f"{name}.{p['name']}"))
+                for (family, _), roots in by_family.items():
                     if len(set(roots)) < len(roots):
                         add("A-10b", "RF-PORT", f"{name}: two {family} ports share one connection set (self-short)")
 
@@ -931,7 +932,7 @@ class _Lint:
             for inst in self.insts(name):
                 reference.update({f"{inst}.{q}": bool(row.get("reference_node")) for q in ports})
                 for group in row.get("port_groups") or [list(ports)]:
-                    for fam in set(ports.values()):
+                    for fam in sorted(set(ports.values())):
                         members = [f"{inst}.{q}" for q in group if ports.get(q) == fam]
                         pairs += [(members[0], m) for m in members]
         pairs += [(a, b) for a, b in self.pm.connections if a in reference and b in reference]
@@ -1153,7 +1154,12 @@ def _layer_b(source: str, lint: _Lint, omc_env: OmcEnv | None, extra: list[Path]
         add("B-02", "RF-FLAT", "instantiateModel produced no flattened output")
     if re.search(r'\bexternal\s+"(?!builtin")', flat):
         add("B-03", "RF-CUSTODY", "instantiated model reaches non-builtin external code")
-    for message in resolved_bounds(pm, reg, read_init_xml_values(xml) if xml.is_file() else {}, lint.tags):
+    try:
+        init_values = read_init_xml_values(xml) if xml.is_file() else {}
+    except CacheError as e:  # N-2
+        add("B-01", "RF-TOOLCHAIN", str(e))
+        return bundle
+    for message in resolved_bounds(pm, reg, init_values, lint.tags):
         add("B-04", "RF-BOUND", message)
     for ep, exists in lint.port_exists.items():  # B-05 effective conditional ports & flattened component evidence
         comp, _, port = ep.partition(".")
