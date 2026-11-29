@@ -314,3 +314,13 @@
     1. sign off M-next-2 closure, with the E3/E4 spot-check done or carried as a C-09 entry condition;
     2. approve manifest A or R (or neither), and the prevention items N-10;
     3. next milestone. **Fresh blind qualification (C-09) is not authorized and has not started.**
+- **rev 22 (2026-11-30): M-next-2 CLOSED.** The owner accepted closure with all disclosed limitations.
+  - **Carried forward:** the E3/E4 spot-check is an **entry condition for fresh blind qualification**, which has **not started** and needs a separate authorization.
+  - **Storage cleanup executed:**
+    - Manifest R (`1852aa85…`) was approved. Final verification kept the historical R1/R2-era entries and the cited failed-run evidence, so the strict subset R′ (`78913295…`) was applied.
+    - Deleted 725 paths, 27.25 GiB: 39.02 GiB → 11.79 GiB.
+    - Text evidence was zipped before deletion (SHA-256 `9402729c…`), and Neon's `ngm` mutation diff is preserved.
+    - The R2 escrow, `r2_runs`, the 28-Nov R2-era runs and all evidence are untouched.
+  - **N-10 growth prevention:** run roots are removed only after a fully passing class and kept on failure (`tests/_runroot.py`), and `m2_replay.py --drop-work` keeps the run directories of non-verified cases.
+  - **Closure regression:** 116/116. R2 replay against `gateb`: 100/100 identical.
+  - **Recommended next direction** (`M-NEXT-2_CLOSURE.md` §7): an investigation-first M-next-3. That means the spot-check, then C-09 qualification framed as practical physics investigations on the current scope, then R3b rotational as a data-only wave, with the kernel held at ≤ 3,225.

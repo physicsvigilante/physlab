@@ -20,6 +20,7 @@ from physlab.lint import lint_source
 from physlab.omc import SANDBOX_ROOT, prepare_omc_env, read_csv_columns
 from physlab.receipt import _native_run, canonical_json, run_verified_simulation
 from physlab.registry import load_registry
+from tests._runroot import RunRootCleanup  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "benchmarks" / "r1b" / "phase_change"
@@ -59,7 +60,7 @@ def entropy(h):
             + C_L * math.log(max(temperature(h), T_M) / T_M))
 
 
-class PhaseChangeQualification(unittest.TestCase):
+class PhaseChangeQualification(RunRootCleanup, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.env = prepare_omc_env()

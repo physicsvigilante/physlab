@@ -4,12 +4,13 @@ Runs every R1 benchmark and every archived R2 R-mo submission through the *curre
 checkout and records verdicts, refusals, every numeric ledger/observable leaf and lint warnings.
 Run once on the pre-Slice-A code (baseline) and once on the Gate-A head, then compare:
 
-    python scripts/m2_replay.py run  <tag>            # writes .physlab_tmp/m_next_2/gate_a/replay_<tag>.json
+    python scripts/m2_replay.py run  <tag> [workers] [--drop-work]   # writes .physlab_tmp/m_next_2/gate_a/replay_<tag>.json;
+                                                      # --drop-work removes verified cases' run dirs afterwards
     python scripts/m2_replay.py diff <base> <head>    # identical-ledger / identical-observable report
 """
 from __future__ import annotations
 
-import json, math, os, sys, time
+import json, math, os, shutil, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -72,7 +73,7 @@ def run_case(case, tag):
                         "last_message": (rec["messages"][-1]["text"][:400] if rec["messages"] else "")}
 
 
-def cmd_run(tag, workers=4):
+def cmd_run(tag, workers=4, drop_work=False):
     OUT.mkdir(parents=True, exist_ok=True)
     cases = corpus()
     results, t0 = {}, time.perf_counter()
@@ -84,6 +85,15 @@ def cmd_run(tag, workers=4):
     path.write_text(json.dumps({"tag": tag, "wall_s": time.perf_counter() - t0, "results": results},
                                indent=1, sort_keys=True), encoding="utf-8")
     print("wrote", path)
+    if drop_work:  # N-10: replay_<tag>.json holds every compared leaf; keep run dirs only for non-verified cases
+        kept = 0
+        for cid, res in results.items():
+            work = WORK / f"work_{tag}" / cid.replace("/", "__")
+            if res["verdict_physical"] == "verified":
+                shutil.rmtree(work, ignore_errors=True)
+            else:
+                kept += 1
+        print(f"dropped verified run dirs; kept {kept} non-verified under {WORK / f'work_{tag}'}")
 
 
 def _rel(a, b):
@@ -136,6 +146,7 @@ def cmd_diff(base_tag, head_tag, tol=1e-12):
 
 if __name__ == "__main__":
     if sys.argv[1] == "run":
-        cmd_run(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 4)
+        args = [a for a in sys.argv[3:] if a != "--drop-work"]
+        cmd_run(sys.argv[2], int(args[0]) if args else 4, drop_work="--drop-work" in sys.argv[3:])
     else:
         cmd_diff(sys.argv[2], sys.argv[3])

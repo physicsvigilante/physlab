@@ -1,4 +1,4 @@
-# `.physlab_tmp` audit and cleanup proposal (owner decision; nothing deleted)
+# `.physlab_tmp` audit and cleanup proposal (EXECUTED 2026-11-30; see `M-NEXT-2_CLOSURE.md` §6)
 
 - **Audit:** 2026-11-30, by Opus. It was read-only: sizes and counts per top-level entry were taken with `os.scandir`, and references were found by grepping every tracked file for `.physlab_tmp/` paths.
 - **Total:** **36.2 GiB in 139,750 files.** `.physlab_tmp/` is gitignored, so nothing here is in git. Anything deleted is gone, except what can be regenerated.
@@ -64,3 +64,9 @@ Expected result: **36.2 GiB falls to about 10 GiB** with Tier A, or to about 7.4
 | `extract_equations` removes its `equations-*` folder in a `finally` | About 70 KB per call; **this is in the kernel (+2 LOC), and the kernel is at 3,224 of 3,225.** Defer to the next milestone's budget. | Next milestone |
 
 These need your go-ahead, because they extend the close-out. **I recommend the first two together with the cleanup, and deferring the third.**
+
+## 5. Outcome
+- **Executed** on 2026-11-30, as the owner-approved manifest R narrowed to the strict subset R′, which keeps historical R1/R2-era entries and cited failed-run evidence.
+- **Freed:** 27.25 GiB, taking 39.02 GiB to 11.79 GiB. The text evidence of every deleted run is zipped.
+- **Both prevention changes are implemented** (N-10). The `extract_equations` leak stays in the backlog as N-9.
+- **Details:** `M-NEXT-2_CLOSURE.md` §6.

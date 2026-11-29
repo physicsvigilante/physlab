@@ -21,6 +21,7 @@ from physlab.ledger import (
 )
 from physlab.omc import SANDBOX_ROOT, prepare_omc_env, read_csv_columns, simulate_model
 from physlab.receipt import _native_run, canonical_json, run_verified_simulation, write_receipt
+from tests._runroot import RunRootCleanup  # noqa: E402
 from scripts.r1a_runtime_probes import run_omc_probes
 
 FIXTURES = Path(__file__).resolve().parents[1] / "benchmarks" / "r1a" / "w1_compose"
@@ -138,7 +139,7 @@ class LedgerMath(unittest.TestCase):
         self.assertEqual(observed["force"]["values"], [-200.])
 
 
-class NativeQualification(unittest.TestCase):
+class NativeQualification(RunRootCleanup, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.env = prepare_omc_env()

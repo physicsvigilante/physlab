@@ -270,5 +270,33 @@ class ToolchainContainment(unittest.TestCase):
         self.assertTrue(any(f.rule == "B-01" and "unreadable" in f.message for f in rep.findings), rep.findings)
 
 
+class RunRootHygiene(unittest.TestCase):
+    """N-10 (owner-approved): qualification run roots are removed after a passing class and kept after a failure."""
+
+    def _run_class(self, fail):
+        from tests._runroot import RunRootCleanup
+
+        class Probe(RunRootCleanup, unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                cls.root = Path(tempfile.mkdtemp(prefix="runroot-probe-", dir=SANDBOX_ROOT))
+
+            def test_it(self):
+                self.assertFalse(fail)
+
+        result = unittest.TestResult()
+        unittest.defaultTestLoader.loadTestsFromTestCase(Probe).run(result)
+        return Probe.root, result
+
+    def test_root_removed_on_success_kept_on_failure(self):
+        root, result = self._run_class(fail=False)
+        self.assertTrue(result.wasSuccessful())
+        self.assertFalse(root.exists())
+        root, result = self._run_class(fail=True)
+        self.assertEqual(len(result.failures), 1)
+        self.assertTrue(root.exists())  # evidence from a failed run is preserved
+        shutil.rmtree(root)
+
+
 if __name__ == "__main__":
     unittest.main()

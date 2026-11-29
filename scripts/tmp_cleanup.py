@@ -1,7 +1,10 @@
 """Planned, manifest-bound cleanup of the gitignored sandbox `.physlab_tmp` (docs/m_next_2/PHYSLAB_TMP_CLEANUP_PROPOSAL.md).
 
     python scripts/tmp_cleanup.py plan [--tier-b NAME ...]   # read-only: writes the manifest and prints its SHA-256
-    python scripts/tmp_cleanup.py apply <manifest> <sha256>  # deletes exactly the manifest paths (owner-approved)
+    python scripts/tmp_cleanup.py restrict <manifest> <sha256> <before "YYYY-MM-DD HH:MM:SS"> [keep-path ...]
+                                                             # strict subset: keeps older entries and named paths
+    python scripts/tmp_cleanup.py apply <manifest> <sha256>  # deletes exactly the manifest paths (owner-approved),
+                                                             # after zipping their small text evidence
 
 `plan` never deletes. `apply` refuses unless the manifest bytes hash to the given SHA-256 (the one the owner
 approved), every path is still inside the sandbox and outside the protected set, and nothing has been added under a
@@ -14,8 +17,10 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -33,11 +38,11 @@ TIER_B = {"ngb": "ngb", "ncr": "ncr", "nrr": "nrr", "ngm": "ngm", "r2-setter-qua
           "r2-prefreeze": "r2-prefreeze-*", "r2-x3": "r2-x3-*"}
 
 
-def measure(path: Path):
+def measure(path: Path, files_only: bool = False):
     if path.is_file():
         st = path.stat()
         return st.st_size, 1, st.st_mtime
-    total, files, newest = 0, 0, path.stat().st_mtime
+    total, files, newest = 0, 0, 0.0 if files_only else path.stat().st_mtime
     for root, _, names in os.walk(path):
         for name in names:
             try:
@@ -96,22 +101,68 @@ def plan(tier_b: list[str]) -> None:
     print(f"manifest {path}\nsha256   {hashlib.sha256(raw).hexdigest()}")
 
 
+def restrict(manifest: str, sha: str, before: str, keep: list[str]) -> None:
+    """Write a strict subset of an approved manifest: drop entries last modified before `before` (historical records)
+    and the named `keep` paths (cited evidence). Read-only apart from the new manifest file."""
+    raw = Path(manifest).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != sha:
+        sys.exit("refusing: manifest SHA-256 differs from the approved one")
+    doc = json.loads(raw)
+    kept = [e for e in doc["entries"] if e["newest"] < before or e["path"] in keep]
+    sub = [e for e in doc["entries"] if e not in kept]
+    new = {**doc, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "created_epoch": time.time(), "entries": sub,
+           "parent": {"manifest": Path(manifest).name, "sha256": sha, "kept_before": before, "kept_paths": keep,
+                      "kept_entries": [e["path"] for e in kept]},
+           "delete_bytes": sum(e["bytes"] for e in sub), "delete_files": sum(e["files"] for e in sub)}
+    assert all(e in doc["entries"] for e in sub)  # strict subset of the approved list
+    path = OUT / f"manifest_{time.strftime('%Y%m%d_%H%M%S')}_subset.json"
+    out = json.dumps(new, indent=1, sort_keys=True).encode()
+    path.write_bytes(out)
+    print(f"kept {len(kept)} entries ({sum(e['bytes'] for e in kept) / 2**30:.2f} GiB); delete {len(sub)} entries "
+          f"({new['delete_bytes'] / 2**30:.2f} GiB)\nmanifest {path}\nsha256   {hashlib.sha256(out).hexdigest()}")
+
+
+def _writable_retry(func, path, _exc):
+    """Git object files are read-only on Windows; clear the flag on that one file and retry."""
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
 def apply(manifest: str, sha: str) -> None:
     raw = Path(manifest).read_bytes()
     if hashlib.sha256(raw).hexdigest() != sha:
         sys.exit("refusing: manifest SHA-256 differs from the approved one")
     doc = json.loads(raw)
+    if "parent" in doc:  # a subset manifest must still be a strict subset of its approved parent
+        parent = OUT / doc["parent"]["manifest"]
+        praw = parent.read_bytes()
+        if hashlib.sha256(praw).hexdigest() != doc["parent"]["sha256"]:
+            sys.exit("refusing: parent manifest SHA-256 differs")
+        if any(e not in json.loads(praw)["entries"] for e in doc["entries"]):
+            sys.exit("refusing: subset manifest lists a path its parent does not")
     for e in doc["entries"]:
         path = (SANDBOX / e["path"]).resolve()
         if not path.is_relative_to(SANDBOX.resolve()) or path == SANDBOX.resolve() or protected(e["path"]):
             sys.exit(f"refusing: {e['path']} is outside the sandbox or protected")
-        if path.exists() and measure(path)[2] > doc["created_epoch"]:
+        if path.exists() and measure(path, files_only=True)[2] > doc["created_epoch"]:  # deletions bump dir mtimes
             sys.exit(f"refusing: {e['path']} changed after the plan; re-plan")
+    # Preserve the small text evidence (receipts, logs, reports) of every listed run before deleting the bulk.
+    archive = OUT / f"preserved_text_{Path(manifest).stem}.zip"
+    if archive.exists():  # a resumed apply keeps the archive written before the first deletion
+        print(f"keeping existing evidence archive {archive}")
+    else:
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+            for e in doc["entries"]:
+                base = SANDBOX / e["path"]
+                for p in ([base] if base.is_file() else base.rglob("*")):
+                    if p.is_file() and p.suffix in (".json", ".log", ".txt", ".md") and p.stat().st_size < 5_000_000:
+                        zf.write(p, p.relative_to(SANDBOX).as_posix())
+    print(f"preserved text evidence: {archive} ({archive.stat().st_size / 2**20:.1f} MiB)")
     freed = 0
     for e in doc["entries"]:
         path = SANDBOX / e["path"]
         if path.is_dir():
-            shutil.rmtree(path)
+            shutil.rmtree(path, onexc=_writable_retry)
         elif path.exists():
             path.unlink()
         freed += e["bytes"]
@@ -121,6 +172,8 @@ def apply(manifest: str, sha: str) -> None:
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "plan":
         plan([a for a in sys.argv[2:] if a != "--tier-b"])
+    elif len(sys.argv) >= 5 and sys.argv[1] == "restrict":
+        restrict(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
     elif len(sys.argv) == 4 and sys.argv[1] == "apply":
         apply(sys.argv[2], sys.argv[3])
     else:
