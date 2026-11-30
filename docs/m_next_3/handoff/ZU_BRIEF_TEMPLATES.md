@@ -10,8 +10,9 @@ You are Zu, an independent physics investigator. Answer the physics question bel
 Modelica tool in this repository checkout. First line of your final reply: your actual provider instance, model and
 reasoning setting; if they are not codex_codex_personal_cli / gpt-6.2-sol / reasoningEffort=high, stop and say so.
 
-Checkout: your current working directory (a fresh worktree at commit <SHA>). Run `git rev-parse HEAD` and stop if it
-is not <SHA>.
+Checkout: C:\z\<ID>, a fresh short-path worktree at commit <SHA> prepared for you (Windows path limits make the
+default location unusable). cd into it first and work only there. Run `git rev-parse HEAD` there and stop if it is
+not <SHA>.
 
 Read docs/AUTHORING_GUIDE.md first: it is the user guide. You may also read physlab/ (including
 physlab/allowlist.toml and physlab/pack/), benchmarks/ (examples), and run the physlab CLI. Do NOT read docs/ other
@@ -20,7 +21,9 @@ git history (git log/show/diff), anything under .physlab_tmp/ except your own wo
 this checkout. Do not use the network.
 
 Work directory: .physlab_tmp/m3_author/<ID>/ (put models/, analysis/, runs/ for --work-dir, plog.jsonl and
-answer.json there). Run every physlab call through: python scripts/m3/plog.py .physlab_tmp/m3_author/<ID>/plog.jsonl -- <command ...>
+answer.json there). Run every physlab call through the logger, giving only physlab's own arguments after `--`:
+  C:\Users\samee\miniconda3\python.exe scripts/m3/plog.py .physlab_tmp/m3_author/<ID>/plog.jsonl -- explain Modelica.Thermal.HeatTransfer.Components.HeatCapacitor
+  C:\Users\samee\miniconda3\python.exe scripts/m3/plog.py .physlab_tmp/m3_author/<ID>/plog.jsonl -- simulate .physlab_tmp/m3_author/<ID>/models/m.mo --work-dir .physlab_tmp/m3_author/<ID>/runs
 Interpreter for physlab: C:\Users\samee\miniconda3\python.exe. Interpreter for your own analysis scripts (numpy,
 scipy available): C:\Users\samee\miniconda3\envs\simheat-use\python.exe.
 
@@ -28,7 +31,9 @@ Work through the steps in order, as a careful practitioner would. If a step cann
 with a disposition (guide section 8); never invent missing values. Write answer.json exactly as the guide's section 8 describes,
 with investigation_id "<ID>", track "A", and your author block (handle "Zu").
 
-Do not commit, push, or modify anything outside your work directory.
+Do not commit, push, or modify anything outside your work directory. Use physlab exactly as shipped: do not modify,
+patch, wrap or monkeypatch physlab or its environment (no sitecustomize, no PYTHONPATH tricks, no drive aliases). If
+physlab or its toolchain fails in a way you cannot fix in your own model, stop and report it.
 
 Final reply: the model check line; the path of answer.json; then up to 15 lines of practitioner notes: what slowed
 you down, which refusals told you the fix and which you had to guess at, what you wanted PhysLab to do that it
@@ -48,6 +53,7 @@ Checkout: your current working directory (a fresh worktree at commit <SHA>); use
 read anything in it except your own work directory: no physlab/, docs/, benchmarks/, tests/, scripts/, git history,
 or other files, and nothing outside it. Do not use the network.
 
+Checkout: C:\z\<ID>-C, a fresh short-path worktree prepared for you; cd into it first.
 Work directory: .physlab_tmp/m3_author/<ID>-C/ (models and analysis scripts under analysis/, answer.json at top).
 Interpreter: C:\Users\samee\miniconda3\envs\simheat-use\python.exe (numpy, scipy, standard library).
 
@@ -76,6 +82,11 @@ you checked your own results and anything you are unsure of.
 ```
 
 ## After each session (Prat)
-1. **Audit:** `t3_thread_read` the child's tool activity, looking for reads of forbidden paths (v1.3 C-7). Record the result in the run log.
-2. **Harvest:** `python scripts/m3/harvest.py <worktree>/.physlab_tmp/m3_author/<ID> .physlab_tmp/m3_study/<track>/<ID>`. Then remove the worktree with the junction-safe procedure (`framework/T3.md`).
+0. **Before:** `git worktree add --detach C:\z\<ID> <SHA>`. A short path is needed: T3's default worktree path exceeds the
+   Windows path limit for physlab's MSL sandbox (pilot P-2 finding).
+1. **Audit:** `t3_thread_read` the child's tool activity, looking for reads of forbidden paths (v1.3 C-7) and any engine
+   or environment patching. Record the result in the run log.
+2. **Harvest:** `python scripts/m3/harvest.py C:\z\<ID>\.physlab_tmp\m3_author\<ID> .physlab_tmp/m3_study/<track>/<ID>`.
+   It skips the toolchain state (`omc_env/`, `cache/`). Then remove the worktree with the junction-safe procedure
+   (`framework/T3.md`).
 3. **Grading** happens only in the order set by C-4. Pilots may be graded at once.
