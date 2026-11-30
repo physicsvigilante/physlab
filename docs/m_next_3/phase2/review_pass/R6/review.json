@@ -1,0 +1,37 @@
+{
+  "packet": "R6",
+  "reviewer": {
+    "provider_instance_id": "codex_codex_personal_cli",
+    "model": "gpt-6.2-sol",
+    "configured_options": {
+      "reasoningEffort": "high"
+    }
+  },
+  "slots": {
+    "s2.dt2_peak_a": {
+      "disposition": "accept",
+      "value_checked": 16.454279623038815
+    },
+    "s2.t90_a": {
+      "disposition": "accept",
+      "value_checked": 30.30504809315151
+    }
+  },
+  "findings": [
+    {
+      "slot": "general",
+      "severity": "consequential",
+      "category": "balance",
+      "description": "The first_law_gas_system record cannot substantiate the round-off energy-conservation claim. Its storage function integrates the same heater input that the residual subtracts, so closure is automatic and omits both ambient heat leaks. The separate energy record independently compares temperature-derived storage with integrated heater power minus both leaks and closes within its stated budget.",
+      "evidence": "notes.md:61; evidence.json:317–325; analysis/run_claims.py:85–93. On the tol CSV the circular residual is exactly 0 J, physical storage with heater-only input gives a maximum residual of 11070.08453 J, and physical storage with both leaks included gives 1.28678322e-4 J against 1e-3 J. The reported storage_source and inflow_source are unrelated source lines."
+    }
+  ],
+  "overall": "accept_with_corrections",
+  "effort": {
+    "files_opened": 20,
+    "new_simulations": 0,
+    "own_scripts_run": 1,
+    "active_minutes_estimate": 4,
+    "setup_or_retrieval_minutes_estimate": 1
+  }
+}

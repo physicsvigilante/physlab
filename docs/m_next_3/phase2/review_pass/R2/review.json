@@ -1,0 +1,31 @@
+﻿{
+  "packet": "R2",
+  "reviewer": {
+    "provider_instance_id": "codex_codex_personal_cli",
+    "model": "gpt-6.2-sol",
+    "configured_options": {"reasoningEffort": "high"}
+  },
+  "slots": {
+    "s3.a_occupant": {"disposition": "accept", "value_checked": 0.9673294042721505},
+    "s3.x_body": {"disposition": "accept", "value_checked": 0.0047458395651332535},
+    "s3.p_susp": {"disposition": "accept_with_scope_correction", "value_checked": 14.688061304731354},
+    "s3.a_rms": {"disposition": "accept", "value_checked": 0.6840051814019809}
+  },
+  "findings": [
+    {
+      "slot": "s3.p_susp",
+      "severity": "minor",
+      "category": "explanation",
+      "description": "The notes overstate the frequency-response agreement for suspension power. The relative difference is approximately 1.2e-9. The reported value is valid within the locked budget.",
+      "evidence": "notes.md:41, answer.json:20, and an independent three-mass frequency-response solve. The absolute difference is 1.7431e-8 W against a 2.9386e-3 W budget."
+    }
+  ],
+  "overall": "accept_with_corrections",
+  "effort": {
+    "files_opened": 27,
+    "new_simulations": 0,
+    "own_scripts_run": 2,
+    "active_minutes_estimate": 4,
+    "setup_or_retrieval_minutes_estimate": 1
+  }
+}

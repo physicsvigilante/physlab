@@ -1,0 +1,45 @@
+{
+  "packet": "R3",
+  "reviewer": {
+    "provider_instance_id": "codex_codex_personal_cli",
+    "model": "gpt-6.2-sol",
+    "configured_options": {"reasoningEffort": "high"}
+  },
+  "slots": {
+    "s3.a_occupant": {"disposition": "accept", "value_checked": 0.9673294042721505},
+    "s3.x_body": {"disposition": "accept", "value_checked": 0.0047458395651332535},
+    "s3.p_susp": {"disposition": "accept", "value_checked": 14.688061304731354},
+    "s3.a_rms": {"disposition": "accept", "value_checked": 0.6840051814019809}
+  },
+  "findings": [
+    {
+      "slot": "s3.x_body",
+      "severity": "minor",
+      "category": "explanation",
+      "description": "The body peak estimate and first harmonic agree to 3.17e-7 relative. The notes give 1e-7 relative for the harmonic agreement. The observed difference is about 631 times smaller than the locked body-displacement budget.",
+      "evidence": "notes.md:45-46, analysis/step3_output.txt:8 and :13. Absolute difference: 1.5054e-9 m. Budget: 9.5017e-7 m."
+    },
+    {
+      "slot": "general",
+      "severity": "minor",
+      "category": "balance",
+      "description": "The measured DASSL energy closure supports the stated balance on that run. The local solver tolerance does not imply a bound on the global energy residual. The tolerance-based justification in the notes should be phrased as an empirical energy check.",
+      "evidence": "notes.md:51-56 and evidence.json:563-571. Recomputed maximum residual was 2.91368e-6 J on tight DASSL and 3.13667e-4 J on GBODE at the same nominal tolerance. Integrating the independently reconstructed physical power terms with a ninth-degree spline on tight DASSL gave a 1.06420e-6 J residual."
+    },
+    {
+      "slot": "general",
+      "severity": "minor",
+      "category": "packaging",
+      "description": "The supplied v1 answer passes the packet identity checker. The review checkout uses a v2 binding that requires a whole-evidence digest, so the notes' native verification result cannot be repeated with this checkout's verifier on the packaged files.",
+      "evidence": "answer.json:2-4, notes.md:11, verify.py:1-4 and :13-24, v2proto/evidence.py:133-166. The packet checker returned BOUND. The v2 verifier's digest comparison would fail because evidence_sha256 is absent, even with the run paths translated."
+    }
+  ],
+  "overall": "accept_with_corrections",
+  "effort": {
+    "files_opened": 25,
+    "new_simulations": 0,
+    "own_scripts_run": 2,
+    "active_minutes_estimate": 6,
+    "setup_or_retrieval_minutes_estimate": 1
+  }
+}

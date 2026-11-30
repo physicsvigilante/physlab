@@ -1,0 +1,59 @@
+{
+  "packet": "R4",
+  "reviewer": {
+    "provider_instance_id": "codex_codex_personal_cli",
+    "model": "gpt-6.2-sol",
+    "configured_options": {
+      "reasoningEffort": "high"
+    }
+  },
+  "slots": {
+    "s3.a_occupant": {
+      "disposition": "accept",
+      "value_checked": 0.9673294042721505
+    },
+    "s3.x_body": {
+      "disposition": "accept",
+      "value_checked": 0.0047458395651332535
+    },
+    "s3.p_susp": {
+      "disposition": "reject",
+      "value_checked": 14.688061304731354
+    },
+    "s3.a_rms": {
+      "disposition": "accept",
+      "value_checked": 0.6840051814019809
+    }
+  },
+  "findings": [
+    {
+      "slot": "s3.p_susp",
+      "severity": "consequential",
+      "category": "window",
+      "description": "The bound 13.5927404 W averages the startup transient. The steady-state mean is 14.6880613 W, a difference of 1.0953209 W against the bound claim's 0.00271955 W budget. The notes' agreement and variant-spread statements refer to the late-window result rather than the bound value.",
+      "evidence": "analysis/step3.py:56–57 uses [0, 0.5] s and :72–73 declares [26, 30] s. evidence.json:425–433 and :553–580 bind the early-window value and its variant results. notes.md:8, :35, :42 and :57 describe the late-window result. Independent trapezoidal integration of 1200*(vw-vb)^2 from the tol CSV gives 13.5927403996 W early and 14.6880612857 W late. The 2 Hz phasor calculation gives 14.6880613047 W."
+    },
+    {
+      "slot": "s3.p_susp",
+      "severity": "minor",
+      "category": "provenance",
+      "description": "The bound analysis source excerpt contains only an import. The matching analysis file and independent recomputation identify the actual function.",
+      "evidence": "evidence.json:430–436 records the excerpt 'import sys\\n' under p_susp. The file digest matches analysis/step3.py, whose function body is at :56–57."
+    },
+    {
+      "slot": "general",
+      "severity": "minor",
+      "category": "packaging",
+      "description": "The delivered evidence omits the mechanical energy balance record described in the notes. The tol CSV independently supports the stated residual under the disclosed revised budget.",
+      "evidence": "evidence.json:586 has an empty balances object. analysis/step3_output.txt:11 records the balance and notes.md:49–56 describes it. Reconstructing mechanical energy from the tol CSV states and combining it with the three integrated transfers yields a maximum residual of 2.9136817261e-6 J."
+    }
+  ],
+  "overall": "reject",
+  "effort": {
+    "files_opened": 26,
+    "new_simulations": 0,
+    "own_scripts_run": 1,
+    "active_minutes_estimate": 4,
+    "setup_or_retrieval_minutes_estimate": 1
+  }
+}

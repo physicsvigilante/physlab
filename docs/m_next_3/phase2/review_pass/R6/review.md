@@ -1,0 +1,12 @@
+# R6 independent review
+
+**Overall disposition is `accept_with_corrections`. Both requested slot values are accepted.**
+
+The Case A model uses equal pressure, fixed total volume, the specified heat capacities and 30 V heater, and equal and opposite pressure work. All four runs start at 300 K in each chamber with zero displacement. The packet verifier passed. The whole-evidence digest, model digest, and both claim function sources also match.
+
+- **`s2.dt2_peak_a` (`accept`).** A quadratic fit around the sampled maximum gives 16.454279623 K on the tolerance run, matching the event at 10.69117 s. Each run records one change in the sign of the temperature derivative. To check the time window beyond 200 s, eliminate divider work using equal pressure and fixed volume. Set `a = nR T₂/(T₁+T₂)`, `b = nR T₁/(T₁+T₂)`, and `H = P_h − Q₁`. Let `C₁` and `C₂` be the chamber heat capacities. The temperature derivative signs are those of `H − bQ₂/(C₂+b)` and `aH/(C₁+a) − Q₂`. Both point inward on their respective faces of the ±1 K box about equilibrium. On the first pair of faces, `|H|` exceeds 0.545 W and the opposing term is under 0.134 W. On the second pair, `|Q₂|` is 0.2 W and the opposing term is under 0.090 W. The 200 s endpoint lies inside this box, so the later rise is at most 1 K.
+- **`s2.t90_a` (`accept`).** Solving the steady heat balance gives 443.095132369 K in Chamber 1 and an equilibrium displacement of 0.048141592555 m. The first crossing of 0.043327433300 m interpolates to 30.305048093 s on the tolerance run, matching the event. All four runs record one upcrossing. The observed spreads for peak and rise time are 2.23 × 10⁻⁶ K and 3.74 × 10⁻⁶ s against budgets of 0.00339 K and 0.00706 s.
+
+**Energy balance.** The `energy` entry compares temperature-derived storage with separately integrated net heater and leak fluxes. I reproduced its maximum residual of 0.000128678 J against the 0.001 J budget. This checks total gas energy closure. The chamber work terms cancel in that sum. The `first_law_gas_system` entry subtracts the trapezoidal integral of `P_h` from a purported storage defined by that same integral. Both leaks are absent and the evidence source fields contain unrelated lines. Physical gas storage compared with heater input alone differs by up to 11.07 kJ on the same run. The round-off claim needs correction. See `notes.md:61`, `analysis/run_claims.py:85–93` and `evidence.json:317–325`.
+
+No new simulations were required.

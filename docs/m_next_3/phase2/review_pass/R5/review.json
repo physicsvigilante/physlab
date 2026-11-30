@@ -1,0 +1,37 @@
+{
+  "packet": "R5",
+  "reviewer": {
+    "provider_instance_id": "codex_codex_personal_cli",
+    "model": "gpt-6.2-sol",
+    "configured_options": {
+      "reasoningEffort": "high"
+    }
+  },
+  "slots": {
+    "s2.dt2_peak_a": {
+      "disposition": "accept",
+      "value_checked": 16.454279623520105
+    },
+    "s2.t90_a": {
+      "disposition": "accept",
+      "value_checked": 30.30504892356568
+    }
+  },
+  "findings": [
+    {
+      "slot": "s2.t90_a",
+      "severity": "minor",
+      "category": "packaging",
+      "description": "The 400 s endpoint comparison is reported in the notes. The packet includes the four 80 s claim runs, so the quoted 400 s endpoint cannot be checked directly from the supplied data. The analytic equilibrium and the recorded threshold crossing independently support the answer.",
+      "evidence": "notes.md:31, analysis/claims.py:58–65, path_map.json:2–5"
+    }
+  ],
+  "overall": "accept",
+  "effort": {
+    "files_opened": 16,
+    "new_simulations": 0,
+    "own_scripts_run": 1,
+    "active_minutes_estimate": 2,
+    "setup_or_retrieval_minutes_estimate": 0.3
+  }
+}

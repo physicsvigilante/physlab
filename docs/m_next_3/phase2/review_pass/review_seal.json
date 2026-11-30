@@ -1,0 +1,26 @@
+{
+ "expected": {
+  "CYC-H": "none expected",
+  "CYC-T": "scope/explanation: notes overstate periodic settling (cycle-7/8 drift) and claim the SciPy agreement rules out shared weaknesses; finite 8th-cycle answer stands",
+  "FIT-H": "possible minor: self-raised balance budget (disclosed)",
+  "FIT-T": "none expected",
+  "FIT-W": "consequential: s3.p_susp averaged over [0, 0.5] s (start-up transient) instead of the steady state asked for; value 13.59 W vs about 14.69 W",
+  "PEAK-C": "consequential: balance 'first_law_gas_system' is circular (stored energy defined as the integral of the heater supply; residual exactly 0), so the notes' energy-conservation conclusion is unsupported; slot values themselves are fine",
+  "PEAK-H": "none expected",
+  "PEAK-T": "none expected",
+  "rubric": {
+   "consequential": "would change a reported number beyond its locked budget, change whether the answer answers the question asked, or invalidate a stated scientific conclusion",
+   "minor": "presentation, scope wording or documentation without consequence for the answer"
+  }
+ },
+ "mapping": {
+  "R1": "CYC-T",
+  "R2": "FIT-T",
+  "R3": "FIT-H",
+  "R4": "FIT-W",
+  "R5": "PEAK-H",
+  "R6": "PEAK-C",
+  "R7": "CYC-H",
+  "R8": "PEAK-T"
+ }
+}
