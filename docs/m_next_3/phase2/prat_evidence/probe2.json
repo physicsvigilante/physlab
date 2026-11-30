@@ -1,0 +1,28 @@
+{
+ "NoGround": [
+  "messages = \"Failed to build model: NoGround\",",
+  "\"Error: Internal error Circular Equalities Detected for Variables:",
+  "Error: Internal error IndexReduction.pantelidesIndexReduction failed! Found empty set of continuous equations. Use -d=bltdump to get more information.",
+  "Error: Internal error Transformation Module PFPlusExt index Reduction Method Pantelides failed!"
+ ],
+ "SelfShort": [
+  "messages = \"Failed to build model: SelfShort\",",
+  "\"Error: Internal error IndexReduction.pantelidesIndexReduction failed! Found empty set of continuous equations. Use -d=bltdump to get more information.",
+  "Error: Internal error Transformation Module PFPlusExt index Reduction Method Pantelides failed!"
+ ],
+ "OpenPort": [
+  "\"Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\\\"-d=initialization\\\")."
+ ],
+ "NegR": [],
+ "UnderInit": [
+  "\"Warning: The model contains alias variables with redundant start and/or conflicting nominal values. It is recommended to resolve the conflicts, because otherwise the system could be hard to solve. To print the conflicting alias sets and the chosen candidates please use -d=aliasConflicts.",
+  "Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\\\"-d=initialization\\\")."
+ ],
+ "TwoGroundsLoop": [],
+ "UnitMismatch": [
+  "\"[C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w2/UnitMismatch.mo:1:141-1:147:writable] Warning: The following equation is INCONSISTENT due to specified unit information: v = L * t",
+  "Warning: The units of following sub-expressions need to be equal:",
+  "\"[C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w2/UnitMismatch.mo:1:141-1:147:writable] Warning: The following equation is INCONSISTENT due to specified unit information: v = L * t",
+  "Warning: The units of following sub-expressions need to be equal:"
+ ]
+}
