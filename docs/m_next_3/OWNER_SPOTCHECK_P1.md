@@ -27,9 +27,16 @@
 ## Record (to fill in)
 | Item | Determinacy | Physics | Answer | Bands | Notes |
 | --- | --- | --- | --- | --- | --- |
-| I-__ (Gunji) | ☐ OK ☐ issue | ☐ OK ☐ issue | ☐ OK ☐ issue | ☐ OK ☐ issue | |
-| I-__ (Prat) | ☐ OK ☐ issue | ☐ OK ☐ issue | ☐ OK ☐ issue | ☐ OK ☐ issue | |
+| I-4 (Gunji) | ☑ OK | ☑ OK | ☑ OK | ☑ OK | PASS |
+| I-8 (Prat) | ☑ OK | ☑ OK | ☑ OK | ☑ OK | PASS |
 
-**Checked by:** ______  **Date:** ______  **AI-assisted:** ☐ yes ☐ no
+**Checked by:** the owner  **Date:** 2026-11-30  **AI-assisted:** ☑ yes
+
+## Outcome (recorded by the coordinator from the owner's verdict; no values or problem content)
+- **Integrity:** PASS. The files examined hash to the committed seals.
+- **I-4 and I-8:** PASS on all four criteria. Both are scientifically ready for the study, and **no material scientific or grading defect** was found.
+- **Minor supporting-document corrections:** the owner recorded these privately for the setters. Any edit to a sealed file follows the correction and re-seal procedure (C-5; `STUDY_FORMATS.md` §5, a `revisions` entry). The coordinator has not seen them.
+- **Nature:** an independent, owner-directed check with AI assistance, not an unaided human derivation (as with E3/E4).
+- **Packaging:** the owner received the five items as a ZIP outside the repository, which was built without the coordinator reading any contents.
 
 **If you find an issue:** the setter fixes it and re-seals (C-5), and the coordinator records only the outcome.

@@ -1,6 +1,7 @@
 # M-next-3 Phase 1: readiness report (Prat, coordinator)
 
-- **Status:** **preparation complete, apart from the owner's two spot-checks.** The study needs the owner's explicit go (v1.3 C-4; workflow §5).
+- **Status:** **preparation complete.** The owner's spot-checks of I-4 and I-8 **PASS** (2026-11-30, AI-assisted; `OWNER_SPOTCHECK_P1.md`). The study needs only the owner's explicit go (v1.3 C-4; workflow §5).
+- **Open, non-material item:** the owner recorded minor supporting-document corrections privately for the setters. Any sealed-file edit follows the re-seal procedure.
 
 ## Fixed for the study
 | Item | State |

@@ -354,3 +354,7 @@
   - **Second oracles:** I-3 and I-5 reconciled by Gunji, with 17 of 17 slots agreeing.
   - **Readiness report:** `docs/m_next_3/READINESS_REPORT.md`.
   - **The study has not started;** it needs the owner's two spot-checks and an explicit go.
+- **rev 27 (2026-11-30): owner spot-checks of I-4 (Gunji) and I-8 (Prat setter) PASS.**
+  - **Result:** integrity PASS. Determinacy, physics, answers and bands are OK for both, with no material scientific or grading defect. The check was AI-assisted.
+  - **Open:** minor supporting-document corrections, held privately by the owner for the setters. Any sealed-file edit goes through the re-seal procedure.
+  - **The study has not started;** it needs the owner's explicit go.
