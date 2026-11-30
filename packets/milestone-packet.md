@@ -348,3 +348,9 @@
     - **Requalification:** 122 of 122 tests pass; the R2 replay shows no verdict changes, and answers are identical in 100 of 100.
     - **Recorded in** `CONTRACT_v1.3_AMENDMENT_1.md`: the Phase 1 freeze moves to `d358de8`.
   - **The study has not started.**
+- **rev 26 (2026-11-30): M-next-3 Phase 1 preparation complete, apart from the owner's spot-checks.**
+  - **Freezes:** the guide, formats, templates and scripts are frozen at `76ecd79`.
+  - **Checks passed:** the pilots and the short-path smoke check.
+  - **Second oracles:** I-3 and I-5 reconciled by Gunji, with 17 of 17 slots agreeing.
+  - **Readiness report:** `docs/m_next_3/READINESS_REPORT.md`.
+  - **The study has not started;** it needs the owner's two spot-checks and an explicit go.
