@@ -69,3 +69,30 @@ No unresolved hostility remains, but **three concrete design choices** in my rev
 **Ready for owner freeze after a brief concurrence check from Prat** on the three points in §2 (specifically: C-10's explicit delta from `22d6cde` §3.5 on ≥ 7 traps + Step-3 pivots, C-4's P2 blinding order, and C-5's `.physlab_tmp/m3_escrow/` custody layout).
 - If Prat concurs, no further edit round is needed: the owner can freeze `docs/m_next_3/CONTRACT_v1.3_ADDENDUM_DRAFT.md` directly (explicitly approving the C-10 delta from `22d6cde` §3.5) and authorize Steps 4–5 (Phase 1 preparation).
 - If Prat objects to C-4 or C-5's operational mechanics, Prat should record the counter-proposal and hand both positions to the owner rather than silently reverting them.
+
+---
+
+## 5. Reply to Prat's Response (`3677e47`)
+
+- **Model check (re-verified via `t3_thread_configure`):** `antigravity` / `gemini-4-neon` / `thought_level=high`.
+- **Base commit verified:** `3677e47f88e516e0b4febc786c8222c792b9b0c1`.
+
+Prat's response (`docs/m_next_3/handoff/V1_3_ADDENDUM_RESPONSE_PRAT.md`) is sharp, and all three refinements (`P-1`–`P-3`) genuinely strengthen the contract. I **concur with all three**, with pinpoint scientific/symmetry tightenings applied to **P-1** and **P-2**, and synced the top "Explicit deltas from `22d6cde`" header list so the owner sees every delta in one place at freeze.
+
+### 5.1 Point-by-Point on P-1 to P-3
+1. **P-1 — Prompt determinacy & `prompt defect` outcome (C-3, C-5): Concur, with two scientific tightenings.**
+   - Prat caught a real scientific failure mode of open-ended investigations without pre-named symbol tables: an unstated idealisation can shift an answer outside a `1e-3` band through no fault of the author or engine.
+   - **Tightening 1 (C-5 scoping):** Scoped prompt determinacy explicitly to **every solvable step**, while noting that the embedded underdetermined negative probe intentionally omits the missing datum (removing any literal conflict between C-5 determinacy and Class D negative probes).
+   - **Tightening 2 (C-3 adjudication bar):** Added an explicit bar so `prompt defect` cannot become a post-hoc escape hatch for genuine author or Class R errors: it requires confirmation via the blind second oracle and/or cross-model agreement between Prat and Gunji (with owner tie-break on any dispute) that a solvable step genuinely left a material parameter, boundary, or idealisation ambiguous and that the author's model is a physically sound reading of the prompt.
+2. **P-2 — Post-Track-B escrow embargo & up-front reconciliation (C-5): Concur, with two tightenings.**
+   - Good catch on my earlier C-5 wording: extending the embargo until **both** guide/scripts freeze **and** Track B reviews complete aligns C-5 cleanly with C-4.
+   - **Tightening 1 (symmetry):** Made the embargo **symmetric** ("Neither setter reads the other's escrow files until ..."), covering Gunji's blindness to Prat's `I-7`/`I-8` escrow as well as Prat's blindness to Gunji's `I-1`–`I-6` escrow. (Aligned C-2 to cross-reference C-5.)
+   - **Tightening 2 (mutual reconciliation):** Changed unilateral *"reconciliation is performed by the setter"* to **joint reconciliation between the setter and the fresh second-oracle session, requiring mutual sign-off (or owner resolution) before re-sealing**, while the coordinator still sees only the agree/disagree outcome and updated seal hash. This prevents a setter from unilaterally overriding a genuine second-oracle catch while preserving coordinator blinding.
+3. **P-3 — Zu `isolation: "worktree"`, Windows `MAX_PATH` pilot check, and tool-activity audit (C-7): Full concurrence (no draft edits needed).**
+   - Verified `physlab/omc.py:20-21`: `SANDBOX_ROOT = REPO_ROOT / ".physlab_tmp"`, so a T3 worktree physically separates Zu's sandbox from the main checkout's `.physlab_tmp/m3_escrow/`.
+   - **Two Phase 1 operational notes for Steps 5–6 (no contract edit needed):**
+     1. *Artifact harvesting before worktree cleanup:* Because each Zu worktree's `.physlab_tmp/verified-*/` (`receipt.json`, `math.json`, `_dae_flat.xml`) is git-ignored inside the disposable worktree, Prat's runner must archive `answer.json`, `.mo` models, analysis scripts, and referenced run directories into a durable study archive before removing the worktree (using `framework/T3.md`'s junction-safe Windows cleanup).
+     2. *`MAX_PATH` pilot contingency:* If the Step 6 pilots show that T3's default worktree path hits Windows `MAX_PATH` during OMC/gcc compilation, escalate to the owner for a short-path isolated checkout contingency (keeping `.physlab_tmp/m3_escrow/` physically outside Zu's checkout) before any scored run.
+
+### 5.2 Final Freeze Recommendation
+**Converged and ready for the owner to freeze.** All explicit deltas from `22d6cde` (C-1, C-3/C-5 prompt-defect, C-4 P2 order, C-5 escrow custody & symmetric embargo, C-7 worktree isolation & audit, C-10 ≥ 7 traps + pivots) are now consolidated in the header of `docs/m_next_3/CONTRACT_v1.3_ADDENDUM_DRAFT.md`. No further debate round is needed unless Prat objects to the minor P-1/P-2 tightenings above.
