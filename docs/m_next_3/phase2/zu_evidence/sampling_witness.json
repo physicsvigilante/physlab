@@ -1,0 +1,33 @@
+﻿{
+  "scope": "Analytic sampled signal only. No claim about OMC or a full PhysLab verdict.",
+  "model": "P(t) = 1 - cos(2*pi*f*t), 0 <= t <= 1 second",
+  "frequency_Hz": 4200,
+  "analytic_peak_W": 2.0,
+  "analytic_integral_J": 1.0,
+  "samples": [
+    {
+      "intervals": 21,
+      "sample_peak_W": 0.0,
+      "trapezoid_J": 0.0,
+      "exact_accumulator_delta_J": 1.0
+    },
+    {
+      "intervals": 200,
+      "sample_peak_W": 0.0,
+      "trapezoid_J": 0.0,
+      "exact_accumulator_delta_J": 1.0
+    },
+    {
+      "intervals": 211,
+      "sample_peak_W": 1.9998891599237312,
+      "trapezoid_J": 0.99999999999995,
+      "exact_accumulator_delta_J": 1.0
+    },
+    {
+      "intervals": 420000,
+      "sample_peak_W": 2.0,
+      "trapezoid_J": 1.0000000000000018,
+      "exact_accumulator_delta_J": 1.0
+    }
+  ]
+}
