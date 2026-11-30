@@ -32,8 +32,8 @@ This is the **project-level** workflow from M-next-3 onward. It extends `docs/m_
   | Name | Provider instance | Model | Options | Scope |
   | --- | --- | --- | --- | --- |
   | Prat | `claudeAgent` | `claude-opus-5-5` | `effort=high`, `fastMode=false` | Coordinator, engineering lead, coder, administrator |
-  | Gunji | `antigravity` | `gemini-4-neon` | `thought_level=high` | Scientific lead, exploratory architecture, mathematical reasoning, criticism |
-  | Zu | `codex_codex_personal_cli` | `gpt-6.2-sol` | `reasoningEffort=high` | **M-next-3 author only** (Track A and Track C) |
+  | Gunji | `antigravity` | `gemini-4-neon` | `thought_level=high` | **Retiring** (owner, 2026-11-30): optional and contingency tasks only (v1.3 amendment 2, AM2-6) |
+  | Zu | `codex_codex_personal_cli` | `gpt-6.2-sol` | `reasoningEffort=high` | M-next-3 blind author (Tracks A and C); **after Track C**, Gunji's scientific and architectural role (v1.3 amendment 2) |
 
 - **Superseded entries:** `antigravity_agsamt` and `antigravity_2` are no longer authorised for Gunji. `antigravity_2` was used, with disclosure, for `773cdff`.
 - **One account per model family.** At authorisation, `orchestrator_capabilities` showed one enabled instance per family: `claudeAgent`, `antigravity` and `codex_codex_personal_cli`.

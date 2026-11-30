@@ -27,16 +27,16 @@
    - **Setup:** Zu is dispatched with `isolation: "worktree"`, so it starts in a directory with no escrow, and then works in a short-path worktree that Prat prepares (`C:\z\<ID>`).
    - **Why:** T3's default worktree path is too long for physlab's MSL sandbox.
 
-## Launch plan (once the owner says go)
-1. **Track A:** 8 fresh Zu sessions, one per investigation (I-1 to I-8), using the frozen template. Each runs in its own `C:\z\<ID>` copy at the freeze commit.
-   - **After each session:** audit the activity (forbidden reads, patching), then harvest.
-   - **Stop immediately** on an unmistakable Verdict-1 invariant breach (C-4).
-2. **Track B:**
-   - **Planting:** traps planted from the Track A models under `TRAP_PROTOCOL.md`, by the model that will not review that block. There are at least 7 traps, one per class, plus the genuine pivots.
-   - **Review:** 4 fresh review sessions (2 Prat, 2 Gunji), arranged as a Latin square, each validated with `check_review.py`.
-3. **Grading:** `grade.py` against the escrow, **only after Track B**. Then attribution under C-3 (S, R, X, D, prompt or oracle defect), on-demand blind second oracles for any discrepancy, and the stop rule (C-4).
-4. **Track C:** I-2, I-3 and I-5 in Python/SciPy, by fresh Zu sessions, unless the study has halted.
-5. **The Phase 1 report:** Gunji leads the science, and Prat leads the telemetry and grading. Then Gate M-next-3a.
+## Launch plan (once the owner says go; order per v1.3 amendment 2)
+1. **Track A:** 8 fresh Zu sessions, one per investigation (I-1 to I-8), each in its own `C:\z\<ID>` copy at the freeze commit.
+   - **After each session:** audit, then harvest.
+   - **Stop immediately** on an unmistakable Verdict-1 breach (C-4).
+2. **Track C:** I-2, I-3 and I-5 in Python/SciPy, by fresh Zu sessions. **This completes Zu's blind authoring.**
+3. **Track B:**
+   - **Planting:** Zu plants the traps (at least 7, one per class) and assigns the Latin square, with a sealed key.
+   - **Review:** 4 fresh review sessions, by Prat (Gunji takes 2 blocks if its quota allows), each validated with `check_review.py`.
+4. **Grading:** `grade.py` against the escrow, **only now**. Then Prat does the attribution (C-3), with a Zu spot audit, plus on-demand blind second oracles and the stop rule (C-4).
+5. **The Phase 1 report:** Zu leads the scientific interpretation, and Prat leads the telemetry and grading. Then Gate M-next-3a.
 
 ## Housekeeping (no effect on the study)
 - **To remove later with the junction-safe procedure:** the pilot T3 worktrees (`t3-89c5f00d…` and `t3-b1844c61…`, already harvested), the N-16 prototype worktree `C:\Users\samee\pw`, and the smoke-check T3 worktree `t3-d3c0c745…`.
