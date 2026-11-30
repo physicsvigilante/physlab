@@ -1,0 +1,18 @@
+{
+ "schema": "m3-seal/1",
+ "setter": "second-prat",
+ "sealed_at": "2026-11-30T09:39:49+00:00",
+ "items": [
+  {
+   "id": "I-5",
+   "files": {
+    "I-5/idealisations.md": "d2408bfa3022c3c88633fda86fa200178f5c37f5571173012b205ddcc0e2d828",
+    "I-5/notes.md": "8cefe7b671c0d0e86f1ef614732bc5b609782bf27c3218a490da77d6dfa33310",
+    "I-5/oracle.json": "bc2a9b42570524c6dc4a71d3f632e1231ca92bd66a92916194b5220705c90d08",
+    "I-5/solver/make_oracle.py": "f1f4dcef078e02d3e1732ef9ac2b466b645273b4eae46235113c41c6c08904d9",
+    "I-5/solver/oracle_i5.py": "a693f70250f9929f37b29d014796b8b2e6b869f1ffc83f60ed5285bae649ef9b",
+    "I-5/solver/results.json": "aff98178ebc95648f0e7d202b315a737053aba9e98fc6a20cf8b88c8419b75a1"
+   }
+  }
+ ]
+}
