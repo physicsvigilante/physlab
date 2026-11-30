@@ -259,3 +259,53 @@ Four narrow modes remain mathematically possible (the first is the most practica
   3. **Aliasing witnesses:** `AliasAudit2500`, `AliasAudit500PW`, `AliasAudit` at `f = 5000 Hz`, `AliasRCPeak` (at `2500 Hz` and `5000 Hz`), and `AliasRCStrobe` all refuse with `RF-REFINEMENT` at default grid and pass with exact `E_heat` under `--min-period`.
   4. **Resolution-margin control:** a valid `25 Hz` sine over `1 s` ($n = 20$ base samples/cycle) passes **both** the `1%` two-way check and the `5e-5` one-way check (verifying that `10*N + 1` with quadratic/cubic one-way interpolation does not falsely refuse well-resolved signals in $n \in [16, 22]$).
   5. Record the new frozen engine SHA and kernel LOC delta in an additive note once owner-approved.
+
+---
+
+## 6. Code review of N-16 v2
+
+- **Reviewer:** Gunji (`antigravity` / `gemini-4-neon` / `thought_level=high`), non-author cross-model review.
+- **Reviewed artifacts:** `docs/m_next_3/audit/N16_ENGINE_FIX_PROPOSAL.md` and `docs/m_next_3/audit/witnesses/n16_v2.diff` (commit `7d15cdea50b9a34dc8246757b319e13071fe41d2`), plus live prototype worktree `C:\Users\samee\pw` (unmodified by reviewer; independent verification output saved in `.physlab_tmp/m3_audit_work/gunji/review_n16_v2/review_n16_v2_results.json`).
+- **Verdict: `APPROVE with changes`** (2 small required bug fixes in `physlab/ledger.py`, 2 optional cleanups in `physlab/receipt.py`, plus main-checkout full-suite & R2-replay gate before re-freeze; net kernel impact stays **≤ +15 LOC**, `3,239` LOC).
+
+### 6.1 Verdict on Prat's two design changes
+
+1. **Incommensurate base (`N + 1`) with refined kept at `10·N`:** **Approved.** Keeping `refined = 10·N` preserves round sample times in `refined/*_res.csv` (preventing breakage of `test_b2_closed_gas` and M-next-3 authors' CSV post-processing). Number-theoretically, $\gcd(N + 1, 10N) = \gcd(N + 1, 10) \in \{1, 2, 5, 10\}$, so $\operatorname{lcm}(N + 1, 10N) \ge N(N + 1) \ge 250{,}500$ for all $N \ge 500$ (and $\gcd(501, 5000) = 1$, $\operatorname{lcm} = 2{,}505{,}000$ at default $N = 500$). Independently verified live in `C:\Users\samee\pw`: `AliasRig` (`5000 Hz`), `AliasRCPeak` (`2500 Hz`), `AliasRCPeak` (`5000 Hz` override), and `AliasRCStrobe` are all refused (`RF-REFINEMENT` / `RF-LEDGER-ENERGY`), while `Ctrl25Hz` (`n = 20`) and `AliasRCPeak --stop-time 0.02 --min-period 4e-4` both pass with exact `E_heat` (`0.5000000000000001 J` and `0.00499999999418 J`).
+2. **`RESOLUTION_RTOL = 2e-2` (2% of range):** **Approved.** `SmokeTwoWaySources` hitting `1.4%` on fast pulse-edge transients in `xf.i2` justifies moving from `1%` to `2%`. `2%` of range corresponds to $n \ge 11.1$ base samples/period for a sinusoid (`Ctrl25Hz` at $n = 20$ sits at `0.61%`, `>3×` margin), while genuine aliasing produces `50%`–`100%` disagreement.
+
+### 6.2 Required changes (must apply before landing in `physlab/`)
+
+1. **Bug — per-signal `results[name]["ok"]` ignores `coarse <= coarse_limit` (`physlab/ledger.py:486-489`):**
+   - Currently line 487 sets `ok=error <= limit` inside `results[name]` while line 489 gates overall `ok &= error <= limit and coarse <= coarse_limit`.
+   - **Reproduced directly:** on the audit's N-7 500 J refined-only pulse witness (`n7_pulse_check`), `evaluate_refinement` returns top-level `ok=False, refusal="RF-REFINEMENT"` (`resolution_dev=1000.0 > 20.01`), **yet `signals["res.v"]["ok"]` is `True`**! Any diagnostic inspecting `signals[*]["ok"]` to identify which signal failed an `RF-REFINEMENT` refusal is misled.
+   - **Exact fix (`physlab/ledger.py:486-489`):**
+     ```python
+     limit, coarse_limit = floor + REFINEMENT_RTOL * scale, floor + RESOLUTION_RTOL * scale
+     sig_ok = error <= limit and coarse <= coarse_limit
+     results[name] = dict(max_abs_dev=error, rel_dev=error / max(scale, floor), limit=limit, ok=sig_ok,
+                          resolution_dev=coarse, resolution_limit=coarse_limit)
+     ok &= sig_ok
+     ```
+
+2. **Bug — `_at` `ZeroDivisionError` fallback returns zero-order hold `ys[j]` instead of linear bracket (`physlab/ledger.py:441-442`):**
+   - When an N-6 merged span contains repeated timestamps (e.g. `ts = [0.0, 0.0, 0.25, 0.50]` or a merged interior chatter pair `[..., t_e, t_e, t_next]`), an `order=2` 3-point stencil can include both duplicate timestamps even though `ts[j - 1] < x < ts[j]` strictly. The Lagrange denominator then raises `ZeroDivisionError`, and `return ys[j]` snaps to the right endpoint — injecting $O(\Delta u)$ error (`~100×` larger than `REFINEMENT_RTOL = 5e-5`)!
+   - **Reproduced directly:** on the linear ramp `ts = [0.0, 0.0, 0.25, 0.50]`, `ys = [0.0, 0.0, 25.0, 50.0]`, `_at(ts, ys, 0.125, 0, 4, order=2)` returns **`25.0`** instead of exact **`12.5`** (a `100%` error on a straight line!).
+   - **Exact fix (`physlab/ledger.py:441-442`):** fall back to exact linear interpolation on the strictly positive bracket `(j - 1, j)` before falling back to `ys[j]`:
+     ```python
+     except ZeroDivisionError:  # repeated sample times inside a span: fall back to linear bracket
+         return ys[j - 1] + (ys[j] - ys[j - 1]) * (x - ts[j - 1]) / (ts[j] - ts[j - 1]) if j > lo and ts[j] > ts[j - 1] else ys[j]
+     ```
+
+### 6.3 Other review checks & optional cleanups
+
+- **Short spans and `order=2` point selection (`_at`, `ledger.py:432-440`):** Verified on spans of length 1, 2, and 3 (`short_len1 = 42.0`, `short_len2 = 3.0`, `short_len3 = 0.5625` exact on $x^2$). Because callers guarantee `ts[lo] <= x <= ts[hi - 1]` and exact hits return early at line 435–436, `lo < j < hi` holds whenever line 437 runs; for `hi - lo > 2`, `k = min(max(j - 2, lo), hi - 3)` always produces a valid in-bounds 3-point bracketing stencil `(k, k+1, k+2)` inside `[lo, hi)` with no extrapolation.
+- **Quadratic convergence check:** Verified live on `Ctrl25Hz`: `observable:v_r` achieves `rel_dev = 9.92e-7` (`50×` below `5e-5`), confirming quadratic interpolation cleanly eliminates the `10*N` off-grid linear interpolation artifact.
+- **Bonus N-7 closure:** Independently confirmed that `n16_v2` catches the external audit's N-7 500 J refined-only pulse witness (`res.v`: `resolution_dev = 1000.0 > 20.01`, `RF-REFINEMENT`).
+- **Equilibrium path (`receipt.py:394`) and dead variable (`receipt.py:387`) — optional cleanups (0 net LOC, recovers -1 LOC to `3,239`):**
+  - Verified live on `E1_WheatstoneBridge` in `mode="equilibrium"`: passes with exact answers, `base.intervals = 2`, `refined.intervals = 10`, `interval = 0.0`, `max_step = 0.0` (safe because `start == stop == 0.0` sets `stepSize = 0.0`).
+  - *Optional cleanup 1:* Delete now-unused `step = duration / count` at `physlab/receipt.py:387` (`-1` LOC).
+  - *Optional cleanup 2:* Use `count + bool(duration)` at `physlab/receipt.py:394` so `equilibrium` (`duration == 0`) stays bit-identical (`base.intervals = 1`, `refined.intervals = 10`) to `9e07d06`.
+- **Section 4 residual blind spots (`N16_ENGINE_FIX_PROPOSAL.md` §4):** Accurate and complete. One minor wording clarification: bullet 2's *"below 2% of a signal's range"* corresponds to peak-to-peak ripple `< 2%` (i.e. sinusoid *amplitude* `< 1%` of range).
+- **Sufficiency of prototype replay & suite evidence:** Verified `tests/test_m2_foundations.py:42` (`R2 = ROOT / ".physlab_tmp/r2_runs/submissions/R-mo"`), confirming the 7 worktree failures are strictly an absent-corpus environment issue. The prototype evidence is **sufficient to seek owner approval to apply the revised diff to `main`**, subject to completing the **main-checkout freeze gate** before recording the new frozen SHA:
+  1. Full test suite in main (**all 116+ tests including `test_m2_foundations` passing**), plus regression tests for `AliasRig`, `AliasRCPeak`, `Ctrl25Hz`, `_at` duplicate-time linear fallback, and `signals[name]["ok"] == False` on pure resolution failure.
+  2. Full 100-model R2 replay in main **on the final committed code at `2%`** (0 verdict changes, 100/100 identical answers).
