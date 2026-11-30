@@ -74,3 +74,22 @@ The restriction on trigonometric functions in parameter expressions (F-03) is by
 - **No engine change is requested before Phase 1.**
 - **Proceed** with preparation: Gunji's guide review, then the pilots, then the freeze.
 - **Phase 2A** should take up N-15 to N-22 together with Gunji's Layer-A deletions, as a candidate **net-negative-LOC** safety and simplification package, decided at Gate M-next-3a on Phase 1 evidence.
+
+## 6. Owner challenge (2026-11-30): §2 is retracted
+**The owner's point is correct.** The capacitor control does not show that storage protects. A periodically driven system with storage, sampled at a phase where dE/dt = 0, has stroboscopically identical states, so the ledger residual per step, dE/dt(φ₀)·Δt, vanishes.
+- **Native witness (`witnesses/AliasRCPeak.mo`):** a series RC with ωRC = 1 at 2500 Hz, with the source phase set so that every sample lands on the v_C peak, on the default grid.
+  - **Result:** `accepted` and `verified`, with `E_heat` = 1.7e-13 J against a true 0.25 J.
+  - **The variant at v_C = 0** (`AliasRCStrobe.mo`) was refused only by solver noise on a near-zero `c.v`. That is not a principled catch.
+- **`--min-period` remedies it when used:** `--stop-time 0.02 --min-period 4e-4` gives `E_heat` = 0.0049999999942 J, which is exact, in 3 s.
+  - **But it is not a safeguard:** it is opt-in, it depends on the author knowing every relevant period (natural oscillations included), and the gate still says `verified` without it.
+
+**Revised position:** a generic engine check before Phase 1, pending Gunji's critique and the owner's approval.
+- **The change** (`witnesses/n16_prototype.diff`, about +10 LOC net, in an isolated worktree; `physlab/` in main is untouched):
+  - **(a)** the refined grid gets 10·N + 1 intervals, which is incommensurate with the base grid;
+  - **(b)** a two-way check that the base grid **linearly resolves** the refined trajectory within each event span, to 1 % of the signal's range.
+- **First results on the prototype:**
+  - all three witnesses are refused;
+  - all 9 R3a benchmarks are still accepted;
+  - the `--min-period` remedy run is still accepted.
+
+  The full requalification (all test modules and the R2 replay against `gateb`) is running.

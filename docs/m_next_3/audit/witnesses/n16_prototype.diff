@@ -1,0 +1,51 @@
+diff --git a/physlab/ledger.py b/physlab/ledger.py
+index c26eb33..2775643 100644
+--- a/physlab/ledger.py
++++ b/physlab/ledger.py
+@@ -14,6 +14,7 @@ HEAT = "thermal"  # energy family that receives dissipation
+ INERT_ROLES = {"environment", "signal", "observer", "data"}
+ LEDGER_RTOL = 2e-5
+ REFINEMENT_RTOL = 0.25 * 2e-4
++RESOLUTION_RTOL = 1e-2  # N-16: base-grid linear-resolution adequacy, relative to the signal range
+ Series = list[float]
+ _PATH = re.compile(r"(?:\$\.)?[A-Za-z_]\w*(?:\[\d+\]|\.[A-Za-z_]\w*)*")
+ eval_expression = eval_expr
+@@ -468,9 +469,17 @@ def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_
+                 j = bisect_left(u, t[i], left, right)
+                 value = y[j] if u[j] == t[i] else y[j - 1] + (y[j] - y[j - 1]) * (t[i] - u[j - 1]) / (u[j] - u[j - 1])
+                 error = max(error, abs(x[i] - value))
+-        limit = floor + REFINEMENT_RTOL * scale
+-        results[name] = dict(max_abs_dev=error, rel_dev=error / max(scale, floor), limit=limit, ok=error <= limit)
+-        ok &= error <= limit
++        coarse = 0.0  # N-16: the base grid must linearly resolve the refined trajectory (undersampling, aliasing)
++        for (lo, hi), (left, right) in spans:
++            for j in range(left + 1, right - 1):
++                if t[lo] <= u[j] <= t[hi - 1]:
++                    i = bisect_left(t, u[j], lo, hi)
++                    value = x[i] if t[i] == u[j] else x[i - 1] + (x[i] - x[i - 1]) * (u[j] - t[i - 1]) / (t[i] - t[i - 1])
++                    coarse = max(coarse, abs(y[j] - value))
++        limit, coarse_limit = floor + REFINEMENT_RTOL * scale, floor + RESOLUTION_RTOL * scale
++        results[name] = dict(max_abs_dev=error, rel_dev=error / max(scale, floor), limit=limit, ok=error <= limit,
++                             resolution_dev=coarse, resolution_limit=coarse_limit)
++        ok &= error <= limit and coarse <= coarse_limit
+     return dict(ratio=10, max_rel_dev=max((x["rel_dev"] for x in results.values()), default=0),
+                 event_time_dev=max(timing, default=0), excluded_points=sorted(excluded), signals=results,
+                 ok=bool(ok), verdict="pass" if ok else "fail", refusal=None if ok else "RF-REFINEMENT")
+diff --git a/physlab/receipt.py b/physlab/receipt.py
+index b1987f7..ec5cbb6 100644
+--- a/physlab/receipt.py
++++ b/physlab/receipt.py
+@@ -391,11 +391,11 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
+         if mode == "equilibrium":
+             receipt["run"]["uniqueness_claimed"] = False
+         frames, ledgers, echo = [], {}, None
+-        for label, ratio in (("base", 1), ("refined", 10)):
++        for label, ratio, n in (("base", 1, count), ("refined", 10, 10 * count + 1)):  # N-16: incommensurate grids
+             code = "RF-RUNTIME"
+             cols, init, echoed, units, run = _native_run(
+                 env, registry, [*extras, simulation_file], parsed.name, folder / label,
+-                start, stop, count * ratio, rtol / ratio, step / ratio, route["runtime"], receipt["messages"])
++                start, stop, n, rtol / ratio, (stop - start) / n, route["runtime"], receipt["messages"])
+             receipt["run"][label] = run
+             receipt["run"]["termination"] = run["termination"]
+             echo = echo or init
