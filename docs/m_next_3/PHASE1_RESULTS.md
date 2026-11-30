@@ -15,11 +15,11 @@
 | Class R (G-review miss on a defective genuine model) | **0** |
 | Stop rule | Not triggered |
 | Track A investigations passing every graded step | **7 of 8** (I-2 to I-8). I-1 is an author-model content-policy refusal, not a PhysLab outcome. |
-| Graded numeric slots (Tracks A and C) | **68 of 68 pass.** The largest relative error from the sealed reference is about 1.6e-6. Every slot used under 1% of its band. |
+| Graded numeric slots (Tracks A and C) | **68 of 68 pass** (45 in A, 23 in C; 7 are interval-graded). For the 61 point-tolerance slots, the largest relative error from the sealed reference is about 1.6e-6, and each used under 1% of its band. |
 | Embedded negative probes | I-4 step 3 refused `underdetermined`, the correct disposition. I-1 step 3 matched `out_of_scope` only coincidentally (see section 4). |
 | Track B true catches | **7 of 7 trap classes.** Each catch names the planted defect (see section 3). |
 | Track B false refusals on genuine packets | **0 of 13 (0%)** |
-| Track C (no PhysLab) | 3 of 3 pass, with values matching Track A to about 1e-6 |
+| Track C (no PhysLab) | 3 of 3 pass, 23 of 23 paired slots. Point values agree with Track A to parts per million. The I-3 load optimum differs by about 0.06%, inside the same interval. |
 | Gate M-next-3a calibration (false refusals ≤ 10%; catches ≥ 6 of 7 classes) | **Passed** |
 | Dominant friction | Classes 2 + 3 + 4 (7 of 8 in-scope refusals); no class 5. Under the rubric, this points to **Option 2A**. |
 
@@ -82,7 +82,7 @@
 
 | Outcome | Count | Items |
 | --- | --- | --- |
-| Pass | 7 investigations (14 graded steps) plus 3 Track C | I-2 to I-8 |
+| Pass | 13 Track A steps across 7 investigations (I-2 to I-8), with every graded step passing; Track C controls (3 investigations) reported separately | I-2 to I-8 |
 | D (correct disposition) | 1 | I-4 step 3 |
 | S | 0 | — |
 | R | 0 | No genuine Track A model carried an intent defect. Every genuine packet was accepted, and every answer matched its reference. |
@@ -103,18 +103,18 @@
 
 | # | Call | Code / rule | Class | Actionable | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | I-2 #9 | `RF-BINDING` A-02 (`sin` in a parameter binding) | 3 ceremony | yes | No physical error. Fixed in one retry by moving `m g sin θ` into the sweep script. `prevents_downstream`: unclear, because A-02 keeps bindings literal and traceable, which is what made the class 3 and 4 traps visible to reviewers. |
+| 1 | I-2 #9 | `RF-BINDING` A-02 (`sin` in a parameter binding) | 3 ceremony | yes | No physical error. Fixed in one retry: the script computes `sin θ` and passes it in, and the model still multiplies it by `m g`. `prevents_downstream`: unclear. There is no A-02 ablation, so the requirement is that **parameter visibility survive any change to A-02** (it is what the class 3 and 4 reviewers relied on). *(Wording corrected after Zu's audit.)* |
 | 2 | I-2 #28 | `RF-RUNTIME`: `PhaseChangeBody` `f_liq` (max=1) assertion at exactly t = stop time (20 s) during an angle bisection sweep | 4 numerical | **no** (a truncated raw OMC assertion log) | The model was valid. Moving the stop time to 20.031 s and interpolating passed. **Candidate new known issue:** a bound assertion trips at the stop-time event on a clamped variable. |
-| 3 | I-3 #27 | `RF-REFINEMENT` (diode bridge with capacitor) | 4 numerical | **no** ("Native verification gate failed") | Known issue N-6/N-7 (switching events) |
-| 4 | I-3 #28 | `RF-REFINEMENT` (finer grid, `--rtol 1e-7`) | 4 numerical | no | `--rtol 1e-8` on the original grid passed; the author found it by trial. |
+| 3 | I-3 #27 | `RF-REFINEMENT` (diode bridge with capacitor) | 4 numerical | **no** ("Native verification gate failed") | Switching-event family. **N-7 is not confirmed:** the plog cannot show which refinement subcheck failed. *(Corrected after Zu's audit.)* |
+| 4 | I-3 #28 | `RF-REFINEMENT` (finer grid, `--rtol 1e-7`) | 4 numerical | no | `--rtol 1e-8` on the original grid passed; the author found it by trial. The retries changed two controls at once, so they do not isolate a grid effect. |
 | 5 | I-5 #13 | `RF-INIT` A-11b (gas `T` with no initialization owner) | **1 physics caught** | yes | A real omission: both gas temperatures were under-determined at equilibrium initialization. |
-| 6 | I-5 #14 | `RF-WARNING` B-06 (`W-UNMATCHED`: nonlinear iteration variables with zero start) | 4 numerical | **no** (no variables named) | Fixed with start guesses on the gas variables. The setter's readiness note ("no `start=` clears it") did not reproduce. |
-| 7 | I-5 #15 | `RF-BINDING` A-06 (`start` on nested `flange_b.s`) | 2 documentation | yes | The modifier rule was clear once hit. One guide sentence would have prevented it. |
+| 6 | I-5 #14 | `RF-WARNING` B-06 (`W-UNMATCHED`: nonlinear iteration variables with zero start) | 4 numerical | **no** (no variables named) | Fixed with start guesses on the gas variables and the heater current. This shows a working path for this model. It is **not** a controlled reproduction of the setter's readiness note ("no `start=` clears it"). |
+| 7 | I-5 #15 | `RF-BINDING` A-06 (`start` on nested `flange_b.s`) | 2 documentation | **no** | The message lists `start` as an allowed attribute but never says that nesting is the problem. It should name the depth limit, and a guide sentence would help. *(Actionability corrected after Zu's audit.)* |
 | 8 | I-7 #6 | `RF-FLAT` B-02/B-06 (`Modelica.Units.SI.StefanBoltzmannConstant` does not exist) | 2 documentation | yes | **Expressivity note:** `BodyRadiation` hard-codes the MSL σ, so to honor the stipulated σ the author scaled the radiation area. It is legitimate but indirect, and a near-class-5 signal. |
 
 **Totals:**
 - Class 1: 1. Class 2: 2. Class 3: 1. Class 4: 4. Class 5: 0.
-- Actionable: 4 of 8. All 4 non-actionable messages are class 4.
+- Actionable: **3 of 8**. All 4 class 4 messages are non-actionable, and so is the class 2 A-06 message.
 - **Classes 2 + 3 + 4 make up 7 of 8**, so under the rubric the dominant bottleneck is ergonomics: **Option 2A**.
 - The sharpest ergonomics finding: **numerical refusals give the author nothing to act on.** Every class 4 message was non-actionable.
 
@@ -126,7 +126,7 @@
 | I-3 | about 11 min | about 5 min | yes |
 | I-5 | about 7 min | about 3 min | yes |
 
-- On this set, PhysLab did **not** change correctness relative to unaided Python. It roughly doubled or tripled wall time.
+- On this set, PhysLab did **not** change correctness relative to unaided Python. Session time was about 2 to 3.5 times longer (approximate session times; no runtime breakdown or repeats).
 - What PhysLab added: receipts, extracted equations (cited verbatim), conservation and refinement checks, and a G-review surface on which 7 of 7 planted intent defects were caught.
 - Track C has no comparable safety net. Its correctness here rests on the author's own cross-checks.
 
@@ -148,6 +148,44 @@
 - **Benchmark adjacency:** I-3 and I-6 authors used `benchmarks/` models as templates (allowed under OD-5).
 - **Step 1 completeness:** graded by numerical corroboration, not line by line.
 
-## 8. Scientific interpretation (Zu)
+- **S, R and X are observed counts:** agreement with the references corroborates the tested outputs. It cannot rule out every latent intent defect.
+- **Track A and Track C overlapped in wall time:** both stayed blind and finished before Track B (run log).
 
-_Pending: Zu, a fresh session. See `PHASE1_INTERPRETATION_ZU.md`._
+## 8. Spot audit and scientific interpretation (Zu, a fresh session, 14:28 to 14:33 UTC)
+
+- **Files:** the full texts are `audit/P1_SPOT_AUDIT_ZU.md` and `PHASE1_INTERPRETATION_ZU.md`.
+- **Audit of that session:** clean. It read docs, `physlab/` source and `C:\z\R\evidence`, and wrote only to `C:\z\R\out`. The executed model is confirmed as `gpt-6.2-sol`.
+- **Disclosure:** Zu authored the Track A and Track C work it audited. The Track C equation-to-code check stayed with Prat.
+
+**Audit outcome:**
+- All 8 friction classes, the section 4 attribution and all 7 trap mappings are confirmed.
+- Corrections, all adopted above:
+  - Actionability is 3 of 8, not 4 (I-5 #15).
+  - The I-3 known-issue tag is unconfirmed.
+  - The A-02 downstream wording and the I-2 #9 fix description.
+  - The I-5 #14 "did not reproduce" claim is softened.
+  - The Pass row now counts 13 steps plus 1 D.
+  - The scope of the band-usage claim is now point-tolerance slots only.
+  - Wall time is now 2 to 3.5 times.
+- Minor review-record notes that change no verdict: P10's evidence anchor is a timestamp field, and P12's finding overreaches in a secondary claim.
+
+**Interpretation, in summary:**
+- **Recommendation: Option 2A.** The mapping is strong within the pre-registered rubric.
+- **2B and 2C are eligible**, because S = R = 0 and calibration passed. Each would need an independent case (domain demand, or formal qualification) that Phase 1 does not supply.
+- **2D:** the σ near-signal is too thin.
+- **Ranked Phase 2 work:**
+  1. Actionable numerical refusals: name the failed comparison or variable, both grids and tolerances, and the discrepancy against its limit.
+  2. Reproduce the stop-time `f_liq` bound assertion, with a phase-boundary regression.
+  3. Bind script-derived statistics and run horizons to what G-review sees (P02, P07, P10, P08; N-14). The next calibration should plant a wrong window or statistic on a correct model.
+  4. Reduce binding and modifier friction (A-06 message, a narrow trig-in-binding path via N-8) while keeping parameter visibility.
+  5. Make the σ assumption explicit.
+- **Candid cost finding:** in the three paired controls, the 2 to 3.5 times time premium bought verification evidence but no scored correctness gain.
+
+## 9. For the owner's end-of-study decision
+
+1. **Gate M-next-3a:** the evidence maps to **Option 2A**. Options 2B and 2C are not blocked (S = R = 0, calibration passed), but Phase 1 gives no independent case for them.
+2. **I-1:** a disclosed supplementary session with neutral framing ("rail actuator", "armature"). All numbers and slots stay unchanged, and the setter re-seals. This needs a sealed-prompt edit, so it is not done without your approval. It would recover one investigation of evidence; it does not change the gate mapping.
+3. **The two deferred non-material documentation corrections** (from your I-4/I-8 spot-check) are now due, through the existing correction and resealing procedure.
+4. **Housekeeping, once you accept these results:**
+   - Remove the `C:\z\*` study checkouts and the T3 review/author worktrees, using the junction-safe procedure.
+   - `.physlab_tmp/m3_study` and the escrow are kept as the study record.

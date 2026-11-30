@@ -66,6 +66,16 @@ Track A I-3 detail:
   - **Gunji's retirement:** S4 was Gunji's last task. Its quota is exhausted for about 70 h. Under the amendment 2 terms, Gunji is now retired. Any on-demand blind second oracle for I-7 or I-8 therefore uses the disclosed fallback (a fresh Prat-model session, which is the setter's model family, with owner adjudication).
 - **All 20 reviews are bound (12:35 UTC; checked at about 13:10 UTC).** Totals: 13 verified and accepted, 7 failed and refused.
 
+## Unsealing, grading and analysis (about 13:10 UTC onward)
+- **Track B key:** opened only after all 20 reviews were bound. Its SHA-256 matches `seal/zu_trackB.json`. Catches: 7 of 7 traps. False refusals: 0 of 13 genuine packets.
+- **Grading:**
+  - Before grading, every escrowed file was re-hashed against `seal/gunji.json`, `seal/prat.json`, `seal/second_I-3.json` and `seal/second_I-5.json`. All matched.
+  - `grade.py` then ran on all 11 answers (8 Track A, 3 Track C). Reports are in `.physlab_tmp/m3_study/grades/`.
+  - Result: 68 of 68 slots pass. I-1 step 2 is the only failed step (a content-policy false disposition).
+  - No discrepancy arose, so no second oracle was run. **The stop rule is not triggered (S = 0, R = 0).**
+- **Correction:** the Track A refusal tally is **10**, not 11: 8 in-scope model-run refusals plus 2 `explain` lookups.
+- **Analysis:** Prat's grading, attribution and friction analysis is in `PHASE1_RESULTS.md` (`4ea211d`). Zu's spot audit and interpretation is a fresh session. Its evidence is copied to `C:\z\R\evidence` (no escrow access beyond the opened key and the prompts), and it writes only to `C:\z\R\out`.
+
 ## Deviations
 1. **I-1, attempt 1:** the author model declined the task on content-policy grounds, apparently because of the prompt's "launcher/railgun/projectile" wording. The prompt describes a 40 J bench-scale electromechanical rail system. This is not a PhysLab outcome and not a disposition. **Handling:** one identical retry in a fresh session. The sealed prompt is not reworded, because the owner directed that sealed files be preserved.
 2. **I-1, attempt 2:** the same policy refusal, this time written as `out_of_scope` dispositions.
