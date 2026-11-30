@@ -1,0 +1,186 @@
+[exact_base]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-12
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655885202
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS_V      | info    | terminal event at stop time 20
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[exact_refined]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655875283
+|                 | |       | | [1] pcm.H < 0.0
+LOG_ASSERT        | info    | [C:/Users/samee/.t3/worktrees/physlab/t3-5d218211-40beca8823f90c37/physlab/pack/PhysLab/Pack/PhaseChangeBody.mo:17:3-17:60:writable]
+|                 | |       | The following assertion has been violated at time 20.000000
+|                 | |       | ((pcm.f_liq >= 0.0 and pcm.f_liq <= 1.0)) --> "Variable violating min/max constraint: 0.0 <= pcm.f_liq <= 1.0, has value: 1"
+LOG_EVENTS_V      | info    | terminal event at stop time 20
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[short]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655875283
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS_V      | info    | terminal event at stop time 19.99
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[past]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655875281
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS        | info    | state event at time=20
+|                 | |       | | [2] pcm.H <= pcm.J
+LOG_EVENTS_V      | info    | terminal event at stop time 20.0312
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[long]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655875671
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS        | info    | state event at time=20.0000000039
+|                 | |       | | [2] pcm.H <= pcm.J
+LOG_EVENTS_V      | info    | terminal event at stop time 25
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[long_same_grid]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655875283
+|                 | |       | | [1] pcm.H < 0.0
+LOG_ASSERT        | info    | [C:/Users/samee/.t3/worktrees/physlab/t3-5d218211-40beca8823f90c37/physlab/pack/PhysLab/Pack/PhaseChangeBody.mo:17:3-17:60:writable]
+|                 | |       | The following assertion has been violated at time 20.000000
+|                 | |       | ((pcm.f_liq >= 0.0 and pcm.f_liq <= 1.0)) --> "Variable violating min/max constraint: 0.0 <= pcm.f_liq <= 1.0, has value: 1"
+LOG_EVENTS        | info    | state event at time=20
+|                 | |       | | [2] pcm.H <= pcm.J
+LOG_EVENTS_V      | info    | terminal event at stop time 25
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[lower_neighbor]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.8265588023
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS_V      | info    | terminal event at stop time 20
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[tiny_upper_neighbor]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82655875282
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS        | info    | state event at time=20
+|                 | |       | | [2] pcm.H <= pcm.J
+LOG_EVENTS_V      | info    | terminal event at stop time 20
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[upper_neighbor]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=0
+|                 | |       | | [1] (pre:  true)  true = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=0
+|                 | |       | | [1] (pre:  0)  1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=4.82654681462
+|                 | |       | | [1] pcm.H < 0.0
+LOG_EVENTS        | info    | state event at time=19.9999339045
+|                 | |       | | [2] pcm.H <= pcm.J
+LOG_EVENTS_V      | info    | terminal event at stop time 20
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[restart_pre]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=19.99
+|                 | |       | | [1] (pre: false) false = pcm.H < 0.0
+|                 | |       | | [2] (pre:  true)  true = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=19.99
+|                 | |       | | [1] (pre:  0) -1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0)  1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS        | info    | state event at time=20
+|                 | |       | | [2] pcm.H <= pcm.J
+LOG_EVENTS_V      | info    | terminal event at stop time 25
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[restart_post]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_EVENTS        | info    | status of relations at time=20.03125
+|                 | |       | | [1] (pre: false) false = pcm.H < 0.0
+|                 | |       | | [2] (pre: false) false = pcm.H <= pcm.J
+LOG_EVENTS        | info    | status of zero crossings at time=20.03125
+|                 | |       | | [1] (pre:  0) -1 = pcm.H < 0.0
+|                 | |       | | [2] (pre:  0) -1 = pcm.H <= pcm.J
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_EVENTS_V      | info    | terminal event at stop time 25
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[invalid_pcm]
+LOG_EVENTS_V      | info    | Set tolerance for zero-crossing hysteresis to: 1.000000e-13
+LOG_ASSERT        | error   | [C:/Users/samee/.t3/worktrees/physlab/t3-5d218211-40beca8823f90c37/physlab/pack/PhysLab/Pack/PhaseChangeBody.mo:20:3-21:42:writable]
+|                 | |       | The following assertion has been violated during initialization at time 0.000000
+|                 | |       | ((pcm.m > 0.0 and pcm.L > 0.0 and pcm.c_s > 0.0 and pcm.c_l > 0.0 and pcm.T_min > 0.0 and pcm.T_min < pcm.T_m and pcm.T_m < pcm.T_max)) --> "Invalid PhaseChangeBody parameters"
+LOG_ASSERT        | info    | simulation terminated by an assertion at initialization
+
+[genuine_safe]
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+
+[genuine_excursion]
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_ASSERT        | info    | [C:/z/P2/zu/proto/ExcursionControl.mo:4:3-4:37:writable]
+|                 | |       | The following assertion has been violated at time 19.620000
+|                 | |       | ((f_liq >= 0.0 and f_liq <= 1.0)) --> "Variable violating min/max constraint: 0.0 <= f_liq <= 1.0, has value: 1.00062"
+LOG_SUCCESS       | info    | The simulation finished successfully.
+

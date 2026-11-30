@@ -78,16 +78,21 @@ def crossing(run, values, level, direction="up", after=None):
     raise ValueError(f"no {direction} crossing of {level} found")
 
 
-def cycles(run, values, period, t_start, n):
+def cycles(run, values, period, t_start, n, noise_floor=1e-10):
     """Per-cycle means over n whole periods from t_start, and a settling screen.
     Returns dict(means, drift, rho, tail): rho = drift[-1]/drift[-2] (single-mode contraction estimate),
     tail = drift[-1]*rho/(1-rho) (remaining-transient estimate; inf if rho >= 1). A small drift alone does NOT
     show the periodic state is reached: report a finite-cycle statistic unless the tail is inside the budget."""
     means = np.array([mean(run, values, t_start + j * period, t_start + (j + 1) * period) for j in range(n)])
     drift = np.abs(np.diff(means))
+    noise = noise_floor * max(np.max(np.abs(means)), 1e-300)
+    if len(drift) >= 2 and max(drift[-2:]) <= noise:  # drift is at the solver's noise: rho is meaningless
+        return {"means": means.tolist(), "drift": drift.tolist(), "rho": float("nan"), "tail": float("nan"),
+                "at_noise_floor": True,
+                "note": "cycle drift is at numerical noise; settling must be shown another way (e.g. slowest-mode decay)"}
     rho = float(drift[-1] / drift[-2]) if len(drift) >= 2 and drift[-2] > 0 else float("nan")
     tail = float(drift[-1] * rho / (1 - rho)) if np.isfinite(rho) and rho < 1 else float("inf")
-    return {"means": means.tolist(), "drift": drift.tolist(), "rho": rho, "tail": tail}
+    return {"means": means.tolist(), "drift": drift.tolist(), "rho": rho, "tail": tail, "at_noise_floor": False}
 
 
 def bracket_root(f, lo, hi, xtol, max_iter=60):

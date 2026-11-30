@@ -1,0 +1,34 @@
+{
+ "schema": "v2proto-answer/1",
+ "evidence": "evidence.json",
+ "slots": {
+  "s3.a_occupant": {
+   "value": 0.9673293037776602,
+   "unit": "m/s2",
+   "claim": "s3.a_occupant",
+   "claim_sha256": "9928835a968b1695c255002fda2769355521febc87195fa8dbb757d0baf46f34",
+   "reproduced": "reproduced"
+  },
+  "s3.x_body": {
+   "value": 0.004745838059733387,
+   "unit": "m",
+   "claim": "s3.x_body",
+   "claim_sha256": "9005ea18d746810eed22d9c26b1d35d9ec8ec414a51a713e44be3bbe26149aa8",
+   "reproduced": "reproduced"
+  },
+  "s3.p_susp": {
+   "value": 14.688061285702348,
+   "unit": "W",
+   "claim": "s3.p_susp",
+   "claim_sha256": "ff31e14fcbda30e64a835b40b74464db190aae00184b4e8f86717a8cffa75c53",
+   "reproduced": "reproduced"
+  },
+  "s3.a_rms": {
+   "value": 0.6840051813891888,
+   "unit": "m/s2",
+   "claim": "s3.a_rms",
+   "claim_sha256": "d89f2556125332b5ee959f9f6cd5db4dfe708b36f0e5a5bb65c438c96cd2b2ca",
+   "reproduced": "reproduced"
+  }
+ }
+}

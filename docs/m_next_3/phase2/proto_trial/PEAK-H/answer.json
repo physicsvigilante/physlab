@@ -1,0 +1,20 @@
+{
+ "schema": "v2proto-answer/1",
+ "evidence": "evidence.json",
+ "slots": {
+  "s2.dt2_peak_a": {
+   "value": 16.454279623520165,
+   "unit": "K",
+   "claim": "s2.dt2_peak_a",
+   "claim_sha256": "1b15e6e88da4fd5c7831f503d46e8c96ed403f8ef400a2a660e1eb3deb3c1f18",
+   "reproduced": "reproduced"
+  },
+  "s2.t90_a": {
+   "value": 30.30504892356568,
+   "unit": "s",
+   "claim": "s2.t90_a",
+   "claim_sha256": "d0fb7c266a5ce09ed5105709f62360a3bd61fdfe593eabf247bfd7b7a74a461a",
+   "reproduced": "reproduced"
+  }
+ }
+}

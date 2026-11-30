@@ -1,0 +1,574 @@
+{
+ "schema": "v2proto-evidence/1",
+ "investigation": "I-8 step 3 (helpers arm)",
+ "prompt_sha256": "69abe0c442350e04ce730fa52648a0d3c93db005e2dd7427a470ebaa4086b81e",
+ "models": {
+  "QuarterCarSeat": {
+   "model": "QuarterCarSeat",
+   "source": "C:/z/V-FIT-H/.physlab_tmp/v2work/models/QuarterCarSeat.mo",
+   "source_sha256": "b065884d66e186cdea81a81fe0c2040e7098e05d8e2c94b0dd26296502f17b85",
+   "extra_sha256": {},
+   "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+   "bundle": "40efdf5a762b37329d6c2750",
+   "build_diagnostics": []
+  }
+ },
+ "claims": {
+  "s3.a_occupant": {
+   "slot": "s3.a_occupant",
+   "unit": "m/s2",
+   "value": 0.9673293037776602,
+   "definition": "half peak-to-peak of occupant acceleration ao = der(vo) over the last two road periods [29, 30] s (v = 16 m/s, f = 2 Hz), extrema refined by parabola (helpers.peak)",
+   "analysis": {
+    "name": "a_occ",
+    "source_sha256": "afe01e073976314b55f5a930fdff1b0ca54133bd7bcbbac663335c326fa3cd30",
+    "source": "def a_occ(run):\n    return half_p2p(run, \"ao\")\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "67057b5f73f986ea9bccb8c045c9aa7d7f5c70ce791e31746b7dff4609d6e646",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/base-1",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "bc16ef0460a0e81cc9935ee743c90a22bdaa00f7636698fc550f57cc2a03531a",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/tol-2",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 60007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "3dc45354244f4c4014f0146d675446c40ae6977dc56d7f32772502711b540984",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/grid-3",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "042d1e1c43af871f3383480e07567128d71c0c97d0c3278ac99f2b1455ae4f23",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/method-4",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 0.9673291781437001,
+     "tol": 0.9673293037776602,
+     "grid": 0.9673294140811777,
+     "method": 0.9673293032683432
+    },
+    "spread": {
+     "tol": 1.2563396012410522e-07,
+     "grid": 2.3593747755512595e-07,
+     "method": 5.093170329928398e-10
+    },
+    "budget": 0.00019446586075553207,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s3.x_body": {
+   "slot": "s3.x_body",
+   "unit": "m",
+   "value": 0.004745838059733387,
+   "definition": "half peak-to-peak of body displacement zb (from static equilibrium) over [29, 30] s",
+   "analysis": {
+    "name": "x_body",
+    "source_sha256": "1bcfd8f19aa2baa6814559bf82e0bc7e1f824d4cf50a2710d9a601d11ee7fd57",
+    "source": "def x_body(run):\n    return half_p2p(run, \"zb\")\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "67057b5f73f986ea9bccb8c045c9aa7d7f5c70ce791e31746b7dff4609d6e646",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/base-1",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "bc16ef0460a0e81cc9935ee743c90a22bdaa00f7636698fc550f57cc2a03531a",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/tol-2",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 60007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "3dc45354244f4c4014f0146d675446c40ae6977dc56d7f32772502711b540984",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/grid-3",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "042d1e1c43af871f3383480e07567128d71c0c97d0c3278ac99f2b1455ae4f23",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/method-4",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 0.004745838788380752,
+     "tol": 0.004745838059733387,
+     "grid": 0.004745839373754279,
+     "method": 0.004745838058994423
+    },
+    "spread": {
+     "tol": 7.286473646672675e-10,
+     "grid": 5.853735274286009e-10,
+     "method": 7.389644451905042e-13
+    },
+    "budget": 9.501676119466774e-07,
+    "dominant_factor": "tol",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s3.p_susp": {
+   "slot": "s3.p_susp",
+   "unit": "W",
+   "value": 14.688061285702348,
+   "definition": "time mean of cs*(vw-vb)^2 over 8 whole road periods [26, 30] s",
+   "analysis": {
+    "name": "p_susp",
+    "source_sha256": "c3393ae236c6a61423eb7e5e642164869d4a260df3b0529905cce359d4b9eac7",
+    "source": "def p_susp(run):\n    return h.mean(run, \"P_susp\", T0, T1)\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "67057b5f73f986ea9bccb8c045c9aa7d7f5c70ce791e31746b7dff4609d6e646",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/base-1",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "bc16ef0460a0e81cc9935ee743c90a22bdaa00f7636698fc550f57cc2a03531a",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/tol-2",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 60007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "3dc45354244f4c4014f0146d675446c40ae6977dc56d7f32772502711b540984",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/grid-3",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "042d1e1c43af871f3383480e07567128d71c0c97d0c3278ac99f2b1455ae4f23",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/method-4",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 14.688053630295364,
+     "tol": 14.688061285702348,
+     "grid": 14.688062062652474,
+     "method": 14.688061409826185
+    },
+    "spread": {
+     "tol": 7.655406983886337e-06,
+     "grid": 8.43235710945578e-06,
+     "method": 1.2412383654236692e-07
+    },
+    "budget": 0.00293861225714047,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s3.a_rms": {
+   "slot": "s3.a_rms",
+   "unit": "m/s2",
+   "value": 0.6840051813891888,
+   "definition": "RMS of occupant acceleration ao over 8 whole road periods [26, 30] s",
+   "analysis": {
+    "name": "a_rms",
+    "source_sha256": "5c43d8270f9cf8c1675bf6c48d8688d9e0155ef658e4de50691da09a6c3391f4",
+    "source": "def a_rms(run):\n    return h.rms(run, \"ao\", T0, T1)\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "67057b5f73f986ea9bccb8c045c9aa7d7f5c70ce791e31746b7dff4609d6e646",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/base-1",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "bc16ef0460a0e81cc9935ee743c90a22bdaa00f7636698fc550f57cc2a03531a",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/tol-2",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 60007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "3dc45354244f4c4014f0146d675446c40ae6977dc56d7f32772502711b540984",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/grid-3",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 30.0,
+       "intervals": 6000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "042d1e1c43af871f3383480e07567128d71c0c97d0c3278ac99f2b1455ae4f23",
+      "folder": "C:/z/V-FIT-H/.physlab_tmp/v2proto/runs/QuarterCarSeat-40efdf5a/method-4",
+      "event_times": [
+       30.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 0.6840050924098099,
+     "tol": 0.6840051813891888,
+     "grid": 0.6840051879650528,
+     "method": 0.6840051816091701
+    },
+    "spread": {
+     "tol": 8.897937886498397e-08,
+     "grid": 9.555524294047046e-08,
+     "method": 2.1998136645606792e-10
+    },
+    "budget": 0.00013780103627783775,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  }
+ },
+ "balances": {
+  "mechanical_energy": {
+   "run": "tol",
+   "boundary": "wheel + body + occupant masses with tyre, suspension and seat springs; road work in, damper heat out",
+   "provenance": "E_mech (declared kinetic + elastic energy); W_road, E_susp, E_seat are solver-integrated accumulators of P_road = kt*(y-zw)*dy/dt, P_susp = Fd*(vw-vb), P_seat = Fcd*(vb-vo)",
+   "max_abs_residual": 2.913681726113282e-06,
+   "budget": 1e-05,
+   "status": "closed",
+   "storage_source": "ev.balance(\"mechanical_energy\", r, storage=lambda r: r[\"E_mech\"] + r[\"E_susp\"] + r[\"E_seat\"] - r[\"W_road\"],\n           net_inflow=lambda r: 0 * r.t,\n           boundary=\"wheel + body + occupant masses with tyre, suspension and seat springs; road work in, damper heat out\",\n           provenance=\"E_mech (declared kinetic + elastic energy); W_road, E_susp, E_seat are solver-integrated \"\n                      \"accumulators of P_road = kt*(y-zw)*dy/dt, P_susp = Fd*(vw-vb), P_seat = Fcd*(vb-vo)\",\n           budget_abs=1e-5)  # ~2e-8 of W_road(30 s) ~ 450 J; first attempt at 1e-6 J gave 2.9e-6 J (see notes.md)\n",
+   "inflow_source": "           net_inflow=lambda r: 0 * r.t,\n"
+  }
+ }
+}

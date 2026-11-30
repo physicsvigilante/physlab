@@ -1,0 +1,199 @@
+{
+  "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+  "msl_archive_sha256": "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6",
+  "source_sha256": {
+    "C:\\z\\P2\\zu\\proto\\GasPiston.mo": "df214e28cc35c77d7b6a96ce56e1e9534b037f61dde861b8fd2461e83a885bf5",
+    "C:\\z\\P2\\zu\\proto\\ReversedMotor.mo": "ca86bf3ac52df89d5ff57588eb55e5ed87aabc087fe715a7e05a6067f2f28010",
+    "C:\\z\\P2\\zu\\proto\\ActuatorLoad.mo": "509b2a6e39cdd1d6f2e372c9dd9d85889ce0aa2e411574651414d232866784a2"
+  },
+  "runs": [
+    {
+      "case": "gas_1000",
+      "model": "GasPiston",
+      "start": 0,
+      "stop": 4,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.004,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\GasPiston\\GasPiston.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\gas_1000\\GasPiston_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\gas_1000\\trajectory.csv",
+        "-maxStepSize=0.004"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "efe19ed35a0b8716b3b1d2ef3aba36425996469f016892b01e395abcf8f5b892",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "gas_4000",
+      "model": "GasPiston",
+      "start": 0,
+      "stop": 4,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.001,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\GasPiston\\GasPiston.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\gas_4000\\GasPiston_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\gas_4000\\trajectory.csv",
+        "-maxStepSize=0.001"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "f7ff828564df45c03ac974815b229ecb726ede048d9aeb70224c24e54358fa0d",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reversed_1000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.004,
+      "overrides": {
+        "polarity": "-1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reversed_1000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reversed_1000\\trajectory.csv",
+        "-maxStepSize=0.004",
+        "-override=polarity=-1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "0d66775af273b71b66213688a7f47a774b5303508152063b65cb9c0ddf6ba0aa",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reversed_4000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.001,
+      "overrides": {
+        "polarity": "-1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reversed_4000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reversed_4000\\trajectory.csv",
+        "-maxStepSize=0.001",
+        "-override=polarity=-1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "197dd9b00cdc67158aaa8a5c965762f9febf42683df95a7a5adae01371e466a3",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reference_1000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.004,
+      "overrides": {
+        "polarity": "1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reference_1000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reference_1000\\trajectory.csv",
+        "-maxStepSize=0.004",
+        "-override=polarity=1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "71a7b72920c927fb51ff547ef76d17045acfec756a4632c24f3c8f9c24ead27d",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reference_4000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.001,
+      "overrides": {
+        "polarity": "1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reference_4000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\motor_reference_4000\\trajectory.csv",
+        "-maxStepSize=0.001",
+        "-override=polarity=1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "8d65338d6f1136203fb3a4c24a07c7e648825cd35494687e7cb2d860fe401811",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "actuator_1000",
+      "model": "ActuatorLoad",
+      "start": 0,
+      "stop": 2,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\ActuatorLoad\\ActuatorLoad.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\actuator_1000\\ActuatorLoad_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\actuator_1000\\trajectory.csv",
+        "-maxStepSize=0.002"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "e04a30c52cfa60b1d21b5506dcf1b769a0b3c453a61ab1cf0c82ebd0a9c8bbba",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "actuator_4000",
+      "model": "ActuatorLoad",
+      "start": 0,
+      "stop": 2,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.0005,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\build\\ActuatorLoad\\ActuatorLoad.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\actuator_4000\\ActuatorLoad_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-7wa3gnlc\\actuator_4000\\trajectory.csv",
+        "-maxStepSize=0.0005"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "d6e3d116fcd326b64638e0d1977ade80e23bd0f656d154d6f35f4d20d0be5b65",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    }
+  ]
+}

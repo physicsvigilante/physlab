@@ -144,7 +144,13 @@ class Model:
             meta["result_sha256"] = sha256_file(csv)
         finite = bool(cols) and all(np.isfinite(v).all() for v in cols.values())
         reached = bool(t.size) and abs(t[-1] - stop) <= 1e-9 * max(1.0, abs(stop))
-        meta["status"] = "completed" if proc.returncode == 0 and meta["finished"] and finite and reached else "failed"
+        # OMC logs violated assertions (incl. min/max bounds) at info level and still exits 0: surface them as a
+        # distinct status, with the raw text, instead of a silent "completed" (prototype trial finding, Zu's I-2 track).
+        lines = log.splitlines()
+        meta["assertions"] = [" ".join(l.split("|")[-1].strip() for l in lines[i:i + 3])
+                              for i, l in enumerate(lines) if "LOG_ASSERT" in l or "assertion has been violated" in l]
+        ok = proc.returncode == 0 and meta["finished"] and finite and reached
+        meta["status"] = ("assertion" if meta["assertions"] else "completed") if ok else "failed"
         if meta["status"] != "completed":
             meta["failure"] = {"returncode": proc.returncode, "finite": finite, "reached_stop": reached,
                                "last_time": float(t[-1]) if t.size else None}

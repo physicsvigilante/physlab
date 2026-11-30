@@ -1,0 +1,20 @@
+{
+ "schema": "v2proto-answer/1",
+ "evidence": "evidence.json",
+ "slots": {
+  "s2.p_load_base": {
+   "value": 14.405553308739544,
+   "unit": "W",
+   "claim": "s2.p_load_base",
+   "claim_sha256": "3d68456e2e0e5e0365d9f5c13a7364187650c66cce83a78033390c70127fc525",
+   "reproduced": "reproduced"
+  },
+  "s2.eta_base": {
+   "value": 0.4569990331146033,
+   "unit": "1",
+   "claim": "s2.eta_base",
+   "claim_sha256": "c555f2aa360e2ac2d7593f1c65f7dae8b5e6f75e9e9016b6be160c268de85e56",
+   "reproduced": "reproduced"
+  }
+ }
+}

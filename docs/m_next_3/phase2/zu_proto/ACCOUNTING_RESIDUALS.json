@@ -1,0 +1,122 @@
+{
+  "1000": {
+    "gas": {
+      "U_with_ambient": {
+        "delta_storage_J": 58.735089785403716,
+        "integrated_supply_J": 58.73509001226602,
+        "end_residual_J": -2.2686230494173287e-07,
+        "max_abs_residual_J": 2.2686230494173287e-07
+      },
+      "Eprime_with_flange": {
+        "delta_storage_J": 88.7350897854036,
+        "integrated_supply_J": 88.73509001226607,
+        "end_residual_J": -2.268624683665621e-07,
+        "max_abs_residual_J": 2.268624683665621e-07
+      },
+      "U_missing_ambient": {
+        "delta_storage_J": 58.735089785403716,
+        "integrated_supply_J": 88.73509001226607,
+        "end_residual_J": -30.000000226862355,
+        "max_abs_residual_J": 30.000000226862355
+      },
+      "circular_with_flange": {
+        "delta_storage_J": 88.73508978540347,
+        "integrated_supply_J": 88.73509001226607,
+        "end_residual_J": -2.2686259626425453e-07,
+        "max_abs_residual_J": 2.2686259626425453e-07
+      }
+    },
+    "motor_reversed": {
+      "delta_storage_J": 11.91932997483054,
+      "integrated_supply_J": 11.918945912253736,
+      "end_residual_J": 0.00038406257680279055,
+      "max_abs_residual_J": 0.00042832655380653506,
+      "final_speed_rad_s": -8.551376465653536,
+      "final_current_A": 4.292656999620271,
+      "final_torque_Nm": -1.717062799848109,
+      "stipulated_direction_met": false
+    },
+    "motor_reference": {
+      "delta_storage_J": 11.91932997483054,
+      "integrated_supply_J": 11.918945912253736,
+      "end_residual_J": 0.00038406257680279055,
+      "max_abs_residual_J": 0.00042832655380653506,
+      "final_speed_rad_s": 8.551376465653536,
+      "final_current_A": 4.292656999620271,
+      "final_torque_Nm": 1.717062799848109,
+      "stipulated_direction_met": true
+    },
+    "actuator": {
+      "delta_storage_J": 0.5000000000000001,
+      "integrated_supply_J": 0.5000004999999996,
+      "end_residual_J": -4.999999995147775e-07,
+      "max_abs_residual_J": 4.999999995147775e-07,
+      "mid_time_s": 1.0,
+      "mid_extension_m": 0.025,
+      "final_extension_m": 0.1,
+      "final_velocity_m_s": 0.1,
+      "final_force_into_load_N": 10.5,
+      "max_stroke_law_error_m": 6.938893903907228e-18
+    }
+  },
+  "4000": {
+    "gas": {
+      "U_with_ambient": {
+        "delta_storage_J": 58.73508978102723,
+        "integrated_supply_J": 58.735089795427825,
+        "end_residual_J": -1.4400598047359381e-08,
+        "max_abs_residual_J": 1.4400598047359381e-08
+      },
+      "Eprime_with_flange": {
+        "delta_storage_J": 88.73508978102979,
+        "integrated_supply_J": 88.73508979542791,
+        "end_residual_J": -1.4398125358638936e-08,
+        "max_abs_residual_J": 1.4398125358638936e-08
+      },
+      "U_missing_ambient": {
+        "delta_storage_J": 58.73508978102723,
+        "integrated_supply_J": 88.73508979542791,
+        "end_residual_J": -30.000000014400683,
+        "max_abs_residual_J": 30.000000014400683
+      },
+      "circular_with_flange": {
+        "delta_storage_J": 88.73508978103216,
+        "integrated_supply_J": 88.73508979542791,
+        "end_residual_J": -1.4395752145901497e-08,
+        "max_abs_residual_J": 1.4395752145901497e-08
+      }
+    },
+    "motor_reversed": {
+      "delta_storage_J": 11.91932997483067,
+      "integrated_supply_J": 11.919305970326025,
+      "end_residual_J": 2.4004504645347424e-05,
+      "max_abs_residual_J": 2.6771044242757114e-05,
+      "final_speed_rad_s": -8.551376465653648,
+      "final_current_A": 4.292656999620238,
+      "final_torque_Nm": -1.717062799848095,
+      "stipulated_direction_met": false
+    },
+    "motor_reference": {
+      "delta_storage_J": 11.91932997483067,
+      "integrated_supply_J": 11.919305970326025,
+      "end_residual_J": 2.4004504645347424e-05,
+      "max_abs_residual_J": 2.6771044242757114e-05,
+      "final_speed_rad_s": 8.551376465653648,
+      "final_current_A": 4.292656999620238,
+      "final_torque_Nm": 1.717062799848095,
+      "stipulated_direction_met": true
+    },
+    "actuator": {
+      "delta_storage_J": 0.5000000000000001,
+      "integrated_supply_J": 0.5000000312500003,
+      "end_residual_J": -3.125000014314594e-08,
+      "max_abs_residual_J": 3.125000014314594e-08,
+      "mid_time_s": 1.0,
+      "mid_extension_m": 0.025,
+      "final_extension_m": 0.1,
+      "final_velocity_m_s": 0.1,
+      "final_force_into_load_N": 10.5,
+      "max_stroke_law_error_m": 6.938893903907228e-18
+    }
+  }
+}

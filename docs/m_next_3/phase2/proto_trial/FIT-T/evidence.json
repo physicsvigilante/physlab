@@ -1,0 +1,574 @@
+{
+ "schema": "v2proto-evidence/1",
+ "investigation": "I-8 step 3 (thin arm)",
+ "prompt_sha256": "69abe0c442350e04ce730fa52648a0d3c93db005e2dd7427a470ebaa4086b81e",
+ "models": {
+  "QuarterCarSeat": {
+   "model": "QuarterCarSeat",
+   "source": "C:/z/V-FIT-T/.physlab_tmp/v2work/models/QuarterCarSeat.mo",
+   "source_sha256": "bd9f4a35575383dcc0ce6c77614dabaf53b1078112a64c4b28969ff794361609",
+   "extra_sha256": {},
+   "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+   "bundle": "9c2a6024cc1a7c9ddba0fc9f",
+   "build_diagnostics": []
+  }
+ },
+ "claims": {
+  "s3.a_occupant": {
+   "slot": "s3.a_occupant",
+   "unit": "m/s2",
+   "value": 0.9673294042909789,
+   "definition": "half peak-to-peak of occupant acceleration ao = der(vo) in periodic steady state: amplitude of least-squares fit c0 + a cos(wt) + b sin(wt), w = 2*pi*v/lambda, over [30 s, 40 s] (20 periods)",
+   "analysis": {
+    "name": "a_occupant_amp",
+    "source_sha256": "7f57055a782b07c1e42749ebd1ac1417d35b96032e56173a3d152ed3b1f668a3",
+    "source": "def a_occupant_amp(run):\n    t, a = _window(run, \"ao\")\n    c0, amp, res = _harmonic_fit(t, a, OMEGA)\n    assert res < 1e-5 * amp, f\"not a pure periodic steady state (fit residual {res})\"\n    return amp\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "a4330926c026ec30987029116db6a4d9056f1fec4c18016533a42ca5b0802d7d",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/base-1",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "5a9ccdb5802d2d9a5422da992f103c2dd880183bbcd8620c7264ad0bbd0a0106",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/tol-2",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 80007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "8c1276990a363958cd0384b5c4e81a79745fe9578873bad0b23298e8e166dafa",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/grid-3",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "5db7f70582ddb8bad3cd6d0137294268f32302a810251aa69e8ab568076ca39a",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/method-4",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 0.9673292784219621,
+     "tol": 0.9673294042909789,
+     "grid": 0.9673294070992294,
+     "method": 0.9673294046504883
+    },
+    "spread": {
+     "tol": 1.2586901676492346e-07,
+     "grid": 1.286772672859371e-07,
+     "method": 3.595094222319517e-10
+    },
+    "budget": 0.0001944658808581958,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s3.x_body": {
+   "slot": "s3.x_body",
+   "unit": "m",
+   "value": 0.004745839565127041,
+   "definition": "half peak-to-peak of body displacement xb (from static equilibrium) in periodic steady state; fundamental-harmonic least-squares amplitude over [30 s, 40 s] (20 periods)",
+   "analysis": {
+    "name": "x_body_amp",
+    "source_sha256": "5fd9b6e87362bbd50ffd295826cb810a7a62a81cdafa14bd5a7f4b1661001a4a",
+    "source": "def x_body_amp(run):\n    t, x = _window(run, \"xb\")\n    c0, amp, res = _harmonic_fit(t, x, OMEGA)\n    assert res < 1e-5 * amp, f\"not a pure periodic steady state (fit residual {res})\"\n    return amp\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "a4330926c026ec30987029116db6a4d9056f1fec4c18016533a42ca5b0802d7d",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/base-1",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "5a9ccdb5802d2d9a5422da992f103c2dd880183bbcd8620c7264ad0bbd0a0106",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/tol-2",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 80007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "8c1276990a363958cd0384b5c4e81a79745fe9578873bad0b23298e8e166dafa",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/grid-3",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "5db7f70582ddb8bad3cd6d0137294268f32302a810251aa69e8ab568076ca39a",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/method-4",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 0.004745840290890854,
+     "tol": 0.004745839565127041,
+     "grid": 0.004745839524116008,
+     "method": 0.004745839563962081
+    },
+    "spread": {
+     "tol": 7.257638136304312e-10,
+     "grid": 7.667748458742296e-10,
+     "method": 1.1649596218243907e-12
+    },
+    "budget": 9.501679130254081e-07,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s3.p_susp": {
+   "slot": "s3.p_susp",
+   "unit": "W",
+   "value": 14.688061322162405,
+   "definition": "time mean over whole periods of P_susp = cs*(vw-vb)^2 in steady state: constant term of the least-squares fit c0 + a cos(2wt) + b sin(2wt) over [30 s, 40 s] (20 whole periods)",
+   "analysis": {
+    "name": "p_susp_mean",
+    "source_sha256": "8aaaea9f9b1729e01dab3e9750a4f952167c33465d9a29ff2f9d9e2a604d0f37",
+    "source": "def p_susp_mean(run):\n    # steady-state damper power = mean + 2*omega harmonic; mean over whole periods = fitted constant\n    t, p = _window(run, \"P_susp\")\n    c0, amp, res = _harmonic_fit(t, p, 2 * OMEGA)\n    assert res < 1e-5 * max(abs(c0), amp), f\"not a pure periodic steady state (fit residual {res})\"\n    return c0\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "a4330926c026ec30987029116db6a4d9056f1fec4c18016533a42ca5b0802d7d",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/base-1",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "5a9ccdb5802d2d9a5422da992f103c2dd880183bbcd8620c7264ad0bbd0a0106",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/tol-2",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 80007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "8c1276990a363958cd0384b5c4e81a79745fe9578873bad0b23298e8e166dafa",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/grid-3",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "5db7f70582ddb8bad3cd6d0137294268f32302a810251aa69e8ab568076ca39a",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/method-4",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 14.688053630523816,
+     "tol": 14.688061322162405,
+     "grid": 14.68806151695875,
+     "method": 14.688061427408352
+    },
+    "spread": {
+     "tol": 7.691638588269711e-06,
+     "grid": 7.886434934434305e-06,
+     "method": 1.0524594706851076e-07
+    },
+    "budget": 0.0029386122644324813,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s3.a_rms": {
+   "slot": "s3.a_rms",
+   "unit": "m/s2",
+   "value": 0.6840051814152945,
+   "definition": "RMS over whole periods of occupant acceleration ao in steady state, sqrt(c0^2 + amp^2/2) from the fundamental fit over [30 s, 40 s]",
+   "analysis": {
+    "name": "a_occupant_rms",
+    "source_sha256": "bd55e9faa2b1e9ab6fe23cccd7acd0497af802fd33da1db724f809bf7927d23d",
+    "source": "def a_occupant_rms(run):\n    t, a = _window(run, \"ao\")\n    c0, amp, res = _harmonic_fit(t, a, OMEGA)\n    assert res < 1e-5 * amp, f\"not a pure periodic steady state (fit residual {res})\"\n    return float(np.sqrt(c0**2 + amp**2 / 2))\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "a4330926c026ec30987029116db6a4d9056f1fec4c18016533a42ca5b0802d7d",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/base-1",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "5a9ccdb5802d2d9a5422da992f103c2dd880183bbcd8620c7264ad0bbd0a0106",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/tol-2",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 80007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "8c1276990a363958cd0384b5c4e81a79745fe9578873bad0b23298e8e166dafa",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/grid-3",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 40.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "5db7f70582ddb8bad3cd6d0137294268f32302a810251aa69e8ab568076ca39a",
+      "folder": "C:/z/V-FIT-T/.physlab_tmp/v2proto/runs/QuarterCarSeat-9c2a6024/method-4",
+      "event_times": [
+       40.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 0.6840050924124593,
+     "tol": 0.6840051814152945,
+     "grid": 0.6840051834010276,
+     "method": 0.6840051816695062
+    },
+    "spread": {
+     "tol": 8.900283521295904e-08,
+     "grid": 9.098856823541723e-08,
+     "method": 2.542116517290083e-10
+    },
+    "budget": 0.00013780103628305892,
+    "dominant_factor": "grid",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  }
+ },
+ "balances": {
+  "energy": {
+   "run": "grid",
+   "boundary": "wheel + body + occupant + tyre/suspension/seat springs + both dampers (damper heat counted as stored in E_susp, E_seat); the road contact point is outside",
+   "provenance": "E_store: kinetic 1/2 m v^2 of each mass + elastic 1/2 k dx^2 of tyre, suspension, cushion (model variable E_store); E_susp/E_seat: model integrators of damper power; inflow: tyre force kt*(y-xw) times contact-point velocity Y0*omega*cos(omega t), recomputed here",
+   "max_abs_residual": 0.00010098154461957165,
+   "budget": 0.001,
+   "status": "closed",
+   "storage_source": "def stored_plus_heat(r):\n    return r[\"E_store\"] + r[\"E_susp\"] + r[\"E_seat\"]\n",
+   "inflow_source": "def road_power(r):\n    return 180e3 * (0.010 * np.sin(OMEGA * r.t) - r[\"xw\"]) * 0.010 * OMEGA * np.cos(OMEGA * r.t)\n"
+  }
+ }
+}

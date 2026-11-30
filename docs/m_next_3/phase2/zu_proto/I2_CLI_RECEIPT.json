@@ -1,0 +1,451 @@
+{
+  "answers": [],
+  "constants_echo": {},
+  "ledger": {},
+  "lint": {
+    "advisories": [],
+    "effective_layers": {
+      "A": "pass",
+      "A0": "pass",
+      "B": "pass"
+    },
+    "findings": [],
+    "layers": {
+      "A": "pass",
+      "A0": "pass",
+      "B": "pass"
+    },
+    "warnings": []
+  },
+  "math": {
+    "dae_flat_xml_sha256": "f889e4a161fb3a53b6a2dba91dea840dfe908274a5c852e1bfacaa084c6ff8c2",
+    "path": "math.json",
+    "schema": "physlab-math/1",
+    "sha256": "f79ce3d838fae2b94586c54606d2f827bbff94c4f49499b914df69d8f8d99782"
+  },
+  "messages": [
+    {
+      "disposition": "fatal",
+      "text": "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.\nLOG_ASSERT        | info    | [C:/Users/samee/.t3/worktrees/physlab/t3-5d218211-40beca8823f90c37/physlab/pack/PhysLab/Pack/PhaseChangeBody.mo:17:3-17:60:writable]\n|                 | |       | The following assertion has been violated at time 20.000000\n|                 | |       | ((pcm.f_liq >= 0.0 and pcm.f_liq <= 1.0)) --> \"Variable violating min/max constraint: 0.0 <= pcm.f_liq <= 1.0, has value: 1\"\ntime=20,F_g=8.3351505425686198691,G_c=0.3499999999999999778,H_0=-60,L_f=120000,R_ref=0.80000000000000004441,T_0=298.14999999999997726,T_amb=298.14999999999997726,T_m=318.14999999999997726,T_ref=293.14999999999997726,alpha_R=0.0040000000000000000833,ambient.T=298.14999999999997726,c_l=2400,c_s=2000,cooling.G=0.3499999999999999778,emf.fixed.s0=0,emf.k=1.8000000000000000444,g=9.8100000000000004974,gravity.f_constant=8.3351505425686198691,incline_sine=0.53103660439402522453,k_emf=1.8000000000000000444,m_pcm=0.0015000000000000000312,m_rod=1.6000000000000000888,pcm.C_l=3.6000000000000000888,pcm.C_s=3,pcm.J=180,pcm.L=120000,pcm.T_m=318.14999999999997726,pcm.T_max=10000,pcm.T_min=1,pcm.c_l=2400,pcm.c_s=2000,pcm.m=0.0015000000000000000312,res.R=0.80000000000000004441,res.T=293.14999999999997726,res.T_ref=293.14999999999997726,res.alpha=0.0040000000000000000833,rod.L=0,rod.m=1.6000000000000000888,s_0=0,v_0=0\nLOG_SUCCESS       | info    | The simulation finished successfully."
+    }
+  ],
+  "model": {
+    "auto_graph": {
+      "components": {
+        "ambient": "Modelica.Thermal.HeatTransfer.Sources.FixedTemperature",
+        "cooling": "Modelica.Thermal.HeatTransfer.Components.ThermalConductor",
+        "emf": "Modelica.Electrical.Analog.Basic.TranslationalEMF",
+        "gnd": "Modelica.Electrical.Analog.Basic.Ground",
+        "gravity": "Modelica.Mechanics.Translational.Sources.ConstantForce",
+        "pcm": "PhysLab.Pack.PhaseChangeBody",
+        "res": "Modelica.Electrical.Analog.Basic.Resistor",
+        "rod": "Modelica.Mechanics.Translational.Components.Mass"
+      },
+      "connections": [
+        [
+          "gravity.flange",
+          "rod.flange_a"
+        ],
+        [
+          "emf.flange",
+          "rod.flange_b"
+        ],
+        [
+          "emf.p",
+          "res.p"
+        ],
+        [
+          "emf.n",
+          "res.n"
+        ],
+        [
+          "emf.n",
+          "gnd.p"
+        ],
+        [
+          "res.heatPort",
+          "pcm.port"
+        ],
+        [
+          "pcm.port",
+          "cooling.port_a"
+        ],
+        [
+          "cooling.port_b",
+          "ambient.port"
+        ]
+      ]
+    },
+    "auto_params": {
+      "F_g": {
+        "binding": "m_rod*g*incline_sine",
+        "final": false,
+        "type": "Modelica.Units.SI.Force",
+        "unit": "N",
+        "value": 7.848000000000001
+      },
+      "G_c": {
+        "binding": "0.35",
+        "final": false,
+        "type": "Modelica.Units.SI.ThermalConductance",
+        "unit": "W/K",
+        "value": 0.35
+      },
+      "H_0": {
+        "binding": "m_pcm*c_s*(T_0-T_m)",
+        "final": false,
+        "type": "Modelica.Units.SI.Energy",
+        "unit": "J",
+        "value": -60.0
+      },
+      "L_f": {
+        "binding": "120000",
+        "final": false,
+        "type": "Modelica.Units.SI.SpecificEnthalpy",
+        "unit": "J/kg",
+        "value": 120000
+      },
+      "R_ref": {
+        "binding": "0.80",
+        "final": false,
+        "type": "Modelica.Units.SI.Resistance",
+        "unit": "Ohm",
+        "value": 0.8
+      },
+      "T_0": {
+        "binding": "298.15",
+        "final": false,
+        "type": "Modelica.Units.SI.Temperature",
+        "unit": "K",
+        "value": 298.15
+      },
+      "T_amb": {
+        "binding": "298.15",
+        "final": false,
+        "type": "Modelica.Units.SI.Temperature",
+        "unit": "K",
+        "value": 298.15
+      },
+      "T_m": {
+        "binding": "318.15",
+        "final": false,
+        "type": "Modelica.Units.SI.Temperature",
+        "unit": "K",
+        "value": 318.15
+      },
+      "T_ref": {
+        "binding": "293.15",
+        "final": false,
+        "type": "Modelica.Units.SI.Temperature",
+        "unit": "K",
+        "value": 293.15
+      },
+      "alpha_R": {
+        "binding": "0.004",
+        "final": false,
+        "type": "Modelica.Units.SI.LinearTemperatureCoefficient",
+        "unit": "1/K",
+        "value": 0.004
+      },
+      "c_l": {
+        "binding": "2400",
+        "final": false,
+        "type": "Modelica.Units.SI.SpecificHeatCapacity",
+        "unit": "J/(kg.K)",
+        "value": 2400
+      },
+      "c_s": {
+        "binding": "2000",
+        "final": false,
+        "type": "Modelica.Units.SI.SpecificHeatCapacity",
+        "unit": "J/(kg.K)",
+        "value": 2000
+      },
+      "g": {
+        "binding": "9.81",
+        "final": false,
+        "type": "Modelica.Units.SI.Acceleration",
+        "unit": "m/s2",
+        "value": 9.81
+      },
+      "incline_sine": {
+        "binding": "0.5",
+        "final": false,
+        "type": "Real",
+        "unit": "1",
+        "value": 0.5
+      },
+      "k_emf": {
+        "binding": "1.8",
+        "final": false,
+        "type": "Modelica.Units.SI.ElectricalForceConstant",
+        "unit": "N/A",
+        "value": 1.8
+      },
+      "m_pcm": {
+        "binding": "0.0015",
+        "final": false,
+        "type": "Modelica.Units.SI.Mass",
+        "unit": "kg",
+        "value": 0.0015
+      },
+      "m_rod": {
+        "binding": "1.6",
+        "final": false,
+        "type": "Modelica.Units.SI.Mass",
+        "unit": "kg",
+        "value": 1.6
+      },
+      "s_0": {
+        "binding": "0",
+        "final": false,
+        "type": "Modelica.Units.SI.Position",
+        "unit": "m",
+        "value": 0
+      },
+      "v_0": {
+        "binding": "0",
+        "final": false,
+        "type": "Modelica.Units.SI.Velocity",
+        "unit": "m/s",
+        "value": 0
+      }
+    },
+    "class": "CooledRails",
+    "effective_sha256": "a44abf855d0a8df0a7526a10da9666ba623781752f643b71114d989898c98112",
+    "file": "CooledRails.mo",
+    "profile": "teach",
+    "rows_used": [
+      "W1-H02",
+      "W1-H05",
+      "W1-M01",
+      "W1-M05",
+      "W1-P01",
+      "W2-E01",
+      "W2-E02",
+      "W2-E07"
+    ],
+    "sha256": "22531401f9a2651d10f12475e798e6dc43ebe4033c35d0d532fdb2033d3052de",
+    "trace": {
+      "assumptions": [
+        "Positive displacement is downslope and incline_sine is sin(theta), equal to 0.5 at 30 degrees",
+        "Frictionless rails and constant transduction coefficient",
+        "Zero loop inductance, Joule heating feeds the PCM node, with linear heat loss to isothermal ambient air, zero phase-volume work"
+      ],
+      "graph": null,
+      "instances": {
+        "ambient": {
+          "__call__": "Instance",
+          "name": "ambient",
+          "tags": [
+            "reservoir"
+          ]
+        }
+      },
+      "observables": [
+        {
+          "__call__": "Observable",
+          "convention": "positive downslope",
+          "expr": "rod.s",
+          "name": "position",
+          "unit": "m"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "positive downslope",
+          "expr": "rod.v",
+          "name": "velocity",
+          "unit": "m/s"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "relative to pure solid at melting temperature",
+          "expr": "pcm.H",
+          "name": "enthalpy",
+          "unit": "J"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "liquid mass divided by total PCM mass",
+          "expr": "pcm.f_liq",
+          "name": "liquid_fraction",
+          "unit": "1"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "absolute temperature",
+          "expr": "pcm.T",
+          "name": "temperature",
+          "unit": "K"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "positive into resistor p pin",
+          "expr": "res.i",
+          "name": "loop_current",
+          "unit": "A"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "positive heat flow out of the resistor",
+          "expr": "res.LossPower",
+          "name": "joule_power",
+          "unit": "W"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "positive work by gravity on rod",
+          "expr": "F_g*delta(rod.s)",
+          "name": "gravity_work",
+          "unit": "J"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "gain from initial kinetic energy",
+          "expr": "delta(0.5*m_rod*rod.v^2)",
+          "name": "kinetic_energy_gain",
+          "unit": "J"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "gain from initial PCM enthalpy",
+          "expr": "delta(pcm.H)",
+          "name": "enthalpy_gain",
+          "unit": "J"
+        },
+        {
+          "__call__": "Observable",
+          "convention": "positive heat transferred from PCM node to ambient",
+          "expr": "integral(cooling.Q_flow)",
+          "name": "ambient_heat",
+          "unit": "J"
+        }
+      ],
+      "params": {
+        "L_f": {
+          "__call__": "Param",
+          "kind": "stipulated",
+          "name": "L_f",
+          "source": "I-2",
+          "unit": "kJ/kg",
+          "value": 120.0
+        },
+        "T_0": {
+          "__call__": "Param",
+          "kind": "stipulated",
+          "name": "T_0",
+          "source": "I-2",
+          "unit": "degC",
+          "value": 25.0
+        },
+        "T_amb": {
+          "__call__": "Param",
+          "kind": "stipulated",
+          "name": "T_amb",
+          "source": "I-2",
+          "unit": "degC",
+          "value": 25.0
+        },
+        "T_m": {
+          "__call__": "Param",
+          "kind": "stipulated",
+          "name": "T_m",
+          "source": "I-2",
+          "unit": "degC",
+          "value": 45.0
+        },
+        "T_ref": {
+          "__call__": "Param",
+          "kind": "stipulated",
+          "name": "T_ref",
+          "source": "I-2",
+          "unit": "degC",
+          "value": 20.0
+        },
+        "m_pcm": {
+          "__call__": "Param",
+          "kind": "stipulated",
+          "name": "m_pcm",
+          "source": "I-2",
+          "unit": "g",
+          "value": 1.5
+        }
+      },
+      "present": true,
+      "source": "Investigation I-2, Step 3",
+      "tags": []
+    }
+  },
+  "observables": {},
+  "overrides": [
+    {
+      "base": 0.5310366043940252,
+      "param": "incline_sine",
+      "read_back": 0.5310366043940252,
+      "rebuild": false,
+      "requested": 0.5310366043940252
+    }
+  ],
+  "receipt_sha256": "ec37a6f58da1eb42bf548e7c4c89e804f26c4928af8a3c9a893bb5bb1f8adaec",
+  "refinement": {},
+  "refusal": "RF-RUNTIME",
+  "review": null,
+  "run": {
+    "base": {
+      "events": [
+        4.826558852021458,
+        20.0
+      ],
+      "interval": 0.01998001998001998,
+      "intervals": 1001,
+      "max_step": 0.01998001998001998,
+      "rtol": 1e-08,
+      "samples": 1005,
+      "termination": {
+        "reason": "stopTime",
+        "t": 20.0
+      }
+    },
+    "horizon_override": {
+      "annotation": 40.0,
+      "requested": 20.0
+    },
+    "mode": "simulate",
+    "solver": "dassl",
+    "start": 0.0,
+    "stop": 20.0,
+    "termination": {
+      "reason": "stopTime",
+      "t": 20.0
+    }
+  },
+  "schema": "physlab-receipt/2",
+  "tier": "V",
+  "tier_definition": "Verified point trajectory: passed G-lint, 10x refinement and G-ledger closure; not certified.",
+  "toolchain": {
+    "code_sha256": {
+      "cli.py": "55fbf27a23906c843a70fd008369a5b59db0aa2af506ea563281aa6187304f7f",
+      "equations.py": "2eb26ab1a72e5279ba0881e878083a3808f92c6e59bb6cbdf9007e94fbfa3c51",
+      "ledger.py": "b0a7594974ced0afc7f389c58a991944774901a5209a89ac445fda323d22704b",
+      "lint.py": "fbcc5359eefd2e07c0108823a1abed068796b396d1fe28097d11a2b927716efc",
+      "omc.py": "85944585aa60b1e1a82c835e5fa3ac00e6e3be5c6b4ee7862fe6d14efb0bb48e",
+      "receipt.py": "70fd998b7456cb44e37861186d8e20844dfc4056601f3c73fe0b9db9f1ffa264",
+      "registry.py": "f7142b5bb2fad41b6e1c83317f8e8ca1c5b9169477b9003cc7611643c00af0ec"
+    },
+    "msl_archive_sha256": "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6",
+    "msl_version": "4.1.0",
+    "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+    "omc_version": "1.27.1",
+    "pack_sha256": {
+      "PhysLab/Pack/IdealGasCylinder.mo": "083536c917f6583866ed6d6ddc14cf6df242a37d790b92bfe187333aa0281f66",
+      "PhysLab/Pack/PhaseChangeBody.mo": "9a1dcd343a4b57ef27e6a0ded84ceeefc6ddc4a40b5a58451e9303827f1f34a2",
+      "PhysLab/Pack/package.mo": "cfc27c5b96dbcd702f5faae110d5fb2582cd43cca006f9d5df26bc0ccf642e1a",
+      "PhysLab/package.mo": "d245a35a45305fdeae894f75124655e73e7d4a584d03d8f2df3a182077ef87af"
+    },
+    "python": "3.10.6",
+    "registry_sha256": "ea3c317f6fd725f2efbb990be93c44701a75cda4428dc4e52d8edfe37f93a75d"
+  },
+  "verdict": "refused",
+  "verdict_lesson": "pending_review",
+  "verdict_physical": "refused"
+}

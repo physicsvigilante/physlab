@@ -1,0 +1,318 @@
+{
+ "PEAK-T": {
+  "arm": "PEAK-T",
+  "slots": {
+   "s2.dt2_peak_a": {
+    "value": 16.45427962303881,
+    "unit": "K",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 2.228188808572895e-06,
+     "grid": 6.039613253960852e-14,
+     "method": 7.422397274581272e-08
+    },
+    "dominant": "tol",
+    "budget": 0.0033908559246077622,
+    "pass": true,
+    "rel_err": 4.438894581170564e-09
+   },
+   "s2.t90_a": {
+    "value": 30.30504809318751,
+    "unit": "s",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 3.735348762745616e-06,
+     "grid": 4.973799150320701e-14,
+     "method": 9.732339734114248e-08
+    },
+    "dominant": "tol",
+    "budget": 0.007061009618637502,
+    "pass": true,
+    "rel_err": 5.054851172879401e-09
+   }
+  },
+  "unexpected_slots": [],
+  "binding": [],
+  "tamper_detected": true,
+  "runs": 5,
+  "builds": 2,
+  "analysis_files": 2,
+  "analysis_lines": 86,
+  "model_files": 1,
+  "notes": true,
+  "uses_helpers": false
+ },
+ "PEAK-H": {
+  "arm": "PEAK-H",
+  "slots": {
+   "s2.dt2_peak_a": {
+    "value": 16.454279623520165,
+    "unit": "K",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 2.228189217134968e-06,
+     "grid": 4.810729592463758e-10,
+     "method": 7.422409709079147e-08
+    },
+    "dominant": "tol",
+    "budget": 0.003390855924704033,
+    "pass": true,
+    "rel_err": 4.468148589051268e-09
+   },
+   "s2.t90_a": {
+    "value": 30.30504892356568,
+    "unit": "s",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 5.33732729124381e-06,
+     "grid": 8.244550429026276e-07,
+     "method": 1.1579782110970882e-07
+    },
+    "dominant": "tol",
+    "budget": 0.007061009784713136,
+    "pass": true,
+    "rel_err": 3.2455506384662177e-08
+   }
+  },
+  "unexpected_slots": [],
+  "binding": [],
+  "tamper_detected": true,
+  "runs": 6,
+  "builds": 2,
+  "analysis_files": 2,
+  "analysis_lines": 73,
+  "model_files": 1,
+  "notes": true,
+  "uses_helpers": true
+ },
+ "CYC-T": {
+  "arm": "CYC-T",
+  "slots": {
+   "s2.p_load_base": {
+    "value": 14.405553225065987,
+    "unit": "W",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 3.9325836187487084e-06,
+     "grid": 2.4508572948889196e-10,
+     "method": 8.305861813440174e-06
+    },
+    "dominant": "method",
+    "budget": 0.0028911106450131975,
+    "pass": true,
+    "rel_err": 4.061392168631134e-08
+   },
+   "s2.eta_base": {
+    "value": 0.45699903450820734,
+    "unit": "1",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 6.767528604179063e-08,
+     "grid": 2.2420787448851343e-11,
+     "method": 3.9427151543591776e-08
+    },
+    "dominant": "tol",
+    "budget": 9.239980690164147e-05,
+    "pass": true,
+    "rel_err": 5.578084269308162e-08
+   }
+  },
+  "unexpected_slots": [],
+  "binding": [],
+  "tamper_detected": true,
+  "runs": 5,
+  "builds": 1,
+  "analysis_files": 2,
+  "analysis_lines": 109,
+  "model_files": 1,
+  "notes": true,
+  "uses_helpers": false
+ },
+ "CYC-H": {
+  "arm": "CYC-H",
+  "slots": {
+   "s2.p_load_base": {
+    "value": 14.405553308739544,
+    "unit": "W",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 1.0695439804919715e-05,
+     "grid": 1.6693082471874732e-08,
+     "method": 1.9703456644037942e-08
+    },
+    "dominant": "tol",
+    "budget": 0.0028911106617479088,
+    "pass": true,
+    "rel_err": 4.642234563664931e-08
+   },
+   "s2.eta_base": {
+    "value": 0.4569990331146033,
+    "unit": "1",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 4.410176904778851e-07,
+     "grid": 1.0293074170775185e-09,
+     "method": 2.0653193044672946e-09
+    },
+    "dominant": "tol",
+    "budget": 9.239980662292067e-05,
+    "pass": true,
+    "rel_err": 5.883031069410848e-08
+   }
+  },
+  "unexpected_slots": [],
+  "binding": [],
+  "tamper_detected": true,
+  "runs": 9,
+  "builds": 1,
+  "analysis_files": 1,
+  "analysis_lines": 59,
+  "model_files": 1,
+  "notes": true,
+  "uses_helpers": true
+ },
+ "FIT-T": {
+  "arm": "FIT-T",
+  "slots": {
+   "s3.a_occupant": {
+    "value": 0.9673294042909789,
+    "unit": "m/s2",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 1.2586901676492346e-07,
+     "grid": 1.286772672859371e-07,
+     "method": 3.595094222319517e-10
+    },
+    "dominant": "grid",
+    "budget": 0.0001944658808581958,
+    "pass": true,
+    "rel_err": 1.9464178584321045e-11
+   },
+   "s3.x_body": {
+    "value": 0.004745839565127041,
+    "unit": "m",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 7.257638136304312e-10,
+     "grid": 7.667748458742296e-10,
+     "method": 1.1649596218243907e-12
+    },
+    "dominant": "grid",
+    "budget": 9.501679130254081e-07,
+    "pass": true,
+    "rel_err": 1.3091281413842924e-12
+   },
+   "s3.p_susp": {
+    "value": 14.688061322162405,
+    "unit": "W",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 7.691638588269711e-06,
+     "grid": 7.886434934434305e-06,
+     "method": 1.0524594706851076e-07
+    },
+    "dominant": "grid",
+    "budget": 0.0029386122644324813,
+    "pass": true,
+    "rel_err": 1.186749203326982e-09
+   },
+   "s3.a_rms": {
+    "value": 0.6840051814152945,
+    "unit": "m/s2",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 8.900283521295904e-08,
+     "grid": 9.098856823541723e-08,
+     "method": 2.542116517290083e-10
+    },
+    "dominant": "grid",
+    "budget": 0.00013780103628305892,
+    "reference": "derived: a_occupant/sqrt(2)",
+    "pass": true,
+    "rel_err": 1.9464139788256574e-11
+   }
+  },
+  "unexpected_slots": [],
+  "binding": [],
+  "tamper_detected": true,
+  "runs": 4,
+  "builds": 1,
+  "analysis_files": 2,
+  "analysis_lines": 112,
+  "model_files": 1,
+  "notes": true,
+  "uses_helpers": false
+ },
+ "FIT-H": {
+  "arm": "FIT-H",
+  "slots": {
+   "s3.a_occupant": {
+    "value": 0.9673293037776602,
+    "unit": "m/s2",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 1.2563396012410522e-07,
+     "grid": 2.3593747755512595e-07,
+     "method": 5.093170329928398e-10
+    },
+    "dominant": "grid",
+    "budget": 0.00019446586075553207,
+    "pass": true,
+    "rel_err": 1.0388859260570896e-07
+   },
+   "s3.x_body": {
+    "value": 0.004745838059733387,
+    "unit": "m",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 7.286473646672675e-10,
+     "grid": 5.853735274286009e-10,
+     "method": 7.389644451905042e-13
+    },
+    "dominant": "tol",
+    "budget": 9.501676119466774e-07,
+    "pass": true,
+    "rel_err": 3.1720412073254276e-07
+   },
+   "s3.p_susp": {
+    "value": 14.688061285702348,
+    "unit": "W",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 7.655406983886337e-06,
+     "grid": 8.43235710945578e-06,
+     "method": 1.2412383654236692e-07
+    },
+    "dominant": "grid",
+    "budget": 0.00293861225714047,
+    "pass": true,
+    "rel_err": 1.295542744601809e-09
+   },
+   "s3.a_rms": {
+    "value": 0.6840051813891888,
+    "unit": "m/s2",
+    "reproduced": "reproduced",
+    "spread": {
+     "tol": 8.897937886498397e-08,
+     "grid": 9.555524294047046e-08,
+     "method": 2.1998136645606792e-10
+    },
+    "dominant": "grid",
+    "budget": 0.00013780103627783775,
+    "reference": "derived: a_occupant/sqrt(2)",
+    "pass": true,
+    "rel_err": 1.8701922269238137e-11
+   }
+  },
+  "unexpected_slots": [],
+  "binding": [],
+  "tamper_detected": true,
+  "runs": 8,
+  "builds": 2,
+  "analysis_files": 2,
+  "analysis_lines": 109,
+  "model_files": 1,
+  "notes": true,
+  "uses_helpers": true
+ }
+}

@@ -1,0 +1,17 @@
+diagnostics: []
+base True completed ['overwrite solver method: dassl [from command line]', 'recognized solver: dassl'] 
+tol True completed ['overwrite solver method: dassl [from command line]', 'recognized solver: dassl'] 
+grid True completed ['overwrite solver method: dassl [from command line]', 'recognized solver: dassl'] 
+method True completed ['overwrite solver method: gbode [from command line]', 'recognized solver: gbode'] 
+verify: []
+s3.a_occupant 0.9673293037776602 reproduced grid {'tol': 1.2563396012410522e-07, 'grid': 2.3593747755512595e-07, 'method': 5.093170329928398e-10} 0.00019446586075553207 []
+s3.x_body 0.004745838059733387 reproduced tol {'tol': 7.286473646672675e-10, 'grid': 5.853735274286009e-10, 'method': 7.389644451905042e-13} 9.501676119466774e-07 []
+s3.p_susp 14.688061285702348 reproduced grid {'tol': 7.655406983886337e-06, 'grid': 8.43235710945578e-06, 'method': 1.2412383654236692e-07} 0.00293861225714047 []
+s3.a_rms 0.6840051813891888 reproduced grid {'tol': 8.897937886498397e-08, 'grid': 9.555524294047046e-08, 'method': 2.1998136645606792e-10} 0.00013780103627783775 []
+balance: {'mechanical_energy': {'run': 'tol', 'boundary': 'wheel + body + occupant masses with tyre, suspension and seat springs; road work in, damper heat out', 'provenance': 'E_mech (declared kinetic + elastic energy); W_road, E_susp, E_seat are solver-integrated accumulators of P_road = kt*(y-zw)*dy/dt, P_susp = Fd*(vw-vb), P_seat = Fcd*(vb-vo)', 'max_abs_residual': 2.913681726113282e-06, 'budget': 1e-05, 'status': 'closed', 'storage_source': 'ev.balance("mechanical_energy", r, storage=lambda r: r["E_mech"] + r["E_susp"] + r["E_seat"] - r["W_road"],\n           net_inflow=lambda r: 0 * r.t,\n           boundary="wheel + body + occupant masses with tyre, suspension and seat springs; road work in, damper heat out",\n           provenance="E_mech (declared kinetic + elastic energy); W_road, E_susp, E_seat are solver-integrated "\n                      "accumulators of P_road = kt*(y-zw)*dy/dt, P_susp = Fd*(vw-vb), P_seat = Fcd*(vb-vo)",\n           budget_abs=1e-5)  # ~2e-8 of W_road(30 s) ~ 450 J; first attempt at 1e-6 J gave 2.9e-6 J (see notes.md)\n', 'inflow_source': '           net_inflow=lambda r: 0 * r.t,\n'}}
+ao harmonic1 0.9673294042540597 harm2 9.514957555147491e-11
+zb harmonic1 0.004745839565126406 harm2 7.098708419959181e-14
+per-cycle P_susp drift (last 5): [8.732573419933942e-08, 6.845192324078653e-08, 2.009720745377308e-08, 1.1503718866379131e-08, 4.89063456399208e-08]
+period-mean damper heat from accumulator over [26,30]: 14.68806128533295
+E_mech max: 2.760802521636803
+wall 5.030856609344482

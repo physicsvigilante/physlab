@@ -1,0 +1,302 @@
+{
+ "schema": "v2proto-evidence/1",
+ "investigation": "I-5",
+ "prompt_sha256": "58b9711e8e25a371a417ca1e3cf333594f9c419948ebc1fca1ae432123049aec",
+ "models": {
+  "TwoChamber": {
+   "model": "TwoChamber",
+   "source": "C:/z/V-PEAK-H/.physlab_tmp/v2work/models/TwoChamber.mo",
+   "source_sha256": "fdef0b3fc6cf1785f6aecfeac35698ee070b4db7dfbc4085a18a835fd9e7273b",
+   "extra_sha256": {},
+   "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+   "bundle": "b2e04c366f963b68fe29a3cf",
+   "build_diagnostics": []
+  }
+ },
+ "claims": {
+  "s2.dt2_peak_a": {
+   "slot": "s2.dt2_peak_a",
+   "unit": "K",
+   "value": 16.454279623520165,
+   "definition": "max_{t>=0} [T2(t) - T_amb], Case A (cv1=5/2, cv2=3/2), Vh=30 V, from uniform 300 K, x(0)=0",
+   "analysis": {
+    "name": "dt2_peak",
+    "source_sha256": "5c0c8e53fa702335d74bb697c4e1b18afb85db64e0fffd1ba965003a505581a0",
+    "source": "def dt2_peak(run):\n    \"\"\"max over t of T2 - Tamb: interior maximum of dT2, parabola-refined (helpers.peak) on [0, stop].\"\"\"\n    return h.peak(run, \"dT2\", 0.0, run.t[-1], kind=\"max\")\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 8000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "dfe2d4063655a9234f136197a79b3030502b669e95af7945f2cd554390af3962",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/base-1",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "d5c514002c0cbcef65006d47cbc48fc32c003aa407306f14340f5048a9a77df2",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/tol-2",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 80007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "efed9959f3bec8c641b8766f29a4cf00ed9da27ac19636626c4ff70d4cf43c6d",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/grid-3",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "9b9d5bd4e3f4f8f23ecacd179b789708e4f518c3caee2686cadbf1f9acb2e911",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/method-4",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 16.454281851709382,
+     "tol": 16.454279623520165,
+     "grid": 16.45428185122831,
+     "method": 16.454279549296068
+    },
+    "spread": {
+     "tol": 2.228189217134968e-06,
+     "grid": 4.810729592463758e-10,
+     "method": 7.422409709079147e-08
+    },
+    "budget": 0.003390855924704033,
+    "dominant_factor": "tol",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  },
+  "s2.t90_a": {
+   "slot": "s2.t90_a",
+   "unit": "s",
+   "value": 30.30504892356568,
+   "definition": "first t with x(t) = 0.90*x_eq, x_eq = steady-state divider displacement at Vh=30 V (Case A)",
+   "analysis": {
+    "name": "t90",
+    "source_sha256": "2553da860814a6765ba4e66080e103010b20e8074e66c5e783ad4007a24e13c8",
+    "source": "def t90(run):\n    \"\"\"first time x(t) reaches 0.90 * x_eq (linear interpolation between samples; helpers.crossing).\"\"\"\n    return h.crossing(run, \"x\", 0.90 * x_eq_steady(), direction=\"up\")\n"
+   },
+   "run_completed": {
+    "all": true,
+    "runs": {
+     "base": {
+      "label": "base",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 8000,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "dfe2d4063655a9234f136197a79b3030502b669e95af7945f2cd554390af3962",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/base-1",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "tol": {
+      "label": "tol",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "d5c514002c0cbcef65006d47cbc48fc32c003aa407306f14340f5048a9a77df2",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/tol-2",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "grid": {
+      "label": "grid",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 80007,
+       "tol": 1e-08,
+       "method": "dassl",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: dassl [from command line]",
+       "recognized solver: dassl"
+      ],
+      "result_sha256": "efed9959f3bec8c641b8766f29a4cf00ed9da27ac19636626c4ff70d4cf43c6d",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/grid-3",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [],
+      "failure": null
+     },
+     "method": {
+      "label": "method",
+      "status": "completed",
+      "settings": {
+       "start": 0.0,
+       "stop": 80.0,
+       "intervals": 8000,
+       "tol": 1e-10,
+       "method": "gbode",
+       "max_step": null,
+       "params": {}
+      },
+      "solver_log": [
+       "overwrite solver method: gbode [from command line]",
+       "recognized solver: gbode",
+       "Chosen gbode method: esdirk4 [default]"
+      ],
+      "result_sha256": "9b9d5bd4e3f4f8f23ecacd179b789708e4f518c3caee2686cadbf1f9acb2e911",
+      "folder": "C:/z/V-PEAK-H/.physlab_tmp/v2proto/runs/TwoChamber-b2e04c36/method-4",
+      "event_times": [
+       80.0
+      ],
+      "warnings": [
+       "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used."
+      ],
+      "failure": null
+     }
+    }
+   },
+   "reproduced": {
+    "status": "reproduced",
+    "values": {
+     "base": 30.30505426089297,
+     "tol": 30.30504892356568,
+     "grid": 30.305053436437927,
+     "method": 30.305048807767857
+    },
+    "spread": {
+     "tol": 5.33732729124381e-06,
+     "grid": 8.244550429026276e-07,
+     "method": 1.1579782110970882e-07
+    },
+    "budget": 0.007061009784713136,
+    "dominant_factor": "tol",
+    "problems": [],
+    "next_step": null,
+    "note": "observed spread across one-factor variants; not an error bound"
+   },
+   "balances": [],
+   "review": "pending"
+  }
+ },
+ "balances": {
+  "energy_caseA": {
+   "run": "tol",
+   "boundary": "both gas chambers together (divider work is internal: +W leaves Ch.1, enters Ch.2)",
+   "provenance": "U = n1*cv1*R*(T1-T0) + n2*cv2*R*(T2-T0) (model declaration); Ph = Vh^2/Rh (heater law); Q1 = G1*(T1-Tamb), Q2 = G2*(T2-Tamb) (conductance laws); all model variables",
+   "max_abs_residual": 0.00012856594560162193,
+   "budget": 0.001,
+   "status": "closed",
+   "storage_source": "res = ev.balance(\"energy_caseA\", runs[\"tol\"], storage=lambda r: r[\"U\"],\n                 net_inflow=lambda r: r[\"Ph\"] - r[\"Q1\"] - r[\"Q2\"],\n                 boundary=\"both gas chambers together (divider work is internal: +W leaves Ch.1, enters Ch.2)\",\n                 provenance=\"U = n1*cv1*R*(T1-T0) + n2*cv2*R*(T2-T0) (model declaration); Ph = Vh^2/Rh (heater law); \"\n                            \"Q1 = G1*(T1-Tamb), Q2 = G2*(T2-Tamb) (conductance laws); all model variables\",\n                 budget_abs=1e-3)\n",
+   "inflow_source": "                 net_inflow=lambda r: r[\"Ph\"] - r[\"Q1\"] - r[\"Q2\"],\n"
+  }
+ }
+}

@@ -1,0 +1,900 @@
+{
+  "omc_sha256": "461af7f3a8ea20252fa1659902206598739c49f5f5114617a6d8751173bf1da5",
+  "msl_archive_sha256": "e1c9f6da69f089328917e6ec2b147f4dbf4730eec8683addfe727be40f6ba5e6",
+  "source_sha256": {
+    "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\physlab\\pack\\PhysLab\\package.mo": "d245a35a45305fdeae894f75124655e73e7d4a584d03d8f2df3a182077ef87af",
+    "C:\\z\\P2\\i2\\CooledRails.mo": "22531401f9a2651d10f12475e798e6dc43ebe4033c35d0d532fdb2033d3052de",
+    "C:\\z\\P2\\zu\\proto\\I2Restart.mo": "43cbcd7bbd45c3bb938df566c8509d6d7f4c09996b4c3ecb57a83dff8a5f8dc2",
+    "C:\\z\\P2\\zu\\proto\\ExcursionControl.mo": "4005b2f7e4e857ba9f358c386830888d226fab9cead9eea9952a5d34deb91534",
+    "C:\\z\\P2\\zu\\proto\\GasPiston.mo": "7e458c2bbc739e5026ebc21e49f66c8340fe3d764d1154ac8f93a9f9a877725f",
+    "C:\\z\\P2\\zu\\proto\\ReversedMotor.mo": "ca86bf3ac52df89d5ff57588eb55e5ed87aabc087fe715a7e05a6067f2f28010",
+    "C:\\z\\P2\\zu\\proto\\ActuatorLoad.mo": "509b2a6e39cdd1d6f2e372c9dd9d85889ce0aa2e411574651414d232866784a2"
+  },
+  "runs": [
+    {
+      "case": "exact_base",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20,
+      "intervals": 1001,
+      "rtol": 1e-08,
+      "max_step": 0.01998001998001998,
+      "overrides": {
+        "incline_sine": "0.53103660439402522"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\exact_base\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\exact_base\\trajectory.csv",
+        "-maxStepSize=0.01998001998001998",
+        "-override=incline_sine=0.53103660439402522",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "a61ffebfe26a3103738ee42b1476f616205d77ca78c4313259901cfa66be3ba3",
+      "native_log_sha256": "ecb786da5fea6be60e2e238e684c7073581f16f95d5b7124ef246a6bcd777b05",
+      "event_pairs": [
+        [
+          {
+            "time": "20",
+            "pcm.H": "179.9999988195799",
+            "pcm.f_liq": "0.9999999934421105",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953431863697",
+            "rod.v": "2.26386804859888"
+          },
+          {
+            "time": "20",
+            "pcm.H": "179.9999988195799",
+            "pcm.f_liq": "0.9999999934421105",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953431863697",
+            "rod.v": "2.26386804859888"
+          }
+        ]
+      ],
+      "samples": 1005,
+      "final": {
+        "time": "20",
+        "pcm.H": "179.9999988195799",
+        "pcm.f_liq": "0.9999999934421105",
+        "pcm.T": "318.15",
+        "rod.s": "43.93953431863697",
+        "rod.v": "2.26386804859888"
+      },
+      "max_liquid_fraction": 0.9999999934421105
+    },
+    {
+      "case": "exact_refined",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {
+        "incline_sine": "0.53103660439402522"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\exact_refined\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\exact_refined\\trajectory.csv",
+        "-maxStepSize=0.002",
+        "-override=incline_sine=0.53103660439402522",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 1,
+      "trajectory_sha256": "ef75732f0e071a50f774df92f37168b5c9e1a159cc1a22d5f92c6923606e57aa",
+      "native_log_sha256": "67c49b14e4e7a7389b70b3849ff1f108174433d7be0bcb995f6aaaf9aa0363e0",
+      "event_pairs": [
+        [
+          {
+            "time": "20",
+            "pcm.H": "180.0000000000229",
+            "pcm.f_liq": "1.000000000000127",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953433507448",
+            "rod.v": "2.263868048598837"
+          },
+          {
+            "time": "20",
+            "pcm.H": "180.0000000000229",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000063",
+            "rod.s": "43.93953433507448",
+            "rod.v": "2.263868048598837"
+          }
+        ]
+      ],
+      "samples": 10004,
+      "final": {
+        "time": "20",
+        "pcm.H": "180.0000000000229",
+        "pcm.f_liq": "1",
+        "pcm.T": "318.1500000000063",
+        "rod.s": "43.93953433507448",
+        "rod.v": "2.263868048598837"
+      },
+      "max_liquid_fraction": 1.000000000000127
+    },
+    {
+      "case": "short",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 19.99,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.001999,
+      "overrides": {
+        "incline_sine": "0.53103660439402522"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\short\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\short\\trajectory.csv",
+        "-maxStepSize=0.001999",
+        "-override=incline_sine=0.53103660439402522",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "3cb90dc90e35a1b12eee0c1cc8f6f675d9d01c05fd7f271987e249d69f9650f1",
+      "native_log_sha256": "49e0224d5cbf25a6cb71e1c0207ec5342b8b3896040d69d096efd9d43ffca0cf",
+      "event_pairs": [],
+      "samples": 10004,
+      "final": {
+        "time": "19.99",
+        "pcm.H": "179.8813031900085",
+        "pcm.f_liq": "0.9993405732778252",
+        "pcm.T": "318.15",
+        "rod.s": "43.916895654588",
+        "rod.v": "2.263868048598836"
+      },
+      "max_liquid_fraction": 0.9993405732778252
+    },
+    {
+      "case": "past",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20.03125,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.002003125,
+      "overrides": {
+        "incline_sine": "0.53103660439402522"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\past\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\past\\trajectory.csv",
+        "-maxStepSize=0.002003125",
+        "-override=incline_sine=0.53103660439402522",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "31594b1f46a7bc61c1aee8072767e31666a1906c6e06829ac8aff7ae731c7e32",
+      "native_log_sha256": "e65e0400db2e350ebc80a2c84ffce964cb10afdf01fee6087e4272cc71ab9aaa",
+      "event_pairs": [
+        [
+          {
+            "time": "19.99999999999203",
+            "pcm.H": "180.0000000000362",
+            "pcm.f_liq": "1.000000000000201",
+            "pcm.T": "318.15",
+            "rod.s": "43.9395343350639",
+            "rod.v": "2.263868048598837"
+          },
+          {
+            "time": "19.99999999999203",
+            "pcm.H": "180.0000000000362",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.15000000001",
+            "rod.s": "43.9395343350639",
+            "rod.v": "2.263868048598837"
+          }
+        ]
+      ],
+      "samples": 10006,
+      "final": {
+        "time": "20.03125",
+        "pcm.H": "180.3702596253369",
+        "pcm.f_liq": "1",
+        "pcm.T": "318.2528498959269",
+        "rod.s": "44.01028052353892",
+        "rod.v": "2.263897784386232"
+      },
+      "max_liquid_fraction": 1.000000000000201
+    },
+    {
+      "case": "long",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 25,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.0025,
+      "overrides": {
+        "incline_sine": "0.53103660439402522"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\long\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\long\\trajectory.csv",
+        "-maxStepSize=0.0025",
+        "-override=incline_sine=0.53103660439402522",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "f2c455926b86feb27ebaf659a5321781cd949c00fd74dcc50cfb0711ee0c8367",
+      "native_log_sha256": "b7d4d7652ac71342732d03e944941dcf9be8aabd8f62d5de838b32d139abb866",
+      "event_pairs": [
+        [
+          {
+            "time": "20.00000000388966",
+            "pcm.H": "180.0000000000365",
+            "pcm.f_liq": "1.000000000000203",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953434320994",
+            "rod.v": "2.263868048598846"
+          },
+          {
+            "time": "20.00000000388966",
+            "pcm.H": "180.0000000000365",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000101",
+            "rod.s": "43.93953434320994",
+            "rod.v": "2.263868048598846"
+          }
+        ]
+      ],
+      "samples": 10006,
+      "final": {
+        "time": "25",
+        "pcm.H": "228.4931810197282",
+        "pcm.f_liq": "1",
+        "pcm.T": "331.6203280610356",
+        "rod.s": "55.5085617040792",
+        "rod.v": "2.366217733070208"
+      },
+      "max_liquid_fraction": 1.000000000000203
+    },
+    {
+      "case": "long_same_grid",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 25,
+      "intervals": 12500,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {
+        "incline_sine": "0.53103660439402522"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\long_same_grid\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\long_same_grid\\trajectory.csv",
+        "-maxStepSize=0.002",
+        "-override=incline_sine=0.53103660439402522",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 1,
+      "trajectory_sha256": "1cbb8b0e6a9be9d70e523f9ca2b0d7df3208c9e8b15e259f052dfe9ad1653124",
+      "native_log_sha256": "9a35dc1fcf5b6ca43e739830e5203196416da66d09dc3a6aa2cfeed650de305e",
+      "event_pairs": [
+        [
+          {
+            "time": "20.00000000000128",
+            "pcm.H": "180.0000000000381",
+            "pcm.f_liq": "1.000000000000211",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953433507738",
+            "rod.v": "2.263868048598837"
+          },
+          {
+            "time": "20.00000000000128",
+            "pcm.H": "180.0000000000381",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000106",
+            "rod.s": "43.93953433507738",
+            "rod.v": "2.263868048598837"
+          }
+        ]
+      ],
+      "samples": 12506,
+      "final": {
+        "time": "25",
+        "pcm.H": "228.4931810498807",
+        "pcm.f_liq": "1",
+        "pcm.T": "331.6203280694113",
+        "rod.s": "55.5085617052052",
+        "rod.v": "2.366217733141423"
+      },
+      "max_liquid_fraction": 1.000000000000211
+    },
+    {
+      "case": "lower_neighbor",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {
+        "incline_sine": "0.53103660192111912"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\lower_neighbor\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\lower_neighbor\\trajectory.csv",
+        "-maxStepSize=0.002",
+        "-override=incline_sine=0.53103660192111912",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "51c486cbca6533c8d064ded13f2dbae33e7fd2c833c4a2d6a806aba40eb475fb",
+      "native_log_sha256": "906733a4a3b065a93bf08bf591e9673c71bf6d3455383db34d642ba309fea1cf",
+      "event_pairs": [
+        [
+          {
+            "time": "20",
+            "pcm.H": "179.9999967485899",
+            "pcm.f_liq": "0.9999999819366103",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953412694913",
+            "rod.v": "2.263868038056564"
+          },
+          {
+            "time": "20",
+            "pcm.H": "179.9999967485899",
+            "pcm.f_liq": "0.9999999819366103",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953412694913",
+            "rod.v": "2.263868038056564"
+          }
+        ]
+      ],
+      "samples": 10004,
+      "final": {
+        "time": "20",
+        "pcm.H": "179.9999967485899",
+        "pcm.f_liq": "0.9999999819366103",
+        "pcm.T": "318.15",
+        "rod.s": "43.93953412694913",
+        "rod.v": "2.263868038056564"
+      },
+      "max_liquid_fraction": 0.9999999819366103
+    },
+    {
+      "case": "upper_neighbor",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {
+        "incline_sine": "0.53103720108081187"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\upper_neighbor\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\upper_neighbor\\trajectory.csv",
+        "-maxStepSize=0.002",
+        "-override=incline_sine=0.53103720108081187",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "ba5f4b2e9514339e31be9d72833840a723a3a014dc0efddba20b394caad6ba0e",
+      "native_log_sha256": "8b22983c16f06dfd0e2d98ab2bd05d13111eac699f54a98d67fa87276008c384",
+      "event_pairs": [
+        [
+          {
+            "time": "19.99993390452867",
+            "pcm.H": "180.000000000039",
+            "pcm.f_liq": "1.000000000000217",
+            "pcm.T": "318.15",
+            "rod.s": "43.93943492370669",
+            "rod.v": "2.263870592340907"
+          },
+          {
+            "time": "19.99993390452867",
+            "pcm.H": "180.000000000039",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000108",
+            "rod.s": "43.93943492370669",
+            "rod.v": "2.263870592340907"
+          }
+        ],
+        [
+          {
+            "time": "20",
+            "pcm.H": "180.0007845319867",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1502179255518",
+            "rod.s": "43.93958455530051",
+            "rod.v": "2.263870592477328"
+          },
+          {
+            "time": "20",
+            "pcm.H": "180.0007845319867",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1502179255518",
+            "rod.s": "43.93958455530051",
+            "rod.v": "2.263870592477328"
+          }
+        ]
+      ],
+      "samples": 10006,
+      "final": {
+        "time": "20",
+        "pcm.H": "180.0007845319867",
+        "pcm.f_liq": "1",
+        "pcm.T": "318.1502179255518",
+        "rod.s": "43.93958455530051",
+        "rod.v": "2.263870592477328"
+      },
+      "max_liquid_fraction": 1.000000000000217
+    },
+    {
+      "case": "tiny_upper_neighbor",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {
+        "incline_sine": "0.53103660439412581"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\tiny_upper_neighbor\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\tiny_upper_neighbor\\trajectory.csv",
+        "-maxStepSize=0.002",
+        "-override=incline_sine=0.53103660439412581",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "5ddc45386ad2fa786d3b90f881d3e794f77a438a3d3f1127ae13c956157dea0c",
+      "native_log_sha256": "8bd606295af811fed79d88e6bbaab4b8096876c9d566020b476d7d284f961715",
+      "event_pairs": [
+        [
+          {
+            "time": "19.99999999999265",
+            "pcm.H": "180.0000000000367",
+            "pcm.f_liq": "1.000000000000204",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953433506404",
+            "rod.v": "2.263868048599265"
+          },
+          {
+            "time": "19.99999999999265",
+            "pcm.H": "180.0000000000367",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000102",
+            "rod.s": "43.93953433506404",
+            "rod.v": "2.263868048599265"
+          }
+        ],
+        [
+          {
+            "time": "20",
+            "pcm.H": "180.0000000001239",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000344",
+            "rod.s": "43.93953433508069",
+            "rod.v": "2.263868048599265"
+          },
+          {
+            "time": "20",
+            "pcm.H": "180.0000000001239",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000344",
+            "rod.s": "43.93953433508069",
+            "rod.v": "2.263868048599265"
+          }
+        ]
+      ],
+      "samples": 10006,
+      "final": {
+        "time": "20",
+        "pcm.H": "180.0000000001239",
+        "pcm.f_liq": "1",
+        "pcm.T": "318.1500000000344",
+        "rod.s": "43.93953433508069",
+        "rod.v": "2.263868048599265"
+      },
+      "max_liquid_fraction": 1.000000000000204
+    },
+    {
+      "case": "invalid_pcm",
+      "model": "CooledRails",
+      "start": 0,
+      "stop": 20,
+      "intervals": 10000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {
+        "incline_sine": "0.53103660439402522",
+        "L_f": "-120000"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\CooledRails\\CooledRails.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\invalid_pcm\\CooledRails_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\invalid_pcm\\trajectory.csv",
+        "-maxStepSize=0.002",
+        "-override=incline_sine=0.53103660439402522,L_f=-120000",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 4294967295,
+      "successful": false,
+      "assertions": 2,
+      "trajectory_sha256": "5f00088c0ef1b77b932acd4d3d9051205b99bcf0d738d0e5ba0bf9dc72b808b5",
+      "native_log_sha256": "cee8918708358ed9baf5cfe7601e9da1ac382febcd29241b668f16217588caeb"
+    },
+    {
+      "case": "genuine_safe",
+      "model": "ExcursionControl",
+      "start": 0,
+      "stop": 20,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.02,
+      "overrides": {
+        "gain": "0.98"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ExcursionControl\\ExcursionControl.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\genuine_safe\\ExcursionControl_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\genuine_safe\\trajectory.csv",
+        "-maxStepSize=0.02",
+        "-override=gain=0.98"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "f4103b5bcac46765c1bc2ee33b8ff44d8c8ce83b428a237eaa904eb928324ce5",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "genuine_excursion",
+      "model": "ExcursionControl",
+      "start": 0,
+      "stop": 20,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.02,
+      "overrides": {
+        "gain": "1.02"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ExcursionControl\\ExcursionControl.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\genuine_excursion\\ExcursionControl_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\genuine_excursion\\trajectory.csv",
+        "-maxStepSize=0.02",
+        "-override=gain=1.02"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 1,
+      "trajectory_sha256": "5be254ffcb59f697fe8cd2f9a4c009893a6e729d11737969182dc2bc19b36307",
+      "native_log_sha256": "edc3d8d3aa6590a5bdc899be69a8e6f3c7e81a1f58719c9c7bdd4bba66058674"
+    },
+    {
+      "case": "gas_1000",
+      "model": "GasPiston",
+      "start": 0,
+      "stop": 4,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.004,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\GasPiston\\GasPiston.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\gas_1000\\GasPiston_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\gas_1000\\trajectory.csv",
+        "-maxStepSize=0.004"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "63061138716b89b8b9b99b2341ca3f7297e93a7b61132a217ffda122c15e7b83",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "gas_4000",
+      "model": "GasPiston",
+      "start": 0,
+      "stop": 4,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.001,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\GasPiston\\GasPiston.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\gas_4000\\GasPiston_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\gas_4000\\trajectory.csv",
+        "-maxStepSize=0.001"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "6038c0cc7b8233b473f6c30e5c5febc2741abbfa2bef7940cc378e944b47fe5a",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reversed_1000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.004,
+      "overrides": {
+        "polarity": "-1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reversed_1000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reversed_1000\\trajectory.csv",
+        "-maxStepSize=0.004",
+        "-override=polarity=-1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "0d66775af273b71b66213688a7f47a774b5303508152063b65cb9c0ddf6ba0aa",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reversed_4000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.001,
+      "overrides": {
+        "polarity": "-1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reversed_4000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reversed_4000\\trajectory.csv",
+        "-maxStepSize=0.001",
+        "-override=polarity=-1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "197dd9b00cdc67158aaa8a5c965762f9febf42683df95a7a5adae01371e466a3",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reference_1000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.004,
+      "overrides": {
+        "polarity": "1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reference_1000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reference_1000\\trajectory.csv",
+        "-maxStepSize=0.004",
+        "-override=polarity=1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "71a7b72920c927fb51ff547ef76d17045acfec756a4632c24f3c8f9c24ead27d",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "motor_reference_4000",
+      "model": "ReversedMotor",
+      "start": 0,
+      "stop": 4,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.001,
+      "overrides": {
+        "polarity": "1"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ReversedMotor\\ReversedMotor.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reference_4000\\ReversedMotor_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\motor_reference_4000\\trajectory.csv",
+        "-maxStepSize=0.001",
+        "-override=polarity=1"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "8d65338d6f1136203fb3a4c24a07c7e648825cd35494687e7cb2d860fe401811",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "actuator_1000",
+      "model": "ActuatorLoad",
+      "start": 0,
+      "stop": 2,
+      "intervals": 1000,
+      "rtol": 1e-09,
+      "max_step": 0.002,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ActuatorLoad\\ActuatorLoad.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\actuator_1000\\ActuatorLoad_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\actuator_1000\\trajectory.csv",
+        "-maxStepSize=0.002"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "e04a30c52cfa60b1d21b5506dcf1b769a0b3c453a61ab1cf0c82ebd0a9c8bbba",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "actuator_4000",
+      "model": "ActuatorLoad",
+      "start": 0,
+      "stop": 2,
+      "intervals": 4000,
+      "rtol": 1e-09,
+      "max_step": 0.0005,
+      "overrides": {},
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\ActuatorLoad\\ActuatorLoad.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\actuator_4000\\ActuatorLoad_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\actuator_4000\\trajectory.csv",
+        "-maxStepSize=0.0005"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "d6e3d116fcd326b64638e0d1977ade80e23bd0f656d154d6f35f4d20d0be5b65",
+      "native_log_sha256": "773bbb342c350458aa1ffaf6a7b12170cc5c02fd568bc4427c9c3a0e0a601609"
+    },
+    {
+      "case": "restart_pre",
+      "model": "I2Restart",
+      "start": 19.99,
+      "stop": 25,
+      "intervals": 2505,
+      "rtol": 1e-09,
+      "max_step": 0.0020000000000000005,
+      "overrides": {
+        "incline_sine": "0.53103660439402522",
+        "H_restart": "179.8813031900085",
+        "s_0": "43.916895654588",
+        "v_0": "2.263868048598836"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\I2Restart\\I2Restart.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\restart_pre\\I2Restart_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\restart_pre\\trajectory.csv",
+        "-maxStepSize=0.0020000000000000005",
+        "-override=incline_sine=0.53103660439402522,H_restart=179.8813031900085,s_0=43.916895654588,v_0=2.263868048598836",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "dc2e6197a67fb49fd9cbdc370f12182e8d63a4718aef07ceb827c8d87bd2ba97",
+      "native_log_sha256": "2a8cecbf6e138921097f6de4f894020247ef011b513ef81e49433e4e4eebe226",
+      "event_pairs": [
+        [
+          {
+            "time": "20.00000000000787",
+            "pcm.H": "180.0000000000379",
+            "pcm.f_liq": "1.00000000000021",
+            "pcm.T": "318.15",
+            "rod.s": "43.93953433509181",
+            "rod.v": "2.263868048598836"
+          },
+          {
+            "time": "20.00000000000787",
+            "pcm.H": "180.0000000000379",
+            "pcm.f_liq": "1",
+            "pcm.T": "318.1500000000105",
+            "rod.s": "43.93953433509181",
+            "rod.v": "2.263868048598836"
+          }
+        ]
+      ],
+      "samples": 2509,
+      "final": {
+        "time": "25",
+        "pcm.H": "228.4931810498283",
+        "pcm.f_liq": "1",
+        "pcm.T": "331.6203280693967",
+        "rod.s": "55.50856170520403",
+        "rod.v": "2.366217733141299"
+      },
+      "max_liquid_fraction": 1.00000000000021
+    },
+    {
+      "case": "restart_post",
+      "model": "I2Restart",
+      "start": 20.03125,
+      "stop": 25,
+      "intervals": 2484,
+      "rtol": 1e-09,
+      "max_step": 0.00200030193236715,
+      "overrides": {
+        "incline_sine": "0.53103660439402522",
+        "H_restart": "180.3702596253369",
+        "s_0": "44.01028052353892",
+        "v_0": "2.263897784386232"
+      },
+      "command": [
+        "C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\build\\I2Restart\\I2Restart.exe",
+        "-f=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\restart_post\\I2Restart_init.xml",
+        "-emit_protected",
+        "-r=C:\\Users\\samee\\.t3\\worktrees\\physlab\\t3-5d218211-40beca8823f90c37\\.physlab_tmp\\zu\\native-phe_ldf2\\restart_post\\trajectory.csv",
+        "-maxStepSize=0.00200030193236715",
+        "-override=incline_sine=0.53103660439402522,H_restart=180.3702596253369,s_0=44.01028052353892,v_0=2.263897784386232",
+        "-lv=LOG_EVENTS,LOG_EVENTS_V"
+      ],
+      "returncode": 0,
+      "successful": true,
+      "assertions": 0,
+      "trajectory_sha256": "e0248d79b6433a25f185051c4953db6b26048880a18ef5922ebad8ccc01d8787",
+      "native_log_sha256": "a4a533d60ef58f89ea83dae71600f68cb867470c66540e44c94c013e3c0b87d6",
+      "event_pairs": [],
+      "samples": 2486,
+      "final": {
+        "time": "25",
+        "pcm.H": "228.4931810501175",
+        "pcm.f_liq": "1",
+        "pcm.T": "331.6203280694771",
+        "rod.s": "55.50856170520434",
+        "rod.v": "2.366217733141972"
+      },
+      "max_liquid_fraction": 1.0
+    }
+  ]
+}
