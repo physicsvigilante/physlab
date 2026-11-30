@@ -89,6 +89,7 @@ end MyRig;
 - **A refused sweep point is a result, not noise.** Read its refusal, and decide whether it reflects the physics, your model or numerics.
   - **`RF-REFINEMENT` on switching or event-rich models** usually clears with a finer grid: `--intervals N`, or a smaller `Interval`.
   - **Never** remove physics to make a refusal go away.
+- **Declare as an observable every quantity you post-process.** The refinement check compares states and declared observables only, so an undeclared CSV column carries no verification.
 - **Write sweeps and post-processing as scripts** in `<work>/analysis/`, and list them in `answer.json`.
 
 ## 7. Refusal codes (common)
