@@ -105,3 +105,6 @@ The E3/E4 spot-check (§4) is **complete. Both cases PASS**, accepted by the own
 - **Nature:** an owner-accepted, independent, AI-assisted physics spot-check, done with ChatGPT assistance. It is not an unaided human derivation.
 - **Details:** `SPOTCHECK_E3_E4.md`, under "Result".
 - **No engine change.** This record is otherwise unchanged.
+
+## 9. Addendum: scope of the R3a blind agreement (2026-11-30, after the external audit)
+The R3a oracle comparator (`tests/r3a_oracles/compare.py`) evaluates oracle expressions on the run's trajectory columns. It does **not** check the emitted answers or the authored observable expressions. **The blind agreement reported for E0a to E5b therefore verifies trajectories, not the signs or forms of authored observables** (audit F-12, backlog N-22). See `docs/m_next_3/audit/`.

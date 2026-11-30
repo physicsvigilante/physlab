@@ -17,7 +17,7 @@ python scripts/m3/plog.py <work>/plog.jsonl -- <command> [arguments]
 | --- | --- |
 | `explain <Class or connector>` | Shows a registry row: ports, mandatory modifiers, banned modifiers, bounds, conventions. **Use it before using any class.** |
 | `check <model.mo> [--allow-pack]` | Lint only; fast |
-| `simulate <model.mo> [--allow-pack] [--override NAME=VALUE ...] [--stop-time T] [--intervals N] [--work-dir DIR]` | Verified transient run. It prints a JSON summary with `verdict`, `refusal`, `answers` and `run_dir`. |
+| `simulate <model.mo> [--allow-pack] [--override NAME=VALUE ...] [--stop-time T] [--intervals N] [--min-period T] [--rtol R] [--work-dir DIR]` | Verified transient run. It prints a JSON summary with `verdict`, `refusal`, `answers` and `run_dir`. `--min-period T` makes the output grid resolve periodic behaviour of period `T` (§6). |
 | `equilibrium <model.mo> [...]` | Verified steady state: an initialisation-only solve, with state derivatives set to 0 by your `initial equation`s (§3) |
 | `equations <model.mo> [--override ...] [--out math.json]` | The model's governing equations as `physlab-math/1`, without a full run |
 
@@ -59,15 +59,17 @@ end MyRig;
   - Write derived quantities as expressions of the top-level parameters, so that `--override` propagates.
 - **Mandatory modifiers:** `explain` lists them. Electrical resistive elements need `useHeatPort=true`, with the heat port connected (for example to a `FixedTemperature`), so the energy ledger closes.
 - **Grounding:** every galvanically separate electrical island needs exactly one `Ground`.
-- **Trace:** `source` and `assumptions` are required.
+- **Trace:** `assumptions` is required. Always give `source` too: the question you are answering.
   - Add `params={Param(name=..., value=..., unit=..., source=..., kind="stipulated")}` **only for prompt values given in non-SI units** (for example `cm`, `°C` or `mF`). The `unit` is the prompt's unit, and the SI parameter must be the correct conversion.
   - SI values need no `Param`.
 - **The `experiment` annotation needs `StopTime`** for `simulate`. A finer `Interval` helps the refinement check on switching models.
+- **Observable units:** `unit=` must be the exact SI unit of the expression (for example `K`, `Pa`, `W`, `J`, `m/s`). It is not checked against the expression, and it sets the numerical tolerance used for that quantity, so a wrong unit both mislabels the result and weakens the checks.
 
 ## 3. Initial conditions and steady state
 - **States** are set with `start=` plus `fixed=true` on the component, for example `HeatCapacitor C(C=C_1, T(start=T_0, fixed=true))`. `fixed=true` always needs an explicit `start=`.
 - **Initial equations** are allowed only in two forms: `inst.var = <parameter expression>`, or `der(inst.var) = 0` on the registry's init variables. Initialising a variable twice is refused.
-- **For `equilibrium`,** write `der(inst.var) = 0` for the states that must be stationary. The solution's uniqueness is not claimed. If you suspect several equilibria, say so.
+- **For `equilibrium`,** write `der(inst.var) = 0` for the states that must be stationary, rather than `fixed=true`. The solution's uniqueness is not claimed. If you suspect several equilibria, say so.
+- **`equilibrium` is meaningful only when every input is constant in time** (no sine, pulse or step sources). With time-varying inputs it checks stationarity at a single instant and is not a steady state; use `simulate` and analyse the long-time behaviour instead.
 
 ## 4. Results
 - **The summary** gives `answers`, the **final value** of each declared observable.
@@ -81,6 +83,7 @@ end MyRig;
 - **Quote equations by ID** when you state them. Keep any algebra you derive yourself separate, marked as `llm_derived`.
 
 ## 6. Sweeps and studies
+- **Periodic forcing.** The default output grid has `StopTime/500` spacing. It knows nothing about the frequencies in your model, and integrals, peaks and averages are computed from output samples. A grid commensurate with a periodic source can alias: the results look smooth and pass every check, yet are wrong. **For any periodic source or oscillation of period `T`, pass `--min-period T`** (the grid then uses `T/100`), or set `Interval` to at most `T/100`.
 - **`--override NAME=VALUE`** changes a top-level parameter without recompiling. The first run compiles (tens of seconds); later points reuse it. Every point is fully verified.
 - **A refused sweep point is a result, not noise.** Read its refusal, and decide whether it reflects the physics, your model or numerics.
   - **`RF-REFINEMENT` on switching or event-rich models** usually clears with a finer grid: `--intervals N`, or a smaller `Interval`.
