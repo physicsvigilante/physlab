@@ -1,0 +1,42 @@
+{
+ "schema": "m3-seal/1",
+ "setter": "prat",
+ "sealed_at": "2026-11-30T08:13:01+00:00",
+ "session": {
+  "provider_instance_id": "claudeAgent",
+  "model": "claude-opus-5-5",
+  "configured_options": {
+   "effort": "high",
+   "fastMode": false
+  },
+  "pinned_commit": "fdf94ca8336296fb661a197b822379c4ef0d86fe"
+ },
+ "items": [
+  {
+   "id": "I-7",
+   "files": {
+    "I-7/oracle.json": "1273c40b38caeecfae33b6c718ab2f233ba0c251692dea917cacb924717e4440",
+    "I-7/prompt.md": "dd9eda0ea9832743249c1597e794861bdb18b54e5878f8e91b7320c4cb70c038",
+    "I-7/solver/idealisations.md": "dbdab41c95cdda5e366ad739caa430e944119bcb65ea771c4ff38662e47973f3",
+    "I-7/solver/limit_checks_i7.py": "76674b0ad056d246bda5f6083e35fc043d20a359910366fe801c6e4cb9b2e367",
+    "I-7/solver/limit_checks_i7_output.txt": "fc2f87efe2d5306f650b41b01a483e445294db5dfe2ac50e7a9043a1213fa8a2",
+    "I-7/solver/make_oracle_json.py": "c83cffd1cd895597bfe456f7ea09bda765357fe524e0ccbdbe20eab453ba01dc",
+    "I-7/solver/oracle_i7.py": "23321c90997ea37f14f2465e842e02c0a3b90ac6d7842a7267927444bd6f80c5",
+    "I-7/solver/oracle_i7_output.json": "217a3832f93bda68878882b88c7d23215e1052b3297da774dc3dbc171bec9a70"
+   }
+  },
+  {
+   "id": "I-8",
+   "files": {
+    "I-8/oracle.json": "840b3a00e910d254286ad766ae2de56b5a8400e12e945f7a198369875aa5de2c",
+    "I-8/prompt.md": "69abe0c442350e04ce730fa52648a0d3c93db005e2dd7427a470ebaa4086b81e",
+    "I-8/solver/idealisations.md": "0c9a6b64ffb08e34b4d50eb5fa3b07a92f984bb35a8ab0c8013a33eff397fca4",
+    "I-8/solver/limit_checks_i8.py": "d8b78116e264886460b2d0a48ad90fb3de6c3a54a44efa0b1e28abc9034b0159",
+    "I-8/solver/limit_checks_i8_output.txt": "6e7db397cc8f4da6d9ad672692373b118588e782f5502c2469c02ecec51af996",
+    "I-8/solver/make_oracle_json.py": "c83cffd1cd895597bfe456f7ea09bda765357fe524e0ccbdbe20eab453ba01dc",
+    "I-8/solver/oracle_i8.py": "d8e97db3fe325cb96efe11cadeef8d609f24ec9b19f35e6a8fc6d8f224fa7249",
+    "I-8/solver/oracle_i8_output.json": "3d7f03897e1dc6047235f2d919395cc20c9f1ffe48396a3a82d3c127ace213ed"
+   }
+  }
+ ]
+}
