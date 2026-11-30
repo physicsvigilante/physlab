@@ -1,0 +1,70 @@
+{
+ "build_s": 2.8713290691375732,
+ "runs": {
+  "dassl": {
+   "rc": 0,
+   "run_s": 0.08,
+   "final": {
+    "time": 100.0,
+    "E": 290.0003485321591,
+    "x": 1.737661587307667
+   },
+   "log": [
+    "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.",
+    "|                 | |       | | |    0.0007153s [  6.2%] solver (excl. callbacks)"
+   ]
+  },
+  "ida": {
+   "rc": 0,
+   "run_s": 0.03,
+   "final": {
+    "time": 100.0,
+    "E": 290.0003904198044,
+    "x": 1.737662084339897
+   },
+   "log": [
+    "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.",
+    "|                 | |       | | |     0.001446s [ 12.7%] solver (excl. callbacks)"
+   ]
+  },
+  "cvode": {
+   "rc": 0,
+   "run_s": 0.03,
+   "final": {
+    "time": 100.0,
+    "E": 290.0003758106171,
+    "x": 1.737662207573177
+   },
+   "log": [
+    "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.",
+    "|                 | |       | | |    0.0018443s [ 15.7%] solver (excl. callbacks)"
+   ]
+  },
+  "gbode": {
+   "rc": 0,
+   "run_s": 0.03,
+   "final": {
+    "time": 100.0,
+    "E": 290.0003854751616,
+    "x": 1.737662503384229
+   },
+   "log": [
+    "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.",
+    "|                 | |       | | |            0s [  0.0%] solver (excl. callbacks)"
+   ]
+  },
+  "rungekutta": {
+   "rc": 0,
+   "run_s": 0.02,
+   "final": {
+    "time": 100.0,
+    "E": NaN,
+    "x": NaN
+   },
+   "log": [
+    "LOG_STDOUT        | warning | Integration method 'rungekutta' is deprecated and will be removed in a future version of OpenModelica.",
+    "|                 | info    | | Use integration method GBODE with method 'rungekutta' and constant step size instead:"
+   ]
+  }
+ }
+}
