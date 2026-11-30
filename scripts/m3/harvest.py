@@ -41,7 +41,7 @@ def main(argv: list[str]) -> int:
     if dest.exists():
         print(f"refusing: {dest} already exists", file=sys.stderr)
         return 1
-    shutil.copytree(author, dest / "author")
+    shutil.copytree(author, dest / "author", ignore=shutil.ignore_patterns("omc_env", "cache"))  # toolchain state
     runs = sorted(run_dirs(author))
     for run in runs:
         shutil.copytree(run, dest / "runs" / run.name)
