@@ -76,6 +76,21 @@ Track A I-3 detail:
 - **Correction:** the Track A refusal tally is **10**, not 11: 8 in-scope model-run refusals plus 2 `explain` lookups.
 - **Analysis:** Prat's grading, attribution and friction analysis is in `PHASE1_RESULTS.md` (`4ea211d`). Zu's spot audit and interpretation is a fresh session. Its evidence is copied to `C:\z\R\evidence` (no escrow access beyond the opened key and the prompts), and it writes only to `C:\z\R\out`.
 
+## Housekeeping after acceptance (owner approval, 2026-11-30; `GATE_M3A_DECISION.md`)
+- **Preservation check, before any deletion:**
+  - **Method:** every file under each disposable directory (excluding the toolchain state `omc_env/` and `cache/`) was matched by size and SHA-256 against the preserved store: `.physlab_tmp/m3_study`, `.physlab_tmp/m3_escrow` and `docs/`.
+  - **Clean:** all 11 author checkouts (`C:\z\I-*`), `C:\z\R`, `C:\z\RB` and the two pilot worktrees, with 0 unmatched files.
+  - **`C:\z\B`:** 38 files were unmatched: the planting scripts, trap attempt records, planting prompts and the **pre-binding receipts** (binding rewrote the store's copies). All were copied to `.physlab_tmp/m3_study/B/planting_extra/`, and a recheck left only 2 `__pycache__` files.
+  - Every worktree had a clean `git status`, and every `t3/*` branch was 0 commits ahead of `main`.
+- **Removal:** the junction-safe procedure (`framework/T3.md`), with **0 reparse points found** in every target and the sentinel hash intact. Removed:
+  - 12 `C:\z` worktrees;
+  - 21 M-next-3 T3 worktrees (Track A and C sessions, pilots, smoke check, planting, S1–S4 reviews and the P1 audit), with their merged `t3/*` branches deleted;
+  - the plain folders `C:\z\R` and `C:\z\RB`.
+  - **The two pilot worktrees** exceeded the Windows path limit. Git's deletion stopped partway, so the remainder was removed with Python `rmtree` on a `\\?\` path after a junction check.
+- **Kept:**
+  - `C:\z\P2` and the Phase 2 proposal worktree (in use for the debate).
+  - **Out of scope:** about 180 earlier (R2-era) T3 worktrees, `physlab_m2base` and `C:\Users\samee\pw`. They are not M-next-3 artefacts, and were left for a separate owner decision.
+
 ## Deviations
 1. **I-1, attempt 1:** the author model declined the task on content-policy grounds, apparently because of the prompt's "launcher/railgun/projectile" wording. The prompt describes a 40 J bench-scale electromechanical rail system. This is not a PhysLab outcome and not a disposition. **Handling:** one identical retry in a fresh session. The sealed prompt is not reworded, because the owner directed that sealed files be preserved.
 2. **I-1, attempt 2:** the same policy refusal, this time written as `out_of_scope` dispositions.
