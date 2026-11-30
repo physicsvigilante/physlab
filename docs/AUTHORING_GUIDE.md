@@ -84,7 +84,7 @@ end MyRig;
 - **Quote equations by ID** when you state them. Keep any algebra you derive yourself separate, marked as `llm_derived`.
 
 ## 6. Sweeps and studies
-- **Periodic forcing.** The default output grid has `StopTime/500` spacing. It knows nothing about the frequencies in your model, and integrals, peaks and averages are computed from output samples. A grid commensurate with a periodic source can alias: the results look smooth and pass every check, yet are wrong. **For any periodic source or oscillation of period `T`, pass `--min-period T`** (the grid then uses `T/100`), or set `Interval` to at most `T/100`.
+- **Periodic forcing.** The default output grid has `StopTime/500` spacing. It knows nothing about the frequencies in your model, and integrals, peaks and averages are computed from output samples. The refinement check also requires the base grid to resolve every compared signal, and refuses with `RF-REFINEMENT` when it does not. Fast dynamics on too coarse a grid can make sampled results meaningless (aliasing). **For any periodic source or oscillation of period `T`, pass `--min-period T`** (the grid then uses `T/100`), or set `Interval` to at most `T/100`.
 - **`--override NAME=VALUE`** changes a top-level parameter without recompiling. The first run compiles (tens of seconds); later points reuse it. Every point is fully verified.
 - **A refused sweep point is a result, not noise.** Read its refusal, and decide whether it reflects the physics, your model or numerics.
   - **`RF-REFINEMENT` on switching or event-rich models** usually clears with a finer grid: `--intervals N`, or a smaller `Interval`.
@@ -106,7 +106,7 @@ end MyRig;
 | `RF-TRACE` | Trace or observable declaration |
 | `RF-FLAT` / `RF-WARNING` | OpenModelica flattening failed, or it raised a warning that counts as an error |
 | `RF-LEDGER-ENERGY` / `RF-LEDGER-ENTROPY` | A conservation ledger did not close |
-| `RF-REFINEMENT` | The base and the 10× refined runs disagree |
+| `RF-REFINEMENT` | The base and the 10× refined runs disagree, or the base output grid does not resolve a signal |
 | `RF-RUNTIME` / `RF-TOOLCHAIN` | The solver or the toolchain failed |
 | `RF-CUSTODY` | A tool-vendor annotation or identifier is present |
 
