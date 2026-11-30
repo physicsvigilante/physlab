@@ -61,12 +61,13 @@ end MyRig;
 - **Grounding:** every galvanically separate electrical island needs exactly one `Ground`.
 - **Trace:** `assumptions` is required. Always give `source` too: the question you are answering.
   - Add `params={Param(name=..., value=..., unit=..., source=..., kind="stipulated")}` **only for prompt values given in non-SI units** (for example `cm`, `°C` or `mF`). The `unit` is the prompt's unit, and the SI parameter must be the correct conversion.
-  - SI values need no `Param`.
+  - SI values need no `Param`. Omit `params` entirely when you have none: an empty `params={}` is rejected by Modelica.
 - **The `experiment` annotation needs `StopTime`** for `simulate`. A finer `Interval` helps the refinement check on switching models.
 - **Observable units:** `unit=` must be the exact SI unit of the expression (for example `K`, `Pa`, `W`, `J`, `m/s`). It is not checked against the expression, and it sets the numerical tolerance used for that quantity, so a wrong unit both mislabels the result and weakens the checks.
 
 ## 3. Initial conditions and steady state
 - **States** are set with `start=` plus `fixed=true` on the component, for example `HeatCapacitor C(C=C_1, T(start=T_0, fixed=true))`. `fixed=true` always needs an explicit `start=`.
+- **Algebraic loops.** When components form a nonlinear algebraic loop, OpenModelica may warn about its solver (for example `NLSJac0`), which physlab refuses as `RF-WARNING`. Give the loop's unknowns sensible non-zero `start=` guesses (without `fixed=true`).
 - **Initial equations** are allowed only in two forms: `inst.var = <parameter expression>`, or `der(inst.var) = 0` on the registry's init variables. Initialising a variable twice is refused.
 - **For `equilibrium`,** write `der(inst.var) = 0` for the states that must be stationary, rather than `fixed=true`. The solution's uniqueness is not claimed. If you suspect several equilibria, say so.
 - **`equilibrium` is meaningful only when every input is constant in time** (no sine, pulse or step sources). With time-varying inputs it checks stationarity at a single instant and is not a steady state; use `simulate` and analyse the long-time behaviour instead.
