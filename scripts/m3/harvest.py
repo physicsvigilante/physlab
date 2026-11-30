@@ -22,8 +22,10 @@ def run_dirs(author: Path) -> set[Path]:
         for step in (json.loads(answer.read_text(encoding="utf-8-sig")).get("steps") or {}).values():
             for item in step.get("receipt_paths") or []:
                 path = item.get("path") if isinstance(item, dict) else item
-                if path:
-                    found.add(Path(path).parent)
+                if path:  # relative paths resolve against the author directory, then the checkout root
+                    p = Path(path)
+                    p = p if p.is_absolute() else next((b / p for b in (author, author.parents[2]) if (b / p).exists()), p)
+                    found.add(p.parent)
     log = author / "plog.jsonl"
     if log.is_file():
         for line in log.read_text(encoding="utf-8").splitlines():

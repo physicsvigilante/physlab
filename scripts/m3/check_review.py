@@ -11,6 +11,7 @@ checks only the model, effective and math hashes, and that prompt_sha256 is pres
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -19,10 +20,12 @@ SEVERITIES = {"blocking", "major", "minor"}
 
 def problems(review: dict, packet: dict) -> list[str]:
     out = []
+    if review.get("schema") != "physlab-review/1" or review.get("origin") != "llm_review":
+        out.append("schema must be 'physlab-review/1' with origin 'llm_review'")
     got, want = review.get("inputs_sha256") or {}, packet.get("inputs_sha256") or {}
     for key in ("prompt_sha256", "model_sha256", "effective_sha256", "math_sha256"):
-        if got.get(key) != want.get(key):
-            out.append(f"inputs_sha256.{key} does not match the packet")
+        if not want.get(key) or got.get(key) != want.get(key):
+            out.append(f"inputs_sha256.{key} missing or does not match the packet")
     findings = review.get("findings")
     if not isinstance(findings, list):
         out.append("findings must be a list (empty when there are none)")
@@ -35,15 +38,16 @@ def problems(review: dict, packet: dict) -> list[str]:
     if review.get("verdict") not in ("verified", "failed"):
         out.append("verdict must be 'verified' or 'failed'")
     for i, f in enumerate(findings):
-        if not isinstance(f, dict) or f.get("severity") not in SEVERITIES or not f.get("evidence_anchor") \
-                or not f.get("description"):
+        if not isinstance(f, dict) or f.get("severity") not in SEVERITIES or any(
+                not str(f.get(k) or "").strip() or str(f.get(k)).strip().startswith("<") for k in ("evidence_anchor", "description")):
             out.append(f"findings[{i}] needs severity, evidence_anchor and description")
-    reviewer = review.get("reviewer") or {}
+    reviewer = review.get("reviewer") if isinstance(review.get("reviewer"), dict) else {}
     for key in ("handle", "provider_instance_id", "model"):
         if not reviewer.get(key) or str(reviewer.get(key)).startswith("<"):
             out.append(f"reviewer.{key} missing")
-    if not isinstance(review.get("wall_s"), (int, float)):
-        out.append("wall_s must be a number")
+    wall = review.get("wall_s")
+    if isinstance(wall, bool) or not isinstance(wall, (int, float)) or not math.isfinite(wall) or wall < 0:
+        out.append("wall_s must be a finite, non-negative number")
     return out
 
 

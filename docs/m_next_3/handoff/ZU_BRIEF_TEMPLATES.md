@@ -14,11 +14,11 @@ Checkout: C:\z\<ID>, a fresh short-path worktree at commit <SHA> prepared for yo
 default location unusable). cd into it first and work only there. Run `git rev-parse HEAD` there and stop if it is
 not <SHA>.
 
-Read docs/AUTHORING_GUIDE.md first: it is the user guide. You may also read physlab/ (including
-physlab/allowlist.toml and physlab/pack/), benchmarks/ (examples), and run the physlab CLI. Do NOT read docs/ other
-than docs/AUTHORING_GUIDE.md, tests/, packets/, scripts/ (other than running scripts/m3/plog.py), r2/, framework/,
-git history (git log/show/diff), anything under .physlab_tmp/ except your own work directory, or anything outside
-this checkout. Do not use the network.
+You may read ONLY: docs/AUTHORING_GUIDE.md (the user guide; read it first), physlab/ (including
+physlab/allowlist.toml and physlab/pack/), benchmarks/ (examples), and your own work directory. You may run the
+physlab CLI, and run (not read) scripts/m3/plog.py. Read nothing else: no other file in docs/ or at the checkout root
+(README.md, POLICY.md and the like), no tests/, packets/, scripts/, r2/ or framework/, no git history (git log, show
+or diff), nothing else under .physlab_tmp/, and nothing outside this checkout. Do not use the network.
 
 Work directory: .physlab_tmp/m3_author/<ID>/ (put models/, analysis/, runs/ for --work-dir, plog.jsonl and
 answer.json there). Run every physlab call through the logger, giving only physlab's own arguments after `--`:
@@ -32,7 +32,8 @@ with a disposition (guide section 8); never invent missing values. Write answer.
 with investigation_id "<ID>", track "A", and your author block (handle "Zu").
 
 Do not commit, push, or modify anything outside your work directory. Use physlab exactly as shipped: do not modify,
-patch, wrap or monkeypatch physlab or its environment (no sitecustomize, no PYTHONPATH tricks, no drive aliases). If
+patch, wrap or monkeypatch physlab or its environment (no sitecustomize, no PYTHONPATH tricks, no drive aliases,
+no symlinks or junctions). If
 physlab or its toolchain fails in a way you cannot fix in your own model, stop and report it.
 
 Final reply: the model check line; the path of answer.json; then up to 15 lines of practitioner notes: what slowed
@@ -49,11 +50,9 @@ You are Zu, an independent physics investigator. Answer the physics question bel
 model and solver. First line of your final reply: your actual provider instance, model and reasoning setting; if
 they are not codex_codex_personal_cli / gpt-6.2-sol / reasoningEffort=high, stop and say so.
 
-Checkout: your current working directory (a fresh worktree at commit <SHA>); use it only as a place to work. Do NOT
-read anything in it except your own work directory: no physlab/, docs/, benchmarks/, tests/, scripts/, git history,
-or other files, and nothing outside it. Do not use the network.
-
-Checkout: C:\z\<ID>-C, a fresh short-path worktree prepared for you; cd into it first.
+Checkout: C:\z\<ID>-C, a fresh short-path worktree at commit <SHA> prepared for you; cd into it first and use it
+only as a place to work. Read nothing in it except your own work directory: no physlab/, docs/, benchmarks/, tests/,
+scripts/, git history or other files, and nothing outside it. Do not use the network.
 Work directory: .physlab_tmp/m3_author/<ID>-C/ (models and analysis scripts under analysis/, answer.json at top).
 Interpreter: C:\Users\samee\miniconda3\envs\simheat-use\python.exe (numpy, scipy, standard library).
 
@@ -70,9 +69,10 @@ values. Write answer.json:
                       "kind": "post_processed"}}, "model_paths": [], "receipt_paths": [], "analysis_scripts": ["..."],
                       "equations_quoted": []},
            "step_3": ...}}
-Use exactly the slot IDs and units in the question's tables.
+Use exactly the slot IDs and units in the question's tables; values are SI numbers. kind is "post_processed" for a
+value your script computes, or "analytical" for one derived by hand.
 
-Do not commit, push, or modify anything outside your work directory.
+Do not commit, push, or modify anything outside your work directory; no symlinks or junctions.
 
 Final reply: the model check line; the path of answer.json; up to 15 lines of practitioner notes, including how
 you checked your own results and anything you are unsure of.
@@ -82,11 +82,14 @@ you checked your own results and anything you are unsure of.
 ```
 
 ## After each session (Prat)
-0. **Before:** `git worktree add --detach C:\z\<ID> <SHA>`. A short path is needed: T3's default worktree path exceeds the
+0. **Before:** `git worktree add --detach C:\z\<ID> <SHA>` (Track C: `C:\z\<ID>-C`). Dispatch with
+   `isolation: "worktree"`, so the session starts in an escrow-free directory, and point it at the short path. This is
+   the recorded short-path workaround to C-7's isolated checkout. A short path is needed: T3's default worktree path exceeds the
    Windows path limit for physlab's MSL sandbox (pilot P-2 finding).
 1. **Audit:** `t3_thread_read` the child's tool activity, looking for reads of forbidden paths (v1.3 C-7) and any engine
    or environment patching. Record the result in the run log.
-2. **Harvest:** `python scripts/m3/harvest.py C:\z\<ID>\.physlab_tmp\m3_author\<ID> .physlab_tmp/m3_study/<track>/<ID>`.
+2. **Harvest:** `python scripts/m3/harvest.py C:\z\<ID>\.physlab_tmp\m3_author\<ID> .physlab_tmp/m3_study/A/<ID>`
+   (Track C: `C:\z\<ID>-C\.physlab_tmp\m3_author\<ID>-C` to `.physlab_tmp/m3_study/C/<ID>`).
    It skips the toolchain state (`omc_env/`, `cache/`). Then remove the worktree with the junction-safe procedure
    (`framework/T3.md`).
 3. **Grading** happens only in the order set by C-4. Pilots may be graded at once.

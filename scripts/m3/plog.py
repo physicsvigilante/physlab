@@ -23,6 +23,10 @@ def _rules(items) -> list[str]:
     return sorted({str(f.get("rule")) for f in items or [] if isinstance(f, dict) and f.get("rule")})
 
 
+def _messages(items) -> list[str]:  # rule and message, so the log alone supports friction classification
+    return [f"{f.get('rule')}: {str(f.get('message'))[:240]}" for f in items or [] if isinstance(f, dict)][:8]
+
+
 def _parse(stdout: str) -> dict:
     text = stdout.strip()
     for candidate in (text, text.splitlines()[-1] if text else ""):
@@ -40,6 +44,7 @@ def record(args: list[str], proc: subprocess.CompletedProcess, started: str, dur
              "args": args, "exit_code": proc.returncode, "ok": out.get("ok"), "verdict": out.get("verdict"),
              "verdict_physical": out.get("verdict_physical"), "refusal": out.get("refusal"),
              "run_dir": out.get("run_dir"), "finding_rules": _rules(out.get("findings")),
+             "finding_messages": _messages(out.get("findings")),
              "stderr_tail": proc.stderr[-400:] if proc.returncode and proc.stderr else ""}
     receipt = Path(out["run_dir"]) / "receipt.json" if out.get("run_dir") else None
     if receipt and receipt.is_file():
@@ -48,6 +53,7 @@ def record(args: list[str], proc: subprocess.CompletedProcess, started: str, dur
         entry["finding_rules"] = sorted(set(entry["finding_rules"]) | set(_rules(lint.get("findings")))
                                         | set(_rules(lint.get("effective_findings"))))
         entry["messages"] = [m.get("text", "")[:300] for m in data.get("messages", [])][:5]
+        entry["finding_messages"] += _messages([*(lint.get("findings") or []), *(lint.get("effective_findings") or [])])
         entry["receipt_sha256"] = data.get("receipt_sha256")
     return entry
 

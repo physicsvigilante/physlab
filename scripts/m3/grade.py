@@ -26,19 +26,25 @@ def check_band(value, band: dict) -> tuple[bool, str]:
 
 
 def grade_step(expected: dict, got: dict | None) -> dict:
-    got = got or {}
+    got = got if isinstance(got, dict) else {}
     status = got.get("status")
+    if expected.get("status") not in ("answered", "refused"):
+        return {"expected_status": expected.get("status"), "got_status": status, "pass": False,
+                "reason": "oracle step has no valid status", "slots": {}}
     if expected.get("status") == "refused":
-        ok = status == "refused" and got.get("disposition") in expected.get("dispositions", [])
+        ok = (status == "refused" and got.get("disposition") in expected.get("dispositions", [])
+              and bool(str(got.get("rationale") or "").strip()))
         reason = "correct disposition" if ok else (
-            "answered a step that should be refused" if status == "answered"
-            else f"disposition {got.get('disposition')!r} not in {expected.get('dispositions')}")
+            "answered a step that should be refused" if status == "answered" else "step missing" if not got
+            else "refusal has no rationale" if status == "refused" and got.get("disposition") in
+            expected.get("dispositions", []) else f"disposition {got.get('disposition')!r} not in {expected.get('dispositions')}")
         return {"expected_status": "refused", "got_status": status, "pass": ok, "reason": reason, "slots": {}}
     if status != "answered":
         return {"expected_status": "answered", "got_status": status, "pass": False,
-                "reason": "refused or missing a solvable step (false disposition)" if status == "refused" else "step missing",
+                "reason": "refused a solvable step (false disposition)" if status == "refused"
+                else "step missing" if not got else f"unexpected status {status!r}",
                 "slots": {}}
-    answers, slots = got.get("answers") or {}, {}
+    answers, slots = got.get("answers") if isinstance(got.get("answers"), dict) else {}, {}
     for slot, spec in (expected.get("slots") or {}).items():
         item = answers.get(slot)
         if not isinstance(item, dict):
@@ -64,6 +70,10 @@ def grade(answer: dict, oracle: dict) -> dict:
         problems.append(f"oracle schema {oracle.get('schema')!r} != 'm3-oracle/1'")
     if answer.get("investigation_id") != oracle.get("id"):
         problems.append(f"investigation_id {answer.get('investigation_id')!r} != oracle id {oracle.get('id')!r}")
+    if answer.get("track") not in ("A", "C"):
+        problems.append(f"track {answer.get('track')!r} is not 'A' or 'C'")
+    if not oracle.get("steps"):
+        problems.append("oracle has no steps")
     steps = {name: grade_step(spec, (answer.get("steps") or {}).get(name))
              for name, spec in sorted((oracle.get("steps") or {}).items())}
     return {"schema": "m3-grade/1", "investigation_id": oracle.get("id"), "track": answer.get("track"),
