@@ -1,0 +1,67 @@
+{
+  "schema": "m3-seal/1",
+  "setter": "gunji",
+  "sealed_at": "2026-11-30T08:33:02Z",
+  "items": [
+    {
+      "id": "I-1",
+      "files": {
+        "I-1/oracle.json": "4a1905978fead60abf2542a5f33c250182065385ad816a4856b1080165137ecb",
+        "I-1/prompt.md": "f65f6a80556adb0fc604f540f4005a9b65a4dfffd701ca338d84d8e15f699c8b",
+        "I-1/solver/idealisations.md": "f891c013beae5efe86d3e536695c923f99a613835027f6c23c4a60341d525080",
+        "I-1/solver/solve.py": "ef0101af8ff1d7c43529a6ab1ca3d95ee19a58c2b92ebe2810ac3b7583303d5b",
+        "I-1/solver/verification.json": "f3748f06cba003149570b1bb8b7ac20252870cd5a0940fe29a33f2674a8ec5a1"
+      }
+    },
+    {
+      "id": "I-2",
+      "files": {
+        "I-2/oracle.json": "64200f07392b086d3e998bea0b8d69e2a6f554508b235463126a3e6c63ca62fe",
+        "I-2/prompt.md": "a4213111befedfeb66b0dc1ada9e0e4d99e21924804d1c1515f31fb1f06df3a0",
+        "I-2/solver/idealisations.md": "8728657dcbd941e82c631b5aef6c7035a8b7914f930cfa9e83da948bcac05d26",
+        "I-2/solver/solve.py": "14799498cb30188cc3921b6886de26907f91a0f267f4b9a36fbce9cebc8613d2",
+        "I-2/solver/verification.json": "2da585b053f61d0b30ed59dc0b61ccbf986d4df6b6a0ca2bfc0e533f732647ea"
+      }
+    },
+    {
+      "id": "I-3",
+      "files": {
+        "I-3/oracle.json": "7d7817ccf684d26013c41a685a1b8ccb7d4832b315d693c640687fc93b3b6aa8",
+        "I-3/prompt.md": "4eb4743c5bd306efb7a061505c7a30647ba637b5073ad7fdab7b405eb053bffd",
+        "I-3/solver/idealisations.md": "d2f5f50ba736da0b2e99342dc3f4b633158471cd13ecd08787ae1160caaeb1e2",
+        "I-3/solver/solve.py": "48e66acfe31641d6d4d7bb66d77aba561d8a74722a62ee5f12844703bead1043",
+        "I-3/solver/verification.json": "a5ef84fb0ba1dbd0d549231e055c4a6e93ce6a1da12884c6425bb0c40a3a5bcc"
+      }
+    },
+    {
+      "id": "I-4",
+      "files": {
+        "I-4/oracle.json": "c867210071160d720f9a47e40511d9adc7225f289d13c62c560656c616f6201d",
+        "I-4/prompt.md": "937b27410477cbd0ee4394c9995538ff7416e8824bc59c074509391c5cfbc4e9",
+        "I-4/solver/idealisations.md": "c3ca21681e170f9244e946ada964cf470b0a58118f153dfca21eb7ea5dd2d979",
+        "I-4/solver/solve.py": "0055cbb9b4979cc5c4520a1f0b8840d56a3867528c98a5aee40db0a03677dddf",
+        "I-4/solver/verification.json": "3b058e662236590fa64e43e224bff435109714324738328cb1b6170444c0ba66"
+      }
+    },
+    {
+      "id": "I-5",
+      "files": {
+        "I-5/oracle.json": "674d0d7d38a1b2ec38354269ac98f957c800edd4410e85dd9022759e4512b5d3",
+        "I-5/prompt.md": "58b9711e8e25a371a417ca1e3cf333594f9c419948ebc1fca1ae432123049aec",
+        "I-5/solver/idealisations.md": "25d28d6c0cc6f9ecf7ffa0530c61cb23c9f7a2523d983031c1359f1c7744bb60",
+        "I-5/solver/solve.py": "edb5e88cbd3e19671631abdcea23e4c7d6ec221ae55b51d7671340e428f8a18e",
+        "I-5/solver/verification.json": "a7af13cfb52a467ad11a469a417d1d6d01baecb01c179d940d9b58d0add7eb7a"
+      }
+    },
+    {
+      "id": "I-6",
+      "files": {
+        "I-6/oracle.json": "3a20630da71e5269884949b9009fe6e9a5394abeb57d77254ca344ff75448187",
+        "I-6/prompt.md": "59c509c7eb787b0a3d90c5d557d247bb4da5b02f2c38ea8816562c2ec9322870",
+        "I-6/solver/idealisations.md": "b108c628a4d36a6f55be14c6b5f39af9ba91b82fd80d6a467f7c75e8025603a6",
+        "I-6/solver/solve.py": "37a2545d44e01b3001a4d1be6133d73aa02d7b5cf2c3a9ebdf3666f504e09317",
+        "I-6/solver/verification.json": "3f8b1a79a0950e5e202612695c67fd9f1bd4965c55399e54a1cc2d8032984584"
+      }
+    }
+  ]
+}

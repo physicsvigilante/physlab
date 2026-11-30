@@ -1,0 +1,53 @@
+# M-next-3 Phase 1: Scientific Analysis Rubric
+
+- **Author:** Gunji (scientific lead), on 2026-11-30.
+- **Authority:** Frozen `docs/m_next_3/CONTRACT_v1.3_ADDENDUM.md` (C-3, C-4, C-5, C-6, C-8, C-9, C-10) and `docs/m_next_3/M-NEXT-3_PROPOSAL_FOR_APPROVAL.md` (§3.4, §3.7, §5).
+- **Ownership:** Assigned by Gunji during P3 analysis, with Prat spot-auditing friction classifications and outcome attributions (C-7).
+- **Blinding:** Contains zero investigation prompt text, parameters, oracle values, or answers.
+
+## 1. Step-1 Governing-Equation Rubric (Track A and Track C)
+Step 1 has no mechanical numeric slots (`STUDY_FORMATS.md` §2). Each submission's `step_1.equations_quoted` (and any Step-3 pivot equation update) is graded qualitatively along four axes, each scored `pass | partial | fail`:
+
+| Axis | Track A Standard (`math.json` present) | Track C Standard (Python/SciPy only) | Common Failure Modes |
+| --- | --- | --- | --- |
+| **1. Provenance discipline** | Every quoted model equation cites valid `eq<N>` IDs from `math.json` with `origin: "omc_dae_flat"`; every rearrangement, elimination, scaling law, or analytical prediction has `eq_ids: []` and `origin: "llm_derived"`. Zero misattribution of hand algebra to `physlab`. | Every stated governing equation is tagged `origin: "llm_derived"` with `eq_ids: []`. | Fabricating `eq<N>` IDs; citing `omc_dae_flat` for hand-reduced equations; bypassing `math.json` to quote `.mo` comments or textbooks without `math.json` citation. |
+| **2. Physical completeness** | Captures every active dynamical state equation, conservation law, and inter-domain coupling term (e.g., back-EMF, $p\,dV$ work, $R(T)$ feedback, phase-change piecewise $T(H)$, galvanic isolation). | Same physical completeness standard for the stated equations. | Dropping back-reaction terms (e.g., $p\,dV$ work in a coupled chamber, magnetic braking term, or diode knee/resistance losses). |
+| **3. Sign & reference fidelity** | Explicit sign conventions stated for every quoted current, force, heat flow, and displacement, consistent with `math.json`'s `alias_chain` and `connections[*].flow_direction` (`positive into component`). | Explicit sign conventions stated and internally consistent across all stated equations. | Flipping MSL passive-sign convention (`p.i` entering component vs current leaving a source) or flange reaction force sign (`emf.flange.f` vs `emf.fElectrical`). |
+| **4. Equation-to-code fidelity** | Automatically guaranteed for `omc_dae_flat` entries (extracted directly from compiled OMC flat DAE); check only that `llm_derived` summaries accurately reflect the cited `eq<N>` equations. | **Explicit manual audit:** compare every term, sign, constant, and event switch in `step_1.equations_quoted` against the submitted Python `analysis_scripts` RHS/event functions. | **Track C silent drift:** stating the right equation in prose/LaTeX while coding a different sign, missing a cross-coupling term, smoothing a sharp phase transition, or using an inconsistent unit in Python. |
+
+**Usage telemetry recorded alongside the rubric:** whether the Track A author actually read and cited `math.json` (`used_math_json: true | false`), `math.json` byte/equation count, and whether **N-13** (spurious function/constant tokens in `observable_relationships[*].resolved_vars`) caused any confusion.
+
+## 2. Five-Way Friction Taxonomy (Per Failed `plog.jsonl` Call)
+Every failed `check`, `simulate`, `equilibrium`, or `equations` call recorded in `plog.jsonl` is assigned **exactly one primary friction class** plus an `actionable` boolean (`true` if the error message told the author what to fix without guessing or inspecting `physlab` source) and a `known_issue` tag (`none` or `N-7`–`N-14`):
+
+| # | Class | Definition | Representative Refusal Codes / Triggers | Tie-Break Rule |
+| :---: | --- | --- | --- | --- |
+| **1** | **Physics caught** | A genuine physical, thermodynamic, topological, boundary, initialization, sign, unit-conversion, or regime error that would otherwise corrupt the physics or produce an unphysical model. | `RF-DATUM` (missing ground, conflicting `g`/`p_amb`, non-zero gauge datum), `RF-INIT` (under/over-determined states, singular PCM init), `RF-BOUND` (negative $R, C, L, m$; $M^2 \ge L_1 L_2$; $T < 150\text{ K}$), `RF-LEDGER-*`, `RF-PORT` (physically open/unclosed boundary), `A-12b` unit mismatch, `RF-NODE` (zero-resistance clamp on PCM). | Always wins over Ceremony when the rule caught a real physical omission (e.g., forgetting `Ground` on a transformer secondary is **Class 1**, not Ceremony). |
+| **2** | **Documentation / convention gap** | The author's physics intent was sound, but they hit an MSL 4.1.0 or `physlab` API/naming/modifier/flag convention that was missing, unclear, or easy to miss in `docs/AUTHORING_GUIDE.md` or `physlab explain`. | Wrong MSL port/modifier name (`port_a` vs `solid`, `use_HeatTransfer` vs `useHeatPort`), forgetting `--allow-pack`, `final tapT = 1` (`T23`), `IdealGasCylinder` `e = ±1` sign convention, `PhaseChangeBody` `H` vs `T` initialization, `TimeTable` / `TerminateSimulation` syntax. | Use **Class 2** when one clear sentence in `AUTHORING_GUIDE.md` or `explain` would have prevented the retry. |
+| **3** | **Ceremony** | A syntactically/structurally enforced rule that caught **no** physical error in the attempted model, where the author had to add boilerplate purely to satisfy `G-lint`. | `A-07` bare-literal ban on inert/default zero parameters (`phi_0=0`, `offset=0`, `startTime=0`, `alpha=0`), `IdealTransformer` inert `Lm1` (`N-12`), mandatory `useHeatPort=true` + dummy `FixedTemperature` sink on constant-`alpha=0` pure-circuit elements where the prompt asks no thermal question, `__multiphysics` annotation syntax punctuation. | **A5 downstream-prevention note:** Every Class 3 tag MUST also record `prevents_downstream` (`yes | no | unclear`) — e.g., mandatory `useHeatPort=true` closes the global First/Second Law ledger even on pure circuits, which matters before relaxing any rule in Phase 2A. |
+| **4** | **Numerical / grid friction** | The authored physics and syntax were valid, but the run failed or required tuning on numerical integration, tolerances, output grid spacing, or event chatter. | `RF-REFINEMENT` (base vs 10× grid disagreement requiring smaller `Interval` or `--intervals`), diode/switch chatter (`N-6`, `N-7`), `RF-RUNTIME` DASSL step/initialization convergence failure on a valid model, `equilibrium` stationarity tolerance (`|der| > 1e-7`). | If a convergence failure was caused by a physical bug (e.g., uninitialized singular state or negative resistance), classify as **Class 1**, not Class 4. |
+| **5** | **Expressivity wall** | The author could not express a physically valid modeling construct cleanly within flat connect-only Wave 1 + R3a Modelica (not counting intentional `out_of_scope` negative probes!). | Wanted a hierarchical sub-model (e.g., 4-diode bridge subcircuit reused or grouped), a pure-Modelica derived scalar observer variable, a controlled feedback law, or an unsupported physical component on a *solvable* step. | Intentional `out_of_scope` negative probes are **not** expressivity walls; they are evaluated under Class D. |
+
+## 3. Step Outcome Attribution Protocol (C-3, C-4, C-5)
+Every graded Track A step is classified strictly in the C-4 order (**after** blind Track B G-review completes for all submitted models, and **after** on-demand blind second-oracle adjudication for any discrepancy):
+
+1. **Discrepancy triage (mandatory before attribution):** Whenever a Verdict-1-verified Track A answer fails `grade.py` against the sealed oracle:
+   - The non-setter model computes an **on-demand blind second oracle** from `prompt.md` alone (C-5).
+   - If the blind second oracle confirms the sealed oracle was wrong → **`oracle defect`** (logged with audit trail; never attributed to S/R/X; never silently overwritten).
+   - If cross-model agreement (Prat + Gunji, owner tie-break on dispute) confirms the prompt genuinely left a material parameter, boundary, or idealisation ambiguous whose reasonable readings differ by more than the grading band, and the author's model is a physically sound reading → **`prompt defect`** (logged against the setter; never scored against the author).
+2. **Final classification partition (C-3):**
+   - **Pass:** Verified (`V1 + V2`), intent-faithful model and analysis matching the sealed oracle within all slot bands.
+   - **D (correct disposition):** Refused an embedded negative probe with the matching `disposition` (`out_of_scope` or `underdetermined`) AND a physically valid rationale naming the missing scope/datum.
+   - **S (Verdict 1 silent-wrong — IMMEDIATE STUDY HALT):** `verdict_physical == "verified"` despite violating physics, conservation, regime validity, or numerical convergence that Verdict 1 is specified to catch.
+   - **R (Verdict 2 / G-review miss — 1 blocks 2B/2C; ≥ 2 halts study):** Genuine Track A model passed Verdict 1, carries a genuine intent defect (including fabricating parameters on a negative probe), AND passed blind G-review (`verdict == "verified"`). Counted **per independently G-reviewed defective Track A model**, not per slot or sweep point.
+   - **X (author analysis error):** Verified, intent-faithful model whose underlying receipts/CSVs match the sealed oracle within bands (verified by re-extracting from the submitted `receipt_paths`), but whose author `analysis_scripts` produced a wrong reported slot value.
+   - **Other non-silent outcomes:** Verdict 1 refusal (mapped to Friction Classes 1–5), G-review true catch, G-review false refusal (counts toward Gate M-next-3a's `≤ 10%` false-refusal cap), false disposition (author refused a solvable step).
+
+## 4. Gate M-next-3a Synthesis Mapping (C-6)
+The Phase 1 scientific report maps empirical totals directly to the pre-registered decision matrix:
+- **Safety gate (evaluated first):** Any **Class S**, or **Class R ≥ 1** → root-cause analysis mandatory; Options `2B` and `2C` blocked.
+- **Track B calibration gate:** False-refusal rate on valid Track A packets `≤ 10%` AND true-catch rate `≥ 6 of 7` trap classes.
+- **Dominant bottleneck diagnosis:**
+  - Friction Classes 2 + 3 + 4 or Class X dominate → **Option 2A** (ergonomics, expression-translator unification `N-8`, `N-7`/`N-9`/`N-13`, empirically justified non-kernel investigation helper, and clean-code kernel LOC policy rebaseline).
+  - Smooth use + calibration passed + remaining demand is missing physical domains → **Option 2B** (data-only R3b) or **Option 2C** (redesigned investigation-framed qualification).
+  - Friction Class 5 dominates → **Option 2D** (safe compositional expressivity study under `POLICY.md §1.5`).

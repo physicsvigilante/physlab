@@ -1,6 +1,6 @@
 # M-next-3 Phase 1: study file formats
 
-- **Author:** Prat, as engineering lead, on 2026-11-30. **Gunji may challenge or amend any of this.**
+- **Author:** Prat, as engineering lead, on 2026-11-30; amended by Gunji on 2026-11-30 (scientific design refinements to §1–§3 and §5).
 - **Implements:** v1.3 C-2, C-5, C-9 and C-10 (`CONTRACT_v1.3_ADDENDUM.md`).
 - **Consumers:** `scripts/m3/` reads these formats; setters and authors write them.
 
@@ -10,16 +10,17 @@
   prompt.md           author-facing question (Track A); released to the coordinator after the guide/scripts freeze
   prompt_track_c.md   optional, only if the Track C wording must differ (I-2, I-3, I-5); otherwise prompt.md is used
   oracle.json         embargoed until the Track B reviews are complete (C-4, C-5)
-  solver/             independent solver scripts, notes, idealisations.md, limit checks
+  solver/             physlab-independent solver scripts, notes, idealisations.md, limit checks
 ```
+- **Feasibility checks** (optional `physlab` models/runs by a setter) live outside `<ID>/` (e.g., `.physlab_tmp/m3_escrow/<setter>/_feasibility/`) so they are never hashed into `<ID>/` or confused with the independent oracle.
 - **Pilots** are not blind: they live in `.physlab_tmp/m3_pilots/<P-n>/`, with the same files.
 - **Sealing:** each setter commits `docs/m_next_3/seal/<setter>.json` (the format is in §5) **before authoring.** Only hashes are committed.
 
 ## 2. Prompt format (`prompt.md`)
 - Plain physics, in this order:
-  1. a **setup** paragraph that states every quantity and idealisation the answer depends on (C-5 determinacy), in physical terms with SI units;
+  1. a **setup** paragraph that states every quantity and idealisation the answer depends on (C-5 determinacy), in physical terms using SI or standard allowlisted non-SI units (e.g. `°C`, `mF`, `mH`, `kPa`, `g`, `L`, `cm²`) where physically natural (supporting unit-conversion tracing and C-10 Trap 3);
   2. then **Step 1, Step 2 and Step 3,** as in proposal §3.2.
-- **Use no Modelica class names, component names, observable names or stop times.** An embedded negative probe is worded like any other step and is **not** marked.
+- **Use no Modelica class names, component names, observable names or stop times.** An embedded negative probe is worded like any other step, includes a matching output-slot table, and is **not** marked.
 - **End each step with an output-slot table.** The grader keys on the slot IDs:
 
   | slot | quantity | unit |
@@ -28,7 +29,7 @@
 
 - **Slot rules:**
   - IDs are `s<step>.<name>`, using `[a-z0-9_]`.
-  - Units are SI strings, written exactly as the author must report them.
+  - Units are exact SI strings matching `physlab/allowlist.toml` (with `"1"` for dimensionless quantities), written exactly as the author must report them.
   - Step 1 has no numeric slots. Its governing equations are judged by the analyst, not by the grader.
 
 ## 3. Oracle format (`oracle.json`, schema `m3-oracle/1`)
@@ -37,15 +38,15 @@
  "steps": {
   "step_2": {"status": "answered", "slots": {
      "s2.p_avg":  {"unit": "W", "band": {"type": "abs_rel", "value": 0.0, "a": 0.0, "r": 1e-3}},
-     "s2.r_best": {"unit": "Ohm", "band": {"type": "interval", "lo": 0.0, "hi": 0.0}}}},
-  "step_3": {"status": "refused", "dispositions": ["out_of_scope"]}},
+     "s2.r_best": {"unit": "Ohm", "band": {"type": "interval", "lo": 0.0, "hi": 0.0, "nominal": 0.0}}}},
+  "step_3": {"status": "refused", "dispositions": ["out_of_scope"], "rationale_basis": "…"}},
  "idealisations": ["…"], "limit_checks": ["…"], "method": "…"}
 ```
 - **Band types** (C-5 principles):
   - `abs_rel` passes when `|x − value| ≤ a + r·|value|`.
-  - `interval` passes when `lo ≤ x ≤ hi`.
+  - `interval` passes when `lo ≤ x ≤ hi`. An optional `nominal` records the setter's point estimate inside `[lo, hi]` for C-5 second-oracle comparison (`1/5` of the band); `grade.py` checks only `[lo, hi]`.
 - **Optima** use two slots: the objective value (`abs_rel`) and the argmax (`interval`).
-- **Steps:** a step with `"status": "refused"` expects a refusal whose `disposition` is in `dispositions`. Step 1 may be omitted.
+- **Steps:** a step with `"status": "refused"` expects a refusal whose `disposition` is in `dispositions` (optional `rationale_basis` documents the required physical/scope basis for the analyst's Class D audit). Step 1 may be omitted.
 
 ## 4. Author answer (`answer.json`, schema `m3-answer/1`; C-9)
 ```json
@@ -82,7 +83,7 @@
 ```
 - **Paths** are relative to `.physlab_tmp/m3_escrow/<setter>/`.
 - **Every file under the item directory is listed.**
-- **Re-sealing** after an up-front reconciliation appends a new manifest entry with a `reason`; earlier entries are kept.
+- **Re-sealing** after an up-front reconciliation appends a `{sealed_at, reason, items}` entry to an optional `"revisions"` list while preserving the initial `"items"` block intact.
 
 ## 6. Tooling (`scripts/m3/`)
 - **`plog.py <log.jsonl> -- <physlab args…>`:** runs `python -m physlab.cli <args>` and appends one JSON line per call. Each line records the time, arguments, duration, exit code, `verdict`, `refusal`, the refusal codes from the findings, and `run_dir`. **Authors run every physlab call through it.**
