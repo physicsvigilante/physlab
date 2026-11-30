@@ -1,7 +1,7 @@
 # N-16 engine fix: proposal for owner approval (Prat, with Gunji's design input)
 
 - **Status:** prototype only, in the isolated worktree `C:\Users\samee\pw`. **`physlab/` in the main checkout is unchanged at `9e07d06`.**
-- **Diff:** `witnesses/n16_v2.diff`: `receipt.py` and `ledger.py`, **+16 LOC net**, taking the kernel from 3,224 to 3,240 against a ceiling of 3,225. No registry, lint or authoring-rule change.
+- **Diff:** `witnesses/n16_v3.diff` (v2 plus Gunji's review changes; v2 is kept for the record): `receipt.py` and `ledger.py`, **+16 LOC net**, taking the kernel from 3,224 to 3,240 against a ceiling of 3,225. No registry, lint or authoring-rule change.
 
 ## 1. Defect
 - **What fails:** output-grid aliasing is a silent wrong acceptance (audit F-04, N-16).
@@ -68,3 +68,27 @@
 - a one-off kernel allowance to 3,240 LOC (the LOC policy is otherwise still deferred to Gate M-next-3a).
 
 The sealed oracles are unaffected, because they are independent of physlab. The pilots would run on the new engine.
+
+## 6. Gunji's code review: APPROVE with changes (`121080d`). All four changes are applied in v3.
+1. **Required:** the per-signal `ok` flag now includes the resolution check.
+2. **Required:** in `_at`, a repeated time inside a quadratic stencil falls back to **linear** interpolation, not to a held sample.
+3. **Optional, applied:** the unused `step` is removed.
+4. **Optional, applied:** equilibrium (zero duration) keeps one base interval (`count + bool(duration)`).
+
+**Gunji also confirmed independently:**
+- the witnesses and controls, live in the worktree;
+- `lcm(N+1, 10N) ≥ N(N+1)`;
+- the tolerance separates the cases cleanly: the 25 Hz control sits at 0.61 % of range, aliasing at 50–100 %;
+- **v2 also catches the audit's N-7 refined-only 500 J pulse witness.**
+
+**Regression test:** proposed as `tests/test_n16_resolution.py` (copy: `witnesses/test_n16_resolution.py.proposed`), 6 tests, all passing on v3:
+- `_at` linear fallback and quadratic exactness;
+- a resolved sine passes and a stroboscopic base is refused, with the signal flag false;
+- the three native witnesses are refused, and both controls verify with exact heat.
+
+**v3 re-checks (worktree):**
+- `test_n16_resolution`, 6;
+- `test_r3a_electrical`, `tests.r3a_oracles` and `test_m2_closeout`, 21, OK;
+- E1 equilibrium accepted.
+
+**Kernel:** 3,240 LOC.
