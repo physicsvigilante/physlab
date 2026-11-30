@@ -1,0 +1,110 @@
+true
+true
+true
+true
+true
+
+""
+true
+""
+"C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w"
+record SimulationResult
+    resultFile = "C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/P_dassl_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 2.0, numberOfIntervals = 200, tolerance = 1e-8, method = 'dassl', fileNamePrefix = 'P_dassl', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.0036117,
+    timeBackend = 0.007089,
+    timeSimCode = 0.0015229,
+    timeTemplates = 0.0200538,
+    timeCompile = 1.7749829,
+    timeSimulation = 0.0861354,
+    timeTotal = 1.8943505
+end SimulationResult;
+""
+record SimulationResult
+    resultFile = "C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/P_ida_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 2.0, numberOfIntervals = 200, tolerance = 1e-8, method = 'ida', fileNamePrefix = 'P_ida', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.0037683,
+    timeBackend = 0.0067329,
+    timeSimCode = 0.0014576,
+    timeTemplates = 0.0217499,
+    timeCompile = 1.7009405,
+    timeSimulation = 0.0861718,
+    timeTotal = 1.8218488
+end SimulationResult;
+""
+record SimulationResult
+    resultFile = "C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/P_cvode_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 2.0, numberOfIntervals = 200, tolerance = 1e-8, method = 'cvode', fileNamePrefix = 'P_cvode', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.0045345,
+    timeBackend = 0.0101599,
+    timeSimCode = 0.0021013,
+    timeTemplates = 0.024398,
+    timeCompile = 1.6270803,
+    timeSimulation = 0.0884368,
+    timeTotal = 1.7579981
+end SimulationResult;
+""
+record SimulationResult
+    resultFile = "C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/P_gbode_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 2.0, numberOfIntervals = 200, tolerance = 1e-8, method = 'gbode', fileNamePrefix = 'P_gbode', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_STDOUT        | warning | Numerical Jacobians without coloring are currently not supported by GBODE. Colored numerical Jacobian will be used.
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.0054592,
+    timeBackend = 0.0110472,
+    timeSimCode = 0.002275,
+    timeTemplates = 0.0269894,
+    timeCompile = 1.6994755,
+    timeSimulation = 0.0879696,
+    timeTotal = 1.8344767
+end SimulationResult;
+""
+""
+record SimulationResult
+    resultFile = "C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/Probe_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 0.0, numberOfIntervals = 500, tolerance = 1e-6, method = 'dassl', fileNamePrefix = 'Probe', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_STDOUT        | info    | Linearization will be performed at point of time: 0.000000
+LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+LOG_STDOUT        | info    | Linear model is created at C:\\Users\\samee\\Documents\\physlab\\.physlab_tmp\\p2_prat\\w/linearized_model.mo
+LOG_STDOUT        | info    | The output format can be changed with the command line option --linearizationDumpLanguage.
+LOG_STDOUT        | info    | The options are: --linearizationDumpLanguage=none, modelica, matlab, julia, python.
+LOG_STDOUT        | info    | In OMEdit Simulation Setup->Linearize->Target language for linearized model.
+",
+    timeFrontend = 0.0049563,
+    timeBackend = 0.0095206,
+    timeSimCode = 0.0020299,
+    timeTemplates = 0.0226234,
+    timeCompile = 1.6956436,
+    timeSimulation = 0.0836509,
+    timeTotal = 1.8194201
+end SimulationResult;
+""
+record SimulationResult
+    resultFile = "C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/Under_res.mat",
+    simulationOptions = "startTime = 0.0, stopTime = 1.0, numberOfIntervals = 500, tolerance = 1e-6, method = 'dassl', fileNamePrefix = 'Under', options = '', outputFormat = 'mat', variableFilter = '.*', cflags = '', simflags = ''",
+    messages = "LOG_SUCCESS       | info    | The initialization finished successfully without homotopy method.
+LOG_SUCCESS       | info    | The simulation finished successfully.
+",
+    timeFrontend = 0.0028797,
+    timeBackend = 0.0289344,
+    timeSimCode = 5.237e-4,
+    timeTemplates = 0.0273562,
+    timeCompile = 1.7537665,
+    timeSimulation = 0.0957603,
+    timeTotal = 1.9104919
+end SimulationResult;
+"Warning: The initial conditions are not fully specified. For more information set -d=initialization. In OMEdit Tools->Options->Simulation->Show additional information from the initialization process, in OMNotebook call setCommandLineOptions(\"-d=initialization\").
+"
+
+linearized file: [WindowsPath('C:/Users/samee/Documents/physlab/.physlab_tmp/p2_prat/w/linearized_model.mo')]
