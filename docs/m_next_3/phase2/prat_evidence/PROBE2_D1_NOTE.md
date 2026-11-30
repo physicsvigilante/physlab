@@ -22,3 +22,8 @@
   - **datum and self-short message translation** (OMC catches these, but the message is useless).
 - That supports part of Zu's D1 position.
 - This is a 7-case probe, not the full Stage 0 sweep over the R1, R2 and R3a witnesses and the mutants.
+
+## Correction (2026-11-30, after Pro's round-1 assessment, issue #2; confirmed natively by Prat and Zu)
+- **Negative resistance:** "Missed" is wrong. MSL 4.1.0 `Resistor` documents that R "is allowed to be positive, zero, or negative", and its only assertion is on the temperature factor. Native acceptance is correct library behaviour. Passivity (R > 0) is an **apparatus assumption**, checked only when the question stipulates a passive element.
+- **Open capacitor terminal:** "Misdiagnosed" is wrong. With one terminal open the branch current is 0, so the capacitor voltage is constant but unspecified, and the initialization warning is correct. The control run with `c(v(start=0, fixed=true))` simulates with no warning, with the open terminal at 10 V and zero current.
+- **Missing ground and self-short:** native OMC refuses both. Only the message needs translating.
