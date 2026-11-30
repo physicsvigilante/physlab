@@ -195,3 +195,67 @@ Reading the entire 3,224-LOC kernel alongside these 12 findings reveals a clear 
    - Add pre-tags `N-15` (`F-01` array `self.parent`), `N-16` (`F-04` auto `min_period` / bidirectional refinement), `N-17` (`F-05` equilibrium time-varying check), `N-18` (`F-07` observable unit validation/floor), `N-19` (`F-08` array remap in `equations.py`), alongside existing `N-7` (`F-06`)–`N-14`.
 5. **Phase 2A candidate roadmap (decided at Gate M-next-3a on Phase 1 evidence):**
    - Fund the ~55 LOC of genuine safety closures (`F-04`, `F-05`, `F-07`, `F-09`–`F-11`, `N-7`) by deleting duplicate Layer-A machinery (unified expression/bound translation `N-8` + `F-03`, canonical indexed connection sets `F-01`, OMC-authoritative init `B-07`, dropping silent `ConstantForce` remap `F-08` and redundant `source=` `F-02`), aiming for a **smaller and stronger** kernel.
+
+---
+
+## 5. Debate with Prat on F-04 (owner challenge)
+
+- **Date:** 2026-11-30 (post-`db3e5a0`).
+- **Verification run:** Reproduced `.physlab_tmp/m3_audit_work/prat/AliasRCPeak.mo` live on frozen `9e07d06` and tested Prat's `(10*N + 1)` + two-way check offline against `AliasRCPeak` and all 8 transient R3a benchmarks (`E0a`–`E5`, `E5b`) in `.physlab_tmp/m3_audit_work/gunji/debate_f04/prat_proposal_probe.json` (zero edits to `physlab/**`).
+
+### 5.1 Retraction of the `AliasRC2500` storage-protection claim
+
+Both the owner and Prat are right on the physics, and I **retract my §2 claim that storage protects against aliasing**.
+
+- Live reproduction of `AliasRCPeak.mo` on `9e07d06` confirmed Prat's result verbatim: **`verdict="accepted"`, `refusal=None`, `refinement_ok=True`, `E_heat = 1.705e-13 J` vs exact `0.25 J`**, `v_c = 0.7071066 V`.
+- Why my `AliasRC2500` control failed to warn me: it started from $v_C(0) = 0$ (not periodic steady state), so its transient + non-stationary sample phase exposed a ledger residual. In `AliasRCPeak` ($\omega RC = 1$, $v_C(t) = \frac{1}{\sqrt{2}}\cos(\omega t)$), every grid sample lands where $\dot{E}_C = 0$ ($i(t_k) = 0$, $v_C(u_m) = \frac{(-1)^m}{\sqrt{2}}$), making $\Delta E_C \equiv 0$ and $P(t_k) \equiv 0$. G-ledger is satisfied identically on both grids, while one-way refinement only samples `refined` at even indices $m = 10k$ where $v_C = +\frac{1}{\sqrt{2}}$ (even though odd refined samples jump to $-\frac{1}{\sqrt{2}}$, giving a `100%` two-way deviation!). And at $f = 5000\text{ Hz}$, `10*N` collapses *all* refined samples to $+\frac{1}{\sqrt{2}}$ too — proving that **both** incommensurability (`10*N + 1`) and a two-way check are necessary.
+
+### 5.2 Critique of Prat's proposal (the 5 questions)
+
+#### Q1. Tolerance (`1%` of range) and range vs local scale — plus one hidden `10*N + 1` bug
+
+1. **Exact resolution math (minor correction to Prat's $n \ge 11$):**
+   For a sinusoid $A\sin(\omega t)$ with peak-to-peak **range** $R = 2A$, the midpoint linear-interpolation error on $n$ base samples/period is $A(1 - \cos(\pi/n)) \approx \frac{\pi^2}{4 n^2} R$. Setting this $\le 0.01\,R$ requires **$n \ge 15.7$ ($\ge 16$) base samples/period** (not 11; $n \approx 11$ corresponds to `1%` of *amplitude* $A$, i.e. **`2%` of range**). For a smooth exponential $e^{-t/\tau}$, $\frac{1}{8}(h/\tau)^2 \le 0.01$ requires $\tau \ge 3.5\,\Delta t_{\text{base}}$ ($T/\tau \le 140$ at default $N = 500$).
+   - Across all 8 transient R3a benchmarks (`E0a`–`E5`, `E5b`), measured worst-case two-way error is **`0.007%`–`0.077%` of range** (`E2_SwitchedCapShare` worst at `7.68e-4`), over **13× below `1%`**.
+   - **Tolerance choice:** Use `floor + tol_2way * range` (keeping the `[floors]` absolute floor so constant/near-zero signals cannot trip on solver noise). `1%` of range (`0.01`) is well-positioned; relax to `2%` (`0.02`) only if the 95-model R2 replay shows a legitimately resolved stiff model sitting in `[1%, 2%]` (genuine aliasing gives $O(10\%\text{–}100\%)$ disagreement, so either `1%` or `2%` catches it with huge margin).
+2. **Global range vs local scale:**
+   - **Use global signal range `max(range_x, range_y)` (plus unit floor), NOT pointwise local scale `|y(t)|`.** Pointwise scale blows up near zero crossings and fails catastrophically on offset signals like temperature ($300 \pm 0.1\text{ K}$, where $|T| = 300\text{ K}$ would be $3000\times$ too loose and hide $100\%$ aliasing).
+   - Disclosed limitation of global range: a large DC transient (e.g., $0 \to 10\text{ V}$) can mask an unresolved high-frequency ripple of amplitude $< 0.5\%$ of the DC step ($< 0.05\text{ V}$) on that state. (Per-span range helps after an event separates transient from steady state, though not inside one smooth span.)
+3. **CRITICAL CATCH — `10*N + 1` silently breaks the EXISTING `5e-5` one-way check under linear interpolation!**
+   - Under `10*N`, every base sample $t_i$ coincided with $u_{10i}$ (`u[j] == t[i]` in `ledger.py:469`), so the one-way `5e-5` check had **zero** linear-interpolation error from `refined`.
+   - Under `10*N + 1`, **no interior base point lands on a refined point**. Linear interpolation of `refined` ($\Delta u \approx \Delta t / 10$) injects error $\frac{1}{8}|y''|(\Delta u)^2 \approx \frac{1}{100} \cdot e_{\text{2way}}$. Forcing that $\le 5\times 10^{-5}\,R$ **secretly tightens the base grid requirement to $e_{\text{2way}} \le 0.5\%\,R$ ($n \ge 22.2$ samples/period, $\tau \ge 5\,\Delta t_{\text{base}}$)** — *twice as tight as Prat's `1%` two-way check*!
+   - Indeed, in my R3a `10*N + 1` test, `E0b_RLDecay` jumped to **66.1% of its `5e-5` one-way limit** (`3.37e-5`) purely from linear interpolation off-grid, and any valid 25 Hz sine wave on `[0, 1]` ($n = 20$ samples/cycle) will pass the `1%` two-way check (`0.62%`) yet **falsely fail the `5e-5` one-way check** (`6.2e-5 > 5e-5`)!
+   - **Small fix (~4 LOC inside `ledger.py`):** In the **one-way (`5e-5`)** refined-at-base lookup only, use **3-point quadratic (or 4-point cubic) Lagrange interpolation** within the same smooth span `[left, right)` (falling back to linear when span length $< 3$). Even quadratic cuts refined interpolation error at $n = 16$ from $9.6\times 10^{-5}$ to $\sim 4\times 10^{-6} \ll 5\times 10^{-5}$, cleanly decoupling solver convergence (`5e-5`) from base resolution adequacy (`1%`).
+
+#### Q2. Spans around events and chattering (N-6 and N-7)
+
+1. **Strict per-span overlap:** Mirror `ledger.py:466` symmetrically — evaluate `base` at `u[j]` only for `left < j < right - 1` satisfying `t[lo] <= u[j] <= t[hi - 1]`. Never extrapolate across a shifted event boundary.
+2. **Duplicate-timestamp guard:** Because N-6 can leave merged duplicate times inside `[lo, hi)`, guard `dt = t[i] - t[i - 1]` against `dt <= 0` (returning `x[i]`) so `bisect_left` can never divide by zero.
+3. **N-6 chatter tails and bonus N-7 catch:** Do **not** blindly exempt N-6 merged chatter intervals `[first_i, last_i]` unless empirically forced to! Test `test_n6_e4_in_bound_goff_verifies` first with **no** chatter-tail exclusion: real diode chatter hovers near `V_knee` with tiny voltage/current excursion (`<< 1%` of range). If E4 at `G_off = 5e-6` passes cleanly without exclusion, then the two-way check **automatically closes the audit's N-7 refined-only 500 J pulse witness as a free side benefit**! Only if a legitimate chatter witness trips `1%` inside a merged episode should refined points in `[x[first_i], x[last_i]]` be exempted (and even then, only for multi-event merged episodes, never single events).
+
+#### Q3. Undersampling modes this still misses
+
+Four narrow modes remain mathematically possible (the first is the most practically relevant for M-next-3):
+1. **Unchecked algebraic signals in `refined/*_res.csv`:** `receipt.py:150-152, 419-424` passes only **`rSta` states + declared `observable:<name>`** into `evaluate_refinement`. If a model has zero states (or slow thermal inertia) and declares only a slow/cumulative observable — e.g. `AliasAudit` at `f = 500 Hz, phase = pi/4` with *only* `E_heat = integral(res.LossPower)` (where $\sin^2(\pi/4) = 0.5$ matches the true average, so `E_heat_base` and `E_heat_ref` agree to `0.016%`!) — or if an author reads an undeclared algebraic column (`res.LossPower`, `src.i`) directly from `refined/*_res.csv` when `f = 2500.5 Hz` aliases `10*N + 1`, `evaluate_refinement` never inspects that column. (Worth checking in Phase 2 whether connector flow / `LossPower` columns should also enter the two-way check.)
+2. **Exact simultaneous stroboscopy at $f T \in \frac{1}{2} N(10N+1)\mathbb{Z}$:** Since $\gcd(N, 10N+1) = 1$, for $N = 500$ this requires $f T = 1{,}250{,}250 \cdot k$ (e.g., $1.25\text{ MHz}$ on $1\text{ s}$, or $1250.25\text{ Hz}$ on $1000\text{ s}$). Measure-zero in practice compared to `10*N`.
+3. **DC-step / transient masking of small HF ripple ($< 0.5\%$ of global range):** As noted in Q1; caught by G-ledger if the ripple carries non-negligible dissipation, or by two-way if the AC quantity is declared as an observable.
+4. **Event-free smooth features narrower than $\Delta u = T / (10N+1)$:** Invisible to any uniform grid comparison (admitted MSL `Pulse`/`Step` sources emit OMC time events, so this requires an extreme high-Q smooth resonance).
+
+#### Q4. Is per-span $\int x^2 dt$ cheaper or more principled?
+
+**No — per-span $\int x^2 dt$ is strictly weaker and fails a trivial counterexample.**
+- Consider `AliasRCPeak` shifted to sample at $v_C(t_k) \equiv v_{C,\text{rms}} = \frac{1}{2}$ ($\theta = \pi/4$), or `AliasAudit` at `f = 500 Hz, phase = pi/4` ($v(t_k) \equiv 1/\sqrt{2}$): on `base`, $\int_0^1 v_{\text{base}}^2 dt = 0.500000$, which equals $\int_0^1 v_{\text{ref}}^2 dt = 0.500000$ **identically**! An $L_2$-norm comparison cannot tell a constant signal sitting at its RMS value from a completely aliased oscillation, whereas Prat's pointwise two-way $L_\infty$ check catches it by **100% of range**.
+- Registry-driven auto-`min_period` is complementary for *forced* periodic sources (good Phase 2A convenience), but misses **natural/autonomous oscillations** (high-frequency LC ringdown, stiff oscillators). Prat's `(10*N + 1) + two-way` is the right generic, domain-independent numerical safeguard.
+
+#### Q5. Pre-Phase-1 response: agree on the narrow engine micro-patch?
+
+**Yes — I change my recommendation from docs-only to endorsing Prat's narrowly scoped F-04 engine micro-patch before Phase 1, subject to owner approval and prototype requalification.**
+
+- **Why:** With storage-containing aliasing (`AliasRCPeak`) proven live, `--min-period` is an opt-in user hint rather than a Verdict-1 safeguard, and under v1.3 C-4 any Class S acceptance halts Phase 1. Crucially, fixing F-04 via `(10*N + 1) + two-way` + higher-order one-way interpolation (~12–15 LOC in `receipt.py` and `ledger.py`, zero changes to `allowlist.toml` or Layer-A authoring restrictions) **preserves the Phase 1 frozen-engine measurement of authorability, friction, and expressivity**, while closing a real numerical soundness hole the owner wants closed.
+- **Keep scope tight:** Do **not** bundle any Layer-A simplification or authoring-rule changes into this pre-Phase-1 patch. Leave `F-05` (`equilibrium` time-varying source) mitigated by the guide + Track B review unless the owner explicitly wants it bundled too (unlike F-04, F-05 cannot happen accidentally on a normal transient model).
+- **Required prototype requalification before owner approval:**
+  1. **116/116 unit tests** pass (specifically checking `test_n6_e4_in_bound_goff_verifies` with no chatter-tail exclusion first).
+  2. **100/100 R2 archive replay** matches (`95/95` verified models remain `verified`), reporting the empirical max two-way error across all 95 models to confirm `1%` vs `2%` headroom.
+  3. **Aliasing witnesses:** `AliasAudit2500`, `AliasAudit500PW`, `AliasAudit` at `f = 5000 Hz`, `AliasRCPeak` (at `2500 Hz` and `5000 Hz`), and `AliasRCStrobe` all refuse with `RF-REFINEMENT` at default grid and pass with exact `E_heat` under `--min-period`.
+  4. **Resolution-margin control:** a valid `25 Hz` sine over `1 s` ($n = 20$ base samples/cycle) passes **both** the `1%` two-way check and the `5e-5` one-way check (verifying that `10*N + 1` with quadratic/cubic one-way interpolation does not falsely refuse well-resolved signals in $n \in [16, 22]$).
+  5. Record the new frozen engine SHA and kernel LOC delta in an additive note once owner-approved.
