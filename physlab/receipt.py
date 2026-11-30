@@ -384,18 +384,17 @@ def run_verified_simulation(mo_path, *, profile="teach", stop_time=None, interva
         if requested_spacing > 0:
             granularity.append(requested_spacing)
         count = max(intervals or 1, math.ceil(duration / min(granularity))) if duration else 1
-        step = duration / count
         receipt["run"] = {"solver": "dassl", "mode": mode, "start": start, "stop": stop}
         if mode == "simulate" and stop_time is not None and stop_time != annotated:
             receipt["run"]["horizon_override"] = {"annotation": annotated, "requested": stop_time}
         if mode == "equilibrium":
             receipt["run"]["uniqueness_claimed"] = False
         frames, ledgers, echo = [], {}, None
-        for label, ratio in (("base", 1), ("refined", 10)):
+        for label, ratio, n in (("base", 1, count + bool(duration)), ("refined", 10, 10 * count)):  # N-16: incommensurate grids
             code = "RF-RUNTIME"
             cols, init, echoed, units, run = _native_run(
                 env, registry, [*extras, simulation_file], parsed.name, folder / label,
-                start, stop, count * ratio, rtol / ratio, step / ratio, route["runtime"], receipt["messages"])
+                start, stop, n, rtol / ratio, (stop - start) / n, route["runtime"], receipt["messages"])
             receipt["run"][label] = run
             receipt["run"]["termination"] = run["termination"]
             echo = echo or init

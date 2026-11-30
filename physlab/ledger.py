@@ -14,6 +14,7 @@ HEAT = "thermal"  # energy family that receives dissipation
 INERT_ROLES = {"environment", "signal", "observer", "data"}
 LEDGER_RTOL = 2e-5
 REFINEMENT_RTOL = 0.25 * 2e-4
+RESOLUTION_RTOL = 2e-2  # N-16: the base grid must linearly resolve the refined trajectory (detects undersampling, not accuracy)
 Series = list[float]
 _PATH = re.compile(r"(?:\$\.)?[A-Za-z_]\w*(?:\[\d+\]|\.[A-Za-z_]\w*)*")
 eval_expression = eval_expr
@@ -428,6 +429,19 @@ def evaluate_observables(parsed, registry, columns, init_values=None, *, events=
     return result
 
 
+def _at(ts, ys, x, lo, hi, order=1):
+    """Lagrange interpolation of ys(ts) at x from `order` + 1 points inside [lo, hi) (N-16)."""
+    j = bisect_left(ts, x, lo, hi)
+    if j < hi and ts[j] == x:
+        return ys[j]
+    k = min(max(j - order // 2 - 1, lo), hi - order - 1) if hi - lo > order else j - 1
+    pts = range(k, k + order + 1) if hi - lo > order else (j - 1, j)
+    try:
+        return sum(ys[a] * math.prod((x - ts[b]) / (ts[a] - ts[b]) for b in pts if b != a) for a in pts)
+    except ZeroDivisionError:  # repeated sample times inside a span: linear between neighbours
+        return ys[j - 1] + (ys[j] - ys[j - 1]) * (x - ts[j - 1]) / (ts[j] - ts[j - 1]) if j > lo and ts[j] > ts[j - 1] else ys[j]
+
+
 def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_events=None, rtol=1e-8, floors=None):
     floors = floors or FLOORS
     t, u = base["time"], refined["time"]
@@ -460,17 +474,20 @@ def evaluate_refinement(base, refined, units=None, *, base_events=None, refined_
         scale = max(max(x) - min(x), max(y) - min(y))
         floor = max(floors.get(unit, floors["1"]), 10 * rtol * max(map(abs, y)) if rtol > 1e-8 else 0)
         error = 0.0
+        coarse = 0.0
         for (lo, hi), (left, right) in spans:
             error = max(error, abs(x[lo] - y[left]), abs(x[hi - 1] - y[right - 1]))
-            for i in range(lo + 1, hi - 1):
-                if not u[left] <= t[i] <= u[right - 1]:
-                    continue
-                j = bisect_left(u, t[i], left, right)
-                value = y[j] if u[j] == t[i] else y[j - 1] + (y[j] - y[j - 1]) * (t[i] - u[j - 1]) / (u[j] - u[j - 1])
-                error = max(error, abs(x[i] - value))
-        limit = floor + REFINEMENT_RTOL * scale
-        results[name] = dict(max_abs_dev=error, rel_dev=error / max(scale, floor), limit=limit, ok=error <= limit)
-        ok &= error <= limit
+            for i in range(lo + 1, hi - 1):  # refined (quadratic) at base times: convergence of the solution
+                if u[left] <= t[i] <= u[right - 1]:
+                    error = max(error, abs(x[i] - _at(u, y, t[i], left, right, order=2)))
+            for j in range(left + 1, right - 1):  # base (linear) at refined times: does the grid resolve it (N-16)
+                if t[lo] <= u[j] <= t[hi - 1]:
+                    coarse = max(coarse, abs(y[j] - _at(t, x, u[j], lo, hi)))
+        limit, coarse_limit = floor + REFINEMENT_RTOL * scale, floor + RESOLUTION_RTOL * scale
+        sig_ok = error <= limit and coarse <= coarse_limit
+        results[name] = dict(max_abs_dev=error, rel_dev=error / max(scale, floor), limit=limit, ok=sig_ok,
+                             resolution_dev=coarse, resolution_limit=coarse_limit)
+        ok &= sig_ok
     return dict(ratio=10, max_rel_dev=max((x["rel_dev"] for x in results.values()), default=0),
                 event_time_dev=max(timing, default=0), excluded_points=sorted(excluded), signals=results,
                 ok=bool(ok), verdict="pass" if ok else "fail", refusal=None if ok else "RF-REFINEMENT")
