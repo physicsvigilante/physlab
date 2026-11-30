@@ -1,0 +1,7 @@
+test_r1b2_ideal_gas EXIT 0
+test_m2_foundations EXIT 1
+test_r3a_electrical EXIT 1
+test_r3a_oracles EXIT 1
+replay EXIT 0
+diff EXIT 0
+DONE
