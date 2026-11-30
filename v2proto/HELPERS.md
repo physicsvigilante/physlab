@@ -6,13 +6,13 @@ Each helper takes a run and returns a float, so you can pass it to `ev.claim` th
 
 | Helper | Meaning |
 | --- | --- |
-| `window(run, values, t0, t1)` | Samples on [t0, t1], with the ends interpolated in. `values` is a column name or an array aligned with `run.t`. |
+| `window(run, values, t0, t1)` | Samples on [t0, t1]. The ends take the **one-sided** value that belongs to the window (right-sided at t0, left-sided at t1), so a window ending at a recorded jump does not smear it. Interior event rows (before and after) are kept. `values` is a column name or an array aligned with `run.t`. |
 | `mean(run, values, t0, t1)` | (1/(t1−t0)) ∫ values dt |
 | `rms(run, values, t0, t1)` | Root mean square over the window |
 | `peak(run, values, t0, t1, kind="max"\|"min")` | Interior extremum, refined by a parabola through the best sample and its neighbours. Raises if the extremum is at the window edge. It does **not** certify resolution: rely on the grid/method spread, and on the feature being wider than the output spacing. |
 | `harmonic(run, values, freq, t0, t1, k=1)` | Amplitude of the k-th harmonic of `freq`, from time-weighted Fourier coefficients. The window must span a whole number of periods. |
 | `crossing(run, values, level, direction="up"\|"down"\|"any", after=None)` | First crossing time, by linear interpolation |
-| `cycles(run, values, period, t_start, n)` | Per-cycle means, cycle-to-cycle drift, a contraction estimate `rho` and a remaining-tail estimate `tail`. **Small drift alone does not show the periodic state is reached.** Report a finite-cycle statistic unless `tail` is within the budget. |
+| `cycles(run, values, period, t_start, n)` | Per-cycle means and drift, plus a **single-mode screen** (`rho`, `tail_single_mode`). The screen is not a settling proof: a slower mode can hide behind a small, consistent `rho`. Report the finite-cycle statistic; an asymptotic or periodic-state claim needs an independent argument (slowest time scale, periodic solve). |
 | `bracket_root(f, lo, hi, xtol)` | Bisection on a sign change of `f`. Returns a bracket `(lo, hi)`; report the bracket or its midpoint with its half-width. |
 
 Example:

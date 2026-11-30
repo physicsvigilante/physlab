@@ -23,7 +23,7 @@ runs = m.variants(stop=10.0, intervals=2000, tol=1e-6)     # base, tol (÷100), 
 **Run behaviour:**
 - **A failed run never raises.** `r.ok` is False and `r.meta["log_tail"]` holds the raw OMC output. Read it: it is usually specific.
 - **`params={"name": value}`** changes a non-structural parameter without rebuilding.
-- **Event instants appear twice in the output,** once before and once after the event, at the same time.
+- **Event instants appear twice in the output,** once before and once after the event, at the same time. Do not deduplicate them or interpolate across them.
 - **The variable is the output.** Declare anything you need as a Modelica variable, for example an energy accumulator `Real E(start=0, fixed=true); equation der(E) = P;`.
 - **Equations:** `m.math_xml` is OMC's flattened DAE: equations, variables and aliases.
 

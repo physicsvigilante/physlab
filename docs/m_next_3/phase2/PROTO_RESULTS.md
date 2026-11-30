@@ -101,3 +101,26 @@ It does not support building a general promotion kernel or a typed-only operatio
 - review cost and catches on these evidence packets;
 - adversarial numerical cases (aliasing, narrow events, slow tails, assertions) under the thin design;
 - a bare-workflow comparator if Pro still considers it necessary.
+
+## 5. Corrections and fixes after Pro round 2 and Zu (issue #2: comments 7285494998 and 7285670085)
+
+**Report corrections.**
+- **RMS:** the RMS slot was **not** "a statistic no helper covers". `helpers.rms` exists. It shows that ordinary analysis is allowed, not that an operation was missing.
+- **Analysis lines:** the helpers arm **did** reduce them, from 307 to 241 overall (CYC: 109 to 59). This is confounded by voluntary reference work and one author per arm. The correct summary is: no demonstrated overall productivity or accuracy advantage on these three slices.
+- **CYC-T's notes** (the author's file, left unedited) overstate two things:
+  - that cycle 8 is periodic to a stated precision;
+  - that the SciPy agreement *rules out* a shared modelling weakness.
+  The finite eighth-cycle answer stands, but neither statement is established. This is exactly what an explanation-level review should catch.
+- **Portability:** the six committed records are not portable. Their run folders point to the removed `C:\z\V-*` checkouts. The CSVs are archived locally (`.physlab_tmp/v2proto_trial_archive`), and a reviewer needs a packaged copy.
+
+**Defects fixed** (all reproduced first by Pro, Zu and Prat at `cdf6c5d`; regression tests in `v2proto/test_proto.py`, 10 passing):
+
+| | Defect | Fix |
+| --- | --- | --- |
+| A | A non-finite variant was labelled `reproduced` | Every variant value is checked. A non-finite value, a failed analysis or a missing reporting run gives `inconclusive`, naming the run. There is no silent fallback. |
+| A′ (Zu) | A partial variant set was `reproduced` | Required comparisons default to tol, grid and method. The record lists what was required and what executed; a missing comparison gives `inconclusive`. |
+| B | Binding ignored unit, status, slot identity and the parent document | The answer binds value, unit, status and slot, the claim digest, and a digest of the whole evidence document (prompt, models and balances). |
+| B′ (Zu) | An empty answer passed binding | It now fails. An optional `expected_slots` check compares coverage against the brief. Analysis provenance now records the whole source file's hash and the NumPy version. This detects stale or mixed evidence; it does not authenticate an author. |
+| C | A window ending at a recorded jump was smeared (mean 0.25 instead of 0) | Window ends take the one-sided value belonging to the window, and interior event rows are kept. The docstring is narrowed: time weighting fixes the measure, not quadrature error or missed features. |
+| D | The single-mode tail screen gave a small "tail" on a two-mode signal | `cycles` is now labelled a **screen only**. Its output is `tail_single_mode` with an explicit note, and nothing reads as a settling result. Finite-cycle statistics are what get reported. |
+| E | A quoted CSV header (`"a[1,1]"`) broke parsing; `effective_params` echoed the request; any matching Real was accepted | The standard CSV reader is used. Requested values are separate from **native readback** (`-output`), and a mismatch fails the run. Only parameters that are changeable in the build (`causality=parameter`, `isValueChangeable=true`) are accepted. Verified natively: `a[i,j]` columns parse, `k=1.5` is read back, and a `final` parameter is rejected. |

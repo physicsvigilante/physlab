@@ -7,6 +7,7 @@ effective parameters, raw diagnostics, termination and a digest of the result fi
 """
 from __future__ import annotations
 
+import csv as _csv
 import hashlib
 import json
 import re
@@ -113,6 +114,10 @@ class Model:
                 real = sv.find("Real")
                 if real is None:
                     raise ValueError(f"parameter {sv.get('name')} is not Real")
+                if sv.get("causality") != "parameter" or sv.get("isValueChangeable") != "true":
+                    raise ValueError(f"{sv.get('name')} is not a changeable parameter in this build "
+                                     f"(causality={sv.get('causality')}, isValueChangeable={sv.get('isValueChangeable')});"
+                                     " change it in the source and rebuild")
                 real.set("start", f"{float(params[sv.get('name')]):.17g}")
                 unknown.discard(sv.get("name"))
         if unknown:
@@ -122,6 +127,8 @@ class Model:
         csv = folder / f"{self.name}_res.csv"
         args = [str(self.bundle.file(".exe")), f"-f={xml}", f"-s={method}", "-emit_protected", f"-r={csv}",
                 "-lv=LOG_SOLVER"]
+        if params:  # native readback: the executable prints the values it actually used (Pro round 2, E)
+            args.append("-output=" + ",".join(sorted(params)))
         if max_step:
             args.append(f"-maxStepSize={max_step!r}")
         proc = subprocess.run(args, env=omc_env().env, cwd=self.bundle.dir, capture_output=True, text=True,
@@ -135,9 +142,10 @@ class Model:
                 "finished": "simulation finished successfully" in log.lower()}
         cols, t = {}, np.array([])
         if csv.is_file():
-            raw = csv.read_text(encoding="utf-8").splitlines()
-            names = [h.strip().strip('"') for h in raw[0].split(",")]
-            data = np.array([[float(x) for x in line.split(",")] for line in raw[1:] if line.strip()], dtype=float)
+            with open(csv, newline="", encoding="utf-8") as fh:  # standard CSV reader: quoted names like "a[1,1]"
+                rows = [r for r in _csv.reader(fh) if r]
+            names = [h.strip() for h in rows[0]]
+            data = np.array([[float(x) for x in r] for r in rows[1:]], dtype=float)
             if data.size:
                 cols = {n: data[:, i] for i, n in enumerate(names)}
                 t = cols["time"]
@@ -149,14 +157,24 @@ class Model:
         lines = log.splitlines()
         meta["assertions"] = [" ".join(l.split("|")[-1].strip() for l in lines[i:i + 3])
                               for i, l in enumerate(lines) if "LOG_ASSERT" in l or "assertion has been violated" in l]
-        ok = proc.returncode == 0 and meta["finished"] and finite and reached
+        meta["requested_params"] = params
+        readback = {}
+        for line in proc.stdout.splitlines():
+            if line.startswith("time="):
+                for item in line.split(","):
+                    k, _, v = item.partition("=")
+                    if k in params:
+                        readback[k] = float(v)
+        meta["readback_params"] = readback
+        mismatch = {k: (params[k], readback.get(k)) for k in params
+                    if readback.get(k) is None or abs(readback[k] - params[k]) > 1e-12 * max(1.0, abs(params[k]))}
+        ok = proc.returncode == 0 and meta["finished"] and finite and reached and not mismatch
         meta["status"] = ("assertion" if meta["assertions"] else "completed") if ok else "failed"
         if meta["status"] != "completed":
             meta["failure"] = {"returncode": proc.returncode, "finite": finite, "reached_stop": reached,
-                               "last_time": float(t[-1]) if t.size else None}
+                               "last_time": float(t[-1]) if t.size else None, "param_readback_mismatch": mismatch}
             meta["log_tail"] = log[-4000:]
         meta["event_times"] = sorted({float(a) for a, b in zip(t, t[1:]) if a == b})
-        meta["effective_params"] = {**{k: self.parameters.get(k) for k in params}, **params}
         meta["folder"] = folder.as_posix()
         record = {"label": label, "model": self.meta, "settings": settings, **meta}
         (folder / "run.json").write_text(json.dumps(record, indent=1, default=float), encoding="utf-8")

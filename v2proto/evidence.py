@@ -27,12 +27,27 @@ def _src(fn):
         return repr(fn)
 
 
+def _provenance(fn):
+    """Analysis identity: the function source plus the whole file it lives in (globals and helper bodies included)
+    and library versions (Pro round 2, B). Identity, not correctness."""
+    out = {"name": getattr(fn, "__name__", "analysis"), "source": _src(fn),
+           "source_sha256": hashlib.sha256(_src(fn).encode()).hexdigest(), "numpy": np.__version__}
+    try:
+        f = Path(inspect.getsourcefile(fn))
+        out.update(file=f.as_posix(), file_sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+    except (OSError, TypeError):
+        out.update(file=None, file_sha256=None)
+    return out
+
+
 def _run_entry(run):
     m = run.meta
     return {"label": run.label, "status": m.get("status"), "settings": run.settings,
             "solver_log": m.get("solver_log"), "result_sha256": m.get("result_sha256"),
             "folder": m.get("folder"), "event_times": m.get("event_times", [])[:50],
-            "warnings": m.get("warnings", [])[:20], "failure": m.get("failure")}
+            "warnings": m.get("warnings", [])[:20], "assertions": m.get("assertions", [])[:10],
+            "requested_params": m.get("requested_params"), "readback_params": m.get("readback_params"),
+            "failure": m.get("failure")}
 
 
 class Evidence:
@@ -47,22 +62,33 @@ class Evidence:
         return model
 
     def claim(self, slot: str, unit: str, analysis, runs: dict, definition: str, budget_abs: float,
-              budget_rel: float = 0.0, report: str = "tol", balances=()):
+              budget_rel: float = 0.0, report: str = "tol", balances=(), required=("tol", "grid", "method")):
         """Apply `analysis(run) -> float` to every run in `runs` (normally Model.variants(...)); record the value of
         the `report` run, the per-factor spread and the analysis source. Returns the reported value."""
         values, problems = {}, []
         for label, run in runs.items():
             if not run.ok:
-                problems.append(f"run {label} did not complete")
+                problems.append(f"run {label} status {run.meta.get('status')}: dependent claim cannot be reproduced")
                 continue
             try:
-                values[label] = float(analysis(run))
+                v = float(analysis(run))
             except Exception as exc:  # noqa: BLE001 - recorded, never hidden
                 problems.append(f"analysis failed on {label}: {exc!r}")
-        value = values.get(report, values.get("base"))
+                continue
+            if not np.isfinite(v):  # every variant is checked, not only the reported one (Pro round 2, A)
+                problems.append(f"analysis returned non-finite {v!r} on run {label}")
+                continue
+            values[label] = v
+        reported_from = report if report in values else None
+        value = values.get(report)
+        if reported_from is None:
+            problems.append(f"requested reporting run {report!r} has no valid value; nothing is reported")
         spread = {f: abs(values[f] - values[ref]) for f, ref in COMPARE.items() if f in values and ref in values}
+        missing = [f for f in required if f not in spread]  # every required comparison must have executed
+        if missing:
+            problems.append(f"required comparison(s) not executed: {missing}")
         limit = budget_abs + budget_rel * abs(value if value is not None else 0.0)
-        if problems or value is None or not np.isfinite(value) or not spread:
+        if problems or value is None or not spread or not np.isfinite(limit):
             status, dominant = "inconclusive", None
         else:
             dominant = max(spread, key=spread.get)
@@ -71,11 +97,12 @@ class Evidence:
                 "method": "solvers disagree: check stiffness, events or a singularity near the claim"}
         self.doc["claims"][slot] = {
             "slot": slot, "unit": unit, "value": value, "definition": definition,
-            "analysis": {"name": getattr(analysis, "__name__", "analysis"),
-                         "source_sha256": hashlib.sha256(_src(analysis).encode()).hexdigest(), "source": _src(analysis)},
+            "analysis": _provenance(analysis),
+            "reported_from": reported_from,
             "run_completed": {"all": not any("did not complete" in p for p in problems),
                               "runs": {k: _run_entry(r) for k, r in runs.items()}},
             "reproduced": {"status": status, "values": values, "spread": spread, "budget": limit,
+                           "required": list(required), "executed": sorted(spread),
                            "dominant_factor": dominant, "problems": problems,
                            "next_step": hint.get(dominant) if status == "not_reproduced" else None,
                            "note": "observed spread across one-factor variants; not an error bound"},
@@ -100,33 +127,53 @@ class Evidence:
         return self.path
 
     def answer(self, slots, out_path):
-        """Write answer.json binding each slot to its claim (value + digest of the claim record)."""
+        """Write the evidence file, then answer.json binding each slot to its claim: every duplicated field
+        (value, unit, reproduced status, slot identity) plus digests of the claim and of the whole evidence file
+        (prompt, models and balances included). Detects stale or mixed evidence; does not authenticate an author."""
+        self.write()
+        doc_digest = hashlib.sha256(self.path.read_bytes()).hexdigest()
         bound = {}
         for slot in slots:
             c = self.doc["claims"][slot]
-            digest = hashlib.sha256(json.dumps(c, sort_keys=True, default=float).encode()).hexdigest()
-            bound[slot] = {"value": c["value"], "unit": c["unit"], "claim": slot, "claim_sha256": digest,
+            bound[slot] = {"value": c["value"], "unit": c["unit"], "claim": slot, "claim_sha256": _digest(c),
                            "reproduced": c["reproduced"]["status"]}
-        Path(out_path).write_text(json.dumps({"schema": "v2proto-answer/1", "evidence": self.path.name,
-                                              "slots": bound}, indent=1, default=float), encoding="utf-8")
+        Path(out_path).write_text(json.dumps({"schema": "v2proto-answer/2", "evidence": self.path.name,
+                                              "evidence_sha256": doc_digest, "slots": bound},
+                                             indent=1, default=float), encoding="utf-8")
         return bound
 
 
-def verify_binding(answer_path, evidence_path):
-    """Deterministic binding check: every answered value equals its claim, the claim digest matches, and every
-    referenced result file still exists with the recorded digest. Returns a list of problems (empty = bound)."""
+def _digest(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=float).encode()).hexdigest()
+
+
+def verify_binding(answer_path, evidence_path, expected_slots=None):
+    """Deterministic binding check (empty list = bound): the evidence file is the one bound (whole-document
+    digest); each answered slot names its own claim; value, unit and status equal the claim's; the claim digest
+    matches; every referenced result file still exists with its recorded digest."""
     ans = json.loads(Path(answer_path).read_text(encoding="utf-8"))
-    ev = json.loads(Path(evidence_path).read_text(encoding="utf-8"))
+    raw = Path(evidence_path).read_bytes()
+    ev = json.loads(raw.decode("utf-8"))
     problems = []
+    if not ans.get("slots"):
+        problems.append("answer binds no slots")
+    if expected_slots is not None and set(ans.get("slots", {})) != set(expected_slots):
+        problems.append(f"slot coverage differs from the brief: missing {sorted(set(expected_slots) - set(ans.get('slots', {})))}, "
+                        f"extra {sorted(set(ans.get('slots', {})) - set(expected_slots))}")
+    if ans.get("evidence_sha256") != hashlib.sha256(raw).hexdigest():
+        problems.append("evidence document differs from the one bound (prompt, models, balances or claims changed)")
     for slot, a in ans["slots"].items():
-        c = ev["claims"].get(a["claim"])
+        c = ev["claims"].get(a.get("claim"))
         if c is None:
-            problems.append(f"{slot}: no claim {a['claim']}")
+            problems.append(f"{slot}: no claim {a.get('claim')}")
             continue
-        if hashlib.sha256(json.dumps(c, sort_keys=True, default=float).encode()).hexdigest() != a["claim_sha256"]:
+        if a.get("claim") != slot or c.get("slot") != slot:
+            problems.append(f"{slot}: answer slot, claim reference and claim slot disagree")
+        if _digest(c) != a.get("claim_sha256"):
             problems.append(f"{slot}: claim record changed after binding")
-        if a["value"] != c["value"]:
-            problems.append(f"{slot}: answered value {a['value']} != claim value {c['value']}")
+        for key, claim_val in (("value", c["value"]), ("unit", c["unit"]), ("reproduced", c["reproduced"]["status"])):
+            if a.get(key) != claim_val:
+                problems.append(f"{slot}: answered {key} {a.get(key)!r} != claim {key} {claim_val!r}")
         for label, r in c["run_completed"]["runs"].items():
             files = sorted(Path(r["folder"]).glob("*_res.csv")) if r.get("folder") else []
             if not files or hashlib.sha256(files[0].read_bytes()).hexdigest() != r["result_sha256"]:

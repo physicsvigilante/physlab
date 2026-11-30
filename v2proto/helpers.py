@@ -1,7 +1,9 @@
 """v2 prototype: optional analysis helpers with explicitly defined measures.
 
-Every statistic here is TIME-weighted (trapezoid in elapsed time), so duplicate event rows and adaptive output spacing
-do not change it. Each helper returns a float, so it can be passed straight to Evidence.claim(analysis=...).
+Every statistic here is TIME-weighted (trapezoid in elapsed time). That fixes the MEASURE, so row multiplicity and
+uneven output spacing do not reweight it; it does not remove quadrature error or reveal features the samples missed.
+Event instants appear as two rows at the same time (before / after); they are kept, so a jump is a zero-width step,
+and window ends use the one-sided value that belongs to the window. Each helper returns a float, so it can be passed straight to Evidence.claim(analysis=...).
 Where a helper's answer depends on an assumption, it raises rather than guessing.
 """
 from __future__ import annotations
@@ -9,15 +11,31 @@ from __future__ import annotations
 import numpy as np
 
 
+def _at(t, y, x, side):
+    """Value at time x from the side that belongs to the window: side='right' (window starts at x) takes the
+    post-event row if x is an event instant; side='left' (window ends at x) takes the pre-event row."""
+    if side == "right":
+        i = int(np.searchsorted(t, x, side="right")) - 1          # last row with t <= x
+        if t[i] == x:
+            return float(y[i])
+        return float(y[i] + (y[i + 1] - y[i]) * (x - t[i]) / (t[i + 1] - t[i]))
+    j = int(np.searchsorted(t, x, side="left"))                    # first row with t >= x
+    if t[j] == x:
+        return float(y[j])
+    return float(y[j - 1] + (y[j] - y[j - 1]) * (x - t[j - 1]) / (t[j] - t[j - 1]))
+
+
 def window(run, values, t0, t1):
-    """Samples of `values` (array or column name) on [t0, t1], with the window ends interpolated in."""
+    """Samples of `values` (array or column name) on [t0, t1]: one-sided values at the ends (right-sided at t0,
+    left-sided at t1), all interior rows kept including both sides of interior events (Pro round 2, C)."""
     t = run.t
     y = run[values] if isinstance(values, str) else np.asarray(values, float)
     if not (t[0] - 1e-12 <= t0 < t1 <= t[-1] + 1e-12):
         raise ValueError(f"window [{t0}, {t1}] outside the run [{t[0]}, {t[-1]}]")
+    t0, t1 = max(t0, t[0]), min(t1, t[-1])
     inside = (t > t0) & (t < t1)
     tt = np.concatenate([[t0], t[inside], [t1]])
-    yy = np.concatenate([[np.interp(t0, t, y)], y[inside], [np.interp(t1, t, y)]])
+    yy = np.concatenate([[_at(t, y, t0, "right")], y[inside], [_at(t, y, t1, "left")]])
     return tt, yy
 
 
@@ -79,20 +97,22 @@ def crossing(run, values, level, direction="up", after=None):
 
 
 def cycles(run, values, period, t_start, n, noise_floor=1e-10):
-    """Per-cycle means over n whole periods from t_start, and a settling screen.
-    Returns dict(means, drift, rho, tail): rho = drift[-1]/drift[-2] (single-mode contraction estimate),
-    tail = drift[-1]*rho/(1-rho) (remaining-transient estimate; inf if rho >= 1). A small drift alone does NOT
-    show the periodic state is reached: report a finite-cycle statistic unless the tail is inside the budget."""
+    """Per-cycle means over n whole periods from t_start, with a SINGLE-MODE screen (never a settling proof).
+    Returns means, drift, rho = drift[-1]/drift[-2] and tail_single_mode = drift[-1]*rho/(1-rho).
+    The screen assumes one dominant decaying mode. A slower mode with small drift (e.g. exp(-t) + exp(-t/1e6))
+    gives a small, consistent rho and a small 'tail' while the remaining transient is large (Pro round 2, D).
+    Use it only to flag unresolved cases (rho near 1, inf tail). Report the FINITE-CYCLE statistic; an
+    asymptotic/periodic-state claim needs an independent argument (slowest time scale, periodic solve)."""
     means = np.array([mean(run, values, t_start + j * period, t_start + (j + 1) * period) for j in range(n)])
     drift = np.abs(np.diff(means))
+    out = {"means": means.tolist(), "drift": drift.tolist(), "screen_only": True,
+           "note": "single-mode screen; cannot rule out slower modes; not evidence of reaching the periodic state"}
     noise = noise_floor * max(np.max(np.abs(means)), 1e-300)
     if len(drift) >= 2 and max(drift[-2:]) <= noise:  # drift is at the solver's noise: rho is meaningless
-        return {"means": means.tolist(), "drift": drift.tolist(), "rho": float("nan"), "tail": float("nan"),
-                "at_noise_floor": True,
-                "note": "cycle drift is at numerical noise; settling must be shown another way (e.g. slowest-mode decay)"}
+        return {**out, "rho": float("nan"), "tail_single_mode": float("nan"), "at_noise_floor": True}
     rho = float(drift[-1] / drift[-2]) if len(drift) >= 2 and drift[-2] > 0 else float("nan")
     tail = float(drift[-1] * rho / (1 - rho)) if np.isfinite(rho) and rho < 1 else float("inf")
-    return {"means": means.tolist(), "drift": drift.tolist(), "rho": rho, "tail": tail, "at_noise_floor": False}
+    return {**out, "rho": rho, "tail_single_mode": tail, "at_noise_floor": False}
 
 
 def bracket_root(f, lo, hi, xtol, max_iter=60):
