@@ -1,0 +1,33 @@
+tests.test_lint_and_registry EXIT 0
+tests.test_r1a_qualification EXIT 0
+tests.test_r1b1_phase_change EXIT 0
+tests.test_r1b2_ideal_gas EXIT 0
+tests.test_m2_foundations EXIT 0
+tests.test_r3a_electrical EXIT 0
+tests.test_m2_closeout EXIT 0
+tests.r3a_oracles.test_r3a_oracles EXIT 0
+tests.test_n16_resolution EXIT 0
+tests.test_r2_mutants EXIT 0
+replay EXIT 0
+diff EXIT 0
+Ran 32 tests in 2.408s
+OK
+Ran 11 tests in 9.905s
+OK
+Ran 23 tests in 88.021s
+OK
+Ran 6 tests in 9.789s
+OK
+Ran 13 tests in 64.114s
+OK
+Ran 9 tests in 22.256s
+OK
+Ran 12 tests in 180.376s
+OK
+Ran 6 tests in 12.576s
+OK
+Ran 8 tests in 33.347s
+OK
+Ran 2 tests in 23.987s
+OK
+DONE

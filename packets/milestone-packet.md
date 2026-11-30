@@ -340,3 +340,11 @@
   - **Oracle hashes** match the original commitments; Prat re-verified the repository copies.
   - **Two wording qualifications** were annotated in the aid. No engine change.
   - **Study preparation may now begin** once the roster and reasoning settings are confirmed.
+- **rev 25 (2026-11-30): M-next-3 preparation; external audit; N-16 engine fix.**
+  - **Contract:** v1.3 addendum frozen (`bec334f`).
+  - **Sealing:** I-1 to I-6 sealed by Gunji (`97d2fd2`); I-7 and I-8 sealed by the blind Prat setter session (`b16b88c`).
+  - **External audit:** independently assessed by Prat and Gunji. The owner showed that storage does not protect against aliasing, and the native witness confirmed it.
+  - **N-16 aliasing fix:** owner-approved, applied at **`d358de8`** (kernel 3,240, a one-off allowance).
+    - **Requalification:** 122 of 122 tests pass; the R2 replay shows no verdict changes, and answers are identical in 100 of 100.
+    - **Recorded in** `CONTRACT_v1.3_AMENDMENT_1.md`: the Phase 1 freeze moves to `d358de8`.
+  - **The study has not started.**
