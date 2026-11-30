@@ -54,3 +54,6 @@ This record changes **how** work moves between the two participants. It does **n
 | Gate A independent exact-commit review (C-07 item 9) | Owner → Neon (fresh thread) | `handoff/GATE_A_REVIEW_BRIEF.md` + target SHA |
 | Slice B oracles and traps (C-05), written before implementation | Owner → Neon (fresh thread) | brief prepared after Gate A passes |
 | Slice B implementation, then the Gate B review | Owner → Opus, then Owner → Neon | briefs pinned to exact commits |
+
+## Superseded for new work (2026-11-30)
+From M-next-3 onward, the project-level workflow is `docs/WORKFLOW.md`. It names the agents Prat (Opus), Gunji (Neon) and Zu (Sol), and records their responsibilities and authorised provider instances. This file remains the record for M-next-2.
