@@ -27,7 +27,7 @@ class R:
 class Proto(unittest.TestCase):
     def setUp(self):
         self.p = Path(tempfile.mkdtemp(prefix="v2proto-test-"))
-        self.runs = {k: R(self.p, k, [0, .5, 1], [1, 1, 1]) for k in ("base", "tol", "grid", "method")}
+        self.runs = {k: R(self.p, k, [0, .5, 1], [1, 1, 1]) for k in ("base", "tol", "grid", "method", "step")}
 
     def test_A_nonfinite_variant_is_inconclusive(self):
         self.runs["grid"] = R(self.p, "grid", [0, .4, .8, 1], [1, 1, 1, 1])

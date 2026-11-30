@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-COMPARE = {"tol": "base", "grid": "base", "method": "tol"}  # which run each variant is compared against
+COMPARE = {"tol": "base", "grid": "base", "method": "tol", "step": "base"}  # which run each variant is compared against
 
 
 def _src(fn):
@@ -62,7 +62,7 @@ class Evidence:
         return model
 
     def claim(self, slot: str, unit: str, analysis, runs: dict, definition: str, budget_abs: float,
-              budget_rel: float = 0.0, report: str = "tol", balances=(), required=("tol", "grid", "method")):
+              budget_rel: float = 0.0, report: str = "tol", balances=(), required=("tol", "grid", "method", "step")):
         """Apply `analysis(run) -> float` to every run in `runs` (normally Model.variants(...)); record the value of
         the `report` run, the per-factor spread and the analysis source. Returns the reported value."""
         values, problems = {}, []
@@ -93,7 +93,8 @@ class Evidence:
         else:
             dominant = max(spread, key=spread.get)
             status = "reproduced" if spread[dominant] <= limit else "not_reproduced"
-        hint = {"tol": "tighten the tolerance", "grid": "refine or change the output grid / resolve the feature",
+        hint = {"step": "an internal-step cap changed the result: a narrow feature is under-resolved; resolve it (max_step, events)",
+                "tol": "tighten the tolerance", "grid": "refine or change the output grid / resolve the feature",
                 "method": "solvers disagree: check stiffness, events or a singularity near the claim"}
         self.doc["claims"][slot] = {
             "slot": slot, "unit": unit, "value": value, "definition": definition,

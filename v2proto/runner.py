@@ -180,13 +180,21 @@ class Model:
         (folder / "run.json").write_text(json.dumps(record, indent=1, default=float), encoding="utf-8")
         return Run(label, settings, t, cols, meta)
 
-    def variants(self, stop, intervals=500, tol=1e-6, params=None, alt_method="gbode", **kw) -> dict:
+    def variants(self, stop, intervals=500, tol=1e-6, params=None, alt_method="gbode", step_divisor=20, **kw) -> dict:
         """The standard one-factor-at-a-time set, sharing this build:
         base (as given); tol (tolerance /100); grid (incommensurate output grid, 10x+7 intervals; the solver's
         internal steps are coupled to output points, so this varies observation *and* steps); method (a different
-        solver family, default gbode = ESDIRK4, at the tight tolerance; compare it with `tol`, not `base`)."""
+        solver family, default gbode = ESDIRK4, at the tight tolerance; compare it with `tol`, not `base`);
+        step (internal step capped at output spacing / step_divisor; compare with `base`). The step factor was added
+        after the mechanism tests: all other variants missed a 1 ms forcing pulse together. No finite set of variants
+        guarantees resolution: a feature much narrower than the cap can still be missed."""
         base = dict(stop=stop, intervals=intervals, params=params, **kw)
+        start = kw.get("start", 0.0)
+        cap = (stop - start) / intervals / step_divisor
+        if kw.get("max_step"):
+            cap = min(cap, kw["max_step"] / step_divisor)
         return {"base": self.run(tol=tol, label="base", **base),
                 "tol": self.run(tol=tol / 100, label="tol", **base),
                 "grid": self.run(tol=tol, label="grid", **{**base, "intervals": 10 * intervals + 7}),
-                "method": self.run(tol=tol / 100, method=alt_method, label="method", **base)}
+                "method": self.run(tol=tol / 100, method=alt_method, label="method", **base),
+                "step": self.run(tol=tol, label="step", **{**base, "max_step": cap})}

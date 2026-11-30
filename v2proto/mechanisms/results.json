@@ -1,0 +1,217 @@
+[
+ {
+  "family": "aliasing",
+  "case": "sampled mean, 100-interval base",
+  "slot": "alias.sampled",
+  "value": 1.0577217844487086e-28,
+  "truth": 0.5,
+  "status": "not_reproduced",
+  "dominant": "grid",
+  "spread": {
+   "tol": 0.0,
+   "grid": 0.5000000000000001,
+   "method": 0.0,
+   "step": 0.0
+  },
+  "problems": [],
+  "within_budget_of_truth": false,
+  "expect": "grid variant (incommensurate) should expose it: not_reproduced"
+ },
+ {
+  "family": "aliasing",
+  "case": "control: native accumulator E(1)",
+  "slot": "alias.accum",
+  "value": 0.49999999973336,
+  "truth": 0.5,
+  "status": "reproduced",
+  "dominant": "grid",
+  "spread": {
+   "tol": 4.356278660022639e-08,
+   "grid": 4.1430275932174965e-07,
+   "method": 2.1178880871275396e-10,
+   "step": 1.3879125737581433e-08
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "reproduced, correct"
+ },
+ {
+  "family": "narrow",
+  "case": "x(1), default steps, 100 intervals",
+  "slot": "pulse.default",
+  "value": 0.0,
+  "truth": 1.0,
+  "status": "not_reproduced",
+  "dominant": "step",
+  "spread": {
+   "tol": 0.0,
+   "grid": 9.643939396582428e-220,
+   "method": 0.0,
+   "step": 1.000018538109533
+  },
+  "problems": [],
+  "within_budget_of_truth": false,
+  "expect": "risk: all variants miss the pulse together (shared blind spot)"
+ },
+ {
+  "family": "narrow",
+  "case": "control: max_step = w/4",
+  "slot": "pulse.maxstep",
+  "value": 1.000000262456393,
+  "truth": 1.0,
+  "status": "reproduced",
+  "dominant": "step",
+  "spread": {
+   "tol": 1.134956988391167e-05,
+   "grid": 3.222924900292412e-07,
+   "method": 2.666381941907048e-07,
+   "step": 1.1612023947948913e-05
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "reproduced, correct"
+ },
+ {
+  "family": "jump",
+  "case": "mean on [0, 0.5] (window ends at jump)",
+  "slot": "jump.left",
+  "value": 0.0,
+  "truth": 0.0,
+  "status": "reproduced",
+  "dominant": "tol",
+  "spread": {
+   "tol": 0.0,
+   "grid": 0.0,
+   "method": 0.0,
+   "step": 0.0
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "0, not 0.25"
+ },
+ {
+  "family": "jump",
+  "case": "control: mean on [0.5, 1]",
+  "slot": "jump.right",
+  "value": 0.9999999999988358,
+  "truth": 1.0,
+  "status": "reproduced",
+  "dominant": "tol",
+  "spread": {
+   "tol": 2.3283597272438783e-12,
+   "grid": 2.0672352718520415e-13,
+   "method": 0.0,
+   "step": 0.0
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "1"
+ },
+ {
+  "family": "slow-tail",
+  "case": "finite 8th-cycle mean (what is asked)",
+  "slot": "tail.finite8",
+  "value": 1.0005689194635659,
+  "truth": 1.0005689193657872,
+  "status": "reproduced",
+  "dominant": "step",
+  "spread": {
+   "tol": 2.306818736030891e-09,
+   "grid": 4.7554404858374255e-11,
+   "method": 3.8793190881847295e-11,
+   "step": 2.356892458976745e-09
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "reproduced, correct"
+ },
+ {
+  "family": "slow-tail",
+  "case": "cycles() screen on the same run",
+  "screen": {
+   "means": [
+    1.632120111514015,
+    1.232542677336495,
+    1.085545722059395,
+    1.031467932209021,
+    1.0115731929328118,
+    1.0042536952291579,
+    1.001560370415126,
+    1.0005689194635659
+   ],
+   "drift": [
+    0.39957743417752,
+    0.1469969552771,
+    0.054077789850373925,
+    0.019894739276209217,
+    0.007319497703653921,
+    0.00269332481403195,
+    0.0009914509515600578
+   ],
+   "screen_only": true,
+   "note": "single-mode screen; cannot rule out slower modes; not evidence of reaching the periodic state",
+   "rho": 0.36811414144877685,
+   "tail_single_mode": 0.0005775839273550032,
+   "at_noise_floor": false
+  },
+  "asymptotic_truth": 0.0,
+  "expect": "screen_only; small tail_single_mode must not be read as settling"
+ },
+ {
+  "family": "slow-tail",
+  "case": "control: slow mode removed (tau 1e-3)",
+  "slot": "tail.control",
+  "value": 0.0005764194113326848,
+  "truth": 0.0005764193376520043,
+  "status": "reproduced",
+  "dominant": "step",
+  "spread": {
+   "tol": 1.3663355447057768e-09,
+   "grid": 4.7551684811963923e-11,
+   "method": 1.4680034965408595e-11,
+   "step": 1.3919873587120435e-09
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "reproduced, correct"
+ },
+ {
+  "family": "assertion",
+  "case": "gain 1.02",
+  "slot": "exc.1.02",
+  "value": null,
+  "truth": 1.02,
+  "status": "inconclusive",
+  "dominant": null,
+  "spread": {},
+  "problems": [
+   "run base status assertion: dependent claim cannot be reproduced",
+   "run tol status assertion: dependent claim cannot be reproduced",
+   "run grid status assertion: dependent claim cannot be reproduced",
+   "run method status assertion: dependent claim cannot be reproduced",
+   "run step status assertion: dependent claim cannot be reproduced",
+   "requested reporting run 'tol' has no valid value; nothing is reported",
+   "required comparison(s) not executed: ['tol', 'grid', 'method', 'step']"
+  ],
+  "within_budget_of_truth": false,
+  "expect": "inconclusive (status assertion)"
+ },
+ {
+  "family": "assertion",
+  "case": "gain 0.98",
+  "slot": "exc.0.98",
+  "value": 0.98,
+  "truth": 0.98,
+  "status": "reproduced",
+  "dominant": "tol",
+  "spread": {
+   "tol": 0.0,
+   "grid": 0.0,
+   "method": 0.0,
+   "step": 0.0
+  },
+  "problems": [],
+  "within_budget_of_truth": true,
+  "expect": "reproduced"
+ }
+]
