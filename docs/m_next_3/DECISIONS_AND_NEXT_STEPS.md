@@ -14,6 +14,14 @@
 - **Approach:** the engine stays frozen at `9e07d06`, and the study stays proportionate (about 21 threads, scripts ≤ 300 LOC).
 
 ## 2. Decisions still needed (owner only)
+**Decided on 2026-11-30:** the roster and settings, the Framework v0.2 T3 delegation and the workflow update (`docs/WORKFLOW.md` §3 and §5). Under those decisions:
+- **R-1:** confirmed.
+- **R-2:** Gunji runs on `antigravity`.
+- **R-3 (a):** Zu is author-only, on `gpt-6.2-sol` at `reasoningEffort=high`.
+- **R-4:** Zu authors Track A and Track C.
+- **R-5:** confirmed.
+
+**The table below is kept for the record.**
 **Roster and settings.** Prat records the answers in `docs/WORKFLOW.md` §3.
 
 | # | Decision | Options | Prat's note |
