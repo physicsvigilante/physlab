@@ -1,6 +1,6 @@
-# Contract v1.3 addendum: DRAFT (Prat & Gunji, converged), awaiting owner freeze
+# Contract v1.3 addendum (FROZEN by the owner on 2026-11-30)
 
-- **Status: DRAFT. Not in force until frozen by the owner.**
+- **Status: FROZEN.** The owner froze it on 2026-11-30, at draft commit `84a90b8` (content unchanged apart from this header), approving all six explicit deltas from `22d6cde` listed below. Converged by Prat and Gunji.
 - **Nature:** Additive to frozen `docs/m_next_2/CONTRACT.md` (git blob `a20640a2e169dfb831ca4a8b840b7b25b6b3bbb9`) and its v1.1 (`A-1`–`A-9`) and v1.2 (`B-1`–`B-9`, `N-5`–`N-8`) addenda, none of which is edited.
 - **Authority:** Records the M-next-3 decisions approved by the owner on 2026-11-30 (`docs/m_next_3/M-NEXT-3_PROPOSAL_FOR_APPROVAL.md`, `22d6cde`; `docs/WORKFLOW.md`, `b69197c`; `docs/m_next_2/SPOTCHECK_E3_E4.md`, `f8866cf`), together with pre-preparation scientific and verification specifications pinned down before oracle sealing.
 - **Explicit deltas from `22d6cde` (highlighted for owner approval at freeze):**
