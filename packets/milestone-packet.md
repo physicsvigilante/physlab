@@ -333,3 +333,10 @@
   - **Before preparation:** the E3/E4 spot-check.
   - **Before the study:** the roster and reasoning settings must be confirmed (`docs/m_next_3/DECISIONS_AND_NEXT_STEPS.md` R-1 to R-5).
   - **Drafted:** `CONTRACT_v1.3_ADDENDUM_DRAFT.md`, which needs Gunji's review and the owner's freeze.
+- **rev 24 (2026-11-30): E3/E4 spot-check completed: PASS for both cases, accepted by the owner.**
+  - **Nature:** an independent, AI-assisted physics spot-check by the owner with ChatGPT assistance, not an unaided human derivation.
+  - **E3:** an independent RK45 solve; melting from 2.561320 s to 9.979862 s; 303/303 checkpoints agree, max |ΔH| ≈ 1.0e-11 J.
+  - **E4:** a piecewise-analytical solution; 7/7 switching events agree within 3.4e-16 s; 608/608 checkpoints agree, max |Δi| < 4.2e-13 A.
+  - **Oracle hashes** match the original commitments; Prat re-verified the repository copies.
+  - **Two wording qualifications** were annotated in the aid. No engine change.
+  - **Study preparation may now begin** once the roster and reasoning settings are confirmed.

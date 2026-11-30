@@ -54,7 +54,7 @@ All of these agree with the hand estimates above.
 ### A. Physics intent (read `SPEC.md` §E4)
 | # | Question | What to expect if the specification is right |
 | --- | --- | --- |
-| A1 | **Coupling.** Is it physical? | `k = M / √(L1 L2) = 0.16 / 0.2 =` **0.8**, which is < 1, so it is realizable. The turns ratio is about `√(L2/L1) = 0.5` (step-down). |
+| A1 | **Coupling.** Is it physical? | `k = M / √(L1 L2) = 0.16 / 0.2 =` **0.8**, which is < 1, so it is realizable. The turns ratio is about `√(L2/L1) = 0.5` (step-down). *Qualification (owner spot-check, 2026-11-30):* that is the turns ratio of an ideal equivalent. With imperfect coupling the open-circuit **voltage transfer ratio** is `M/L1 = k√(L2/L1) = 0.4`, which is not the same thing. |
 | A2 | **Dot convention.** | With both currents into the `p` pins, `v1 = L1 i1' + M i2'` and `v2 = M i1' + L2 i2'` (MSL `Transformer`). |
 | A3 | **Half-wave rectification.** | The diode runs `xf.p2 → diode → r_load → gnd2`, so the load current flows only one way, `i_load ≥ 0` apart from leakage. Reverse leakage is at most about `Goff × |v| ≈ 1e-5 × 10 = 1e-4 A`. |
 | A4 | **Isolation and grounding.** | The secondary has its own ground (`gnd2`), with no galvanic link to the primary, so each island is referenced once. |
@@ -70,7 +70,7 @@ All of these agree with the hand estimates above.
 
 **Hand estimates.**
 - **Primary current, secondary open.** `ω = 31.42 rad/s`, `ωL1 = 12.57 Ω`, `|Z| = 12.72 Ω`. The steady amplitude is **1.886 A**. Adding the start-up offset (decaying with τ ≈ 0.2 s), expect **peak |i_pri| ≈ 1.9–3.4 A**.
-- **Load current bound.** The open-circuit secondary peak is `ω M · 1.886 ≈` **9.48 V**. That bounds **peak i_load < (9.48 − 0.7)/10.1 ≈ 0.87 A**. Leakage reactance (`ω L2 (1 − k²) ≈ 1.13 Ω`) and primary loading make the real value lower, so expect **about 0.6–0.87 A**.
+- **Load current bound.** The open-circuit secondary peak is `ω M · 1.886 ≈` **9.48 V**. That bounds **peak i_load < (9.48 − 0.7)/10.1 ≈ 0.87 A**. *Qualification (owner spot-check, 2026-11-30):* this is an **approximate** upper estimate, not a strict bound. It uses the steady primary amplitude, and the start-up transient can exceed that. Leakage reactance (`ω L2 (1 − k²) ≈ 1.13 Ω`) and primary loading make the real value lower, so expect **about 0.6–0.87 A**.
 - **Conduction windows.**
   - **Mechanism:** the diode conducts while `v2 ≈ M di1/dt` exceeds Vknee. `di1/dt` is positive at the start of each cycle, so a window opens near `t ≈ 0, 0.2, 0.4, 0.6 s` and lasts about half a cycle.
   - **Expected count:** **3 full windows, plus a 4th starting just before 0.6 s.**
@@ -97,7 +97,27 @@ All of these agree with the hand estimates above.
 ## Record (to fill in)
 | Case | Part A (intent) | Part B (identities) | Part B (estimates) | Notes / disagreements |
 | --- | --- | --- | --- | --- |
-| E3 | ☐ OK ☐ issue | ☐ OK ☐ issue | ☐ OK ☐ issue | |
-| E4 | ☐ OK ☐ issue | ☐ OK ☐ issue | ☐ OK ☐ issue | |
+| E3 | ☑ OK | ☑ OK | ☑ OK | Independent RK45 solve with separate phase-change regimes. Melting starts at 2.561320 s and ends at 9.979862 s. 303/303 checkpoints agree with the oracle, max \|ΔH\| ≈ 1.0e-11 J. |
+| E4 | ☑ OK | ☑ OK | ☑ OK | Independent piecewise-analytical coupled-inductor solution, with the diode switching events located independently. 7/7 switching events agree within 3.4e-16 s, and 608/608 checkpoints agree, max \|Δi\| < 4.2e-13 A. Two explanatory qualifications are recorded in A1 and in the load-current estimate above. |
 
-Checked by: ________   Date: ________. If you find an issue, it reopens the affected case and goes to Neon (oracle) and Opus (implementation) through the usual handoff.
+Checked by: **the owner, with ChatGPT assistance** (an owner-accepted, independent AI-assisted physics spot-check, **not** an unaided human derivation). Date: **2026-11-30**. If you find an issue, it reopens the affected case and goes to Neon (oracle) and Opus (implementation) through the usual handoff.
+
+## Result (recorded by Prat, 2026-11-30)
+**PASS for both E3 and E4**, accepted by the owner, on all four counts: physical intent (Part A), the conservation and constitutive identities, the hand estimates, and independently computed solutions. **No material physics defect was found. No engine change was requested.**
+
+**What kind of evidence this is.**
+- It is **an owner-accepted, independent, AI-assisted physics spot-check.** The owner directed it, with assistance from ChatGPT.
+- ChatGPT is **not** a project agent under `docs/WORKFLOW.md`. It acted as the owner's own tool.
+- Its independence from the oracle (Gunji) and the implementation (Prat) comes from a different model family and context, and from different numerical methods. E3 used RK45 with separately integrated phase-change regimes, not Gunji's Radau/DOP853/BDF. E4 used piecewise analytical solutions, not numerical integration.
+- The results above are **as reported by the owner.** The working files of the independent solutions are not in the repository.
+
+**Corroborated by Prat in the repository:**
+- The values files hash to Gunji's original commitments (`SLICE_B_ORACLES_NEON.md`, re-stated unchanged in `SLICE_B_COMPARATOR_FIX_NEON.md`): E3 `9aef1890…bf43a`, E4 `22b74850…d8b58`.
+- The checkpoint counts are 303 (E3) and 608 (E4).
+- The 7 E4 switching events are consistent with the 4 conduction windows in the aid: 4 openings and 3 closings inside 0–0.6 s.
+
+**Scope.**
+- It closes the carried-forward entry condition (M-next-2 limitation 3.1 (ii)) for E3 and E4. Both the specified physics and the oracle trajectories were independently confirmed.
+- It does not extend to the other R3a cases, which were not spot-checked.
+
+**Qualifications.** The two explanatory qualifications (the voltage transfer ratio versus the turns ratio, and the load-current estimate being approximate) are annotated inline above. They concern the wording of this aid only, not `SPEC.md`, the oracles or the engine.

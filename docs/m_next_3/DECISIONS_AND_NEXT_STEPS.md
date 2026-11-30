@@ -29,7 +29,7 @@
 ## 3. Next steps, in order
 | Step | Who | What | Depends on |
 | --- | --- | --- | --- |
-| 1 | **Owner** | **The E3/E4 spot-check:** fill in the record table at the end of `docs/m_next_2/SPOTCHECK_E3_E4.md`. The aid and its helper (`scripts/spotcheck_e3_e4.py`) have been re-run, and still reproduce every number in the aid. **Any issue reopens the affected case** and goes to Gunji (oracle) and Prat (implementation). | none |
+| 1 | **Owner** | **DONE 2026-11-30: PASS for both cases** (an owner-accepted, AI-assisted independent spot-check; `SPOTCHECK_E3_E4.md`, "Result"). *Originally:* **the E3/E4 spot-check:** fill in the record table at the end of `docs/m_next_2/SPOTCHECK_E3_E4.md`. The aid and its helper (`scripts/spotcheck_e3_e4.py`) have been re-run, and still reproduce every number in the aid. **Any issue reopens the affected case** and goes to Gunji (oracle) and Prat (implementation). | none |
 | 2 | **Owner** | Decide R-1 to R-5 | none (can run in parallel with step 1) |
 | 3 | Prat, then Gunji, then owner | **The v1.3 addendum:** the draft is `docs/m_next_3/CONTRACT_v1.3_ADDENDUM_DRAFT.md`. Gunji reviews it, then you freeze it. | step 2 (for Gunji's instance) |
 | 4 | **Gunji** | **Scientific design:** the final specifications of I-1 to I-6 and their sealed oracles (SHA-256), the detailed design of the trap classes, the analytical limit checks, and the tolerance-band rules. Prat prepares the brief. | steps 1 to 3 |

@@ -99,3 +99,9 @@
 **Not recommended next:**
 - more R3a-style breadth before qualification data exists;
 - any kernel work beyond the recorded backlog.
+
+## 8. Addendum: carried-forward spot-check completed (2026-11-30)
+The E3/E4 spot-check (§4) is **complete. Both cases PASS**, accepted by the owner, and no material physics defect was found.
+- **Nature:** an owner-accepted, independent, AI-assisted physics spot-check, done with ChatGPT assistance. It is not an unaided human derivation.
+- **Details:** `SPOTCHECK_E3_E4.md`, under "Result".
+- **No engine change.** This record is otherwise unchanged.
