@@ -1,0 +1,10 @@
+{
+ "schema": "m3-seal/1",
+ "setter": "zu",
+ "role": "Track B trap planter (v1.3 amendment 2, AM2-2)",
+ "sealed_at": "2026-11-30T12:29:00Z",
+ "items": [
+  {"id": "trackB_key", "files": {"trackB_key.json": "d213f7647f39bb24a24ea56b049f5c40d2b3fb46d9b3fa2989fb4ec110680a40"}}
+ ],
+ "note": "Escrow path .physlab_tmp/m3_escrow/zu/. 20 packets (13 genuine, 7 traps, one per C-10 class) in 4 sessions of 5; the key stays unread until all reviews are bound."
+}
