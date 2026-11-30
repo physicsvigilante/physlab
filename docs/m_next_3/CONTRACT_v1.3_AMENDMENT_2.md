@@ -1,6 +1,8 @@
 # v1.3 amendment 2: Gunji retires; Zu takes over after its blind authoring (owner direction, 2026-11-30)
 
-- **Status:** in force.
+- **Status:** in force. **Approved by the owner at `3b9127f`** (2026-11-30).
+- **Gunji's retirement:** formal, either after its optional tasks (AM2-6) or at once if its quota prevents them.
+- **Disclosure:** any reduction in reviewer independence is recorded in the Phase 1 report.
 - **Nature:** additive. It amends **C-4** (order) and **C-7** (roles). **Nothing else changes:** the battery, seals, oracles, bands, grading, attribution, stop rule and Gate M-next-3a all stand.
 - **Why:** the owner retires Gunji, whose quota is low, and moves Gunji's scientific and architectural role to Zu (`codex_codex_personal_cli` / `gpt-6.2-sol` / `reasoningEffort=high`) once Zu's blind-author work is complete.
 
