@@ -324,3 +324,12 @@
   - **N-10 growth prevention:** run roots are removed only after a fully passing class and kept on failure (`tests/_runroot.py`), and `m2_replay.py --drop-work` keeps the run directories of non-verified cases.
   - **Closure regression:** 116/116. R2 replay against `gateb`: 100/100 identical.
   - **Recommended next direction** (`M-NEXT-2_CLOSURE.md` §7): an investigation-first M-next-3. That means the spot-check, then C-09 qualification framed as practical physics investigations on the current scope, then R3b rotational as a data-only wave, with the kernel held at ≤ 3,225.
+- **rev 23 (2026-11-30): M-next-3 direction approved. The study has not started.**
+  - **Approved by the owner:**
+    - the project-level workflow `docs/WORKFLOW.md`, with the agents Prat (Opus), Gunji (Neon) and Zu (Sol, only when authorised);
+    - the combined proposal `docs/m_next_3/M-NEXT-3_PROPOSAL_FOR_APPROVAL.md` (`22d6cde`);
+    - OD-5 benchmark access.
+  - **Leads:** Gunji leads the scientific design and intellectual direction; Prat handles engineering, coordination and administration.
+  - **Before preparation:** the E3/E4 spot-check.
+  - **Before the study:** the roster and reasoning settings must be confirmed (`docs/m_next_3/DECISIONS_AND_NEXT_STEPS.md` R-1 to R-5).
+  - **Drafted:** `CONTRACT_v1.3_ADDENDUM_DRAFT.md`, which needs Gunji's review and the owner's freeze.

@@ -7,7 +7,7 @@
   - `OPUS_RESPONSE_TO_NEON_PROPOSAL.md`;
   - `NEON_REPLY_TO_OPUS_RESPONSE.md` (`773cdff`);
   - the owner's rulings of 2026-11-30.
-- **Status:** for approval. Nothing is implemented and no investigation has started. It supersedes the two first proposals wherever they differ.
+- **Status: APPROVED by the owner on 2026-11-30** (at `22d6cde`, together with OD-5 benchmark access). The study has **not** started; see `DECISIONS_AND_NEXT_STEPS.md`. This document supersedes the two first proposals wherever they differ. Here "Opus" means Prat and "Neon" means Gunji (`docs/WORKFLOW.md`).
 
 ## 1. Purpose
 **Find out how the engine, frozen as it is after M-next-2, performs in genuine use** on open, practical physics investigations. The study measures:

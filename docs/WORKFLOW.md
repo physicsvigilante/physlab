@@ -53,5 +53,6 @@ This is the **project-level** workflow from M-next-3 onward. It extends `docs/m_
 - **Blind-evidence isolation:** oracles are sealed before implementation or authoring. Authors and reviewers see only what their brief allows.
 
 ## 5. Status
-- **M-next-3 has not started.** Its proposal (`docs/m_next_3/M-NEXT-3_PROPOSAL_FOR_APPROVAL.md`, `22d6cde`) awaits owner approval. There, "Opus" means Prat and "Neon" means Gunji.
-- **Owner decisions open on that proposal:** approval; Zu's participation as an author; Gunji's provider instance; OD-5; the timing of the E3/E4 spot-check.
+- **This workflow was approved by the owner on 2026-11-30.**
+- **The M-next-3 proposal** (`docs/m_next_3/M-NEXT-3_PROPOSAL_FOR_APPROVAL.md`, `22d6cde`) **was approved** on the same date, with OD-5. In it, "Opus" means Prat and "Neon" means Gunji.
+- **The study has not started.** It waits for the E3/E4 spot-check and for the owner to confirm the roster and reasoning settings (§3). The remaining decisions and the order of steps are in `docs/m_next_3/DECISIONS_AND_NEXT_STEPS.md`.
