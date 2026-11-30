@@ -1,0 +1,25 @@
+{
+ "schema": "m3-seal/1",
+ "setter": "second-prat",
+ "sealed_at": "2026-11-30T10:06:08+00:00",
+ "items": [
+  {
+   "id": "I-3",
+   "files": {
+    "I-3/idealisations.md": "142ca1278fed1d8bcd9d52463dd897c87fcb0054e66f76ae51fd4857ea752e24",
+    "I-3/notes.md": "321972a73d5dc1a79a63176133113bf41a4072ce7de9e0ac36fedda884db82ea",
+    "I-3/oracle.json": "2d87a5541c6342968af4102da5846bcf505e91758e5edd465393719ed3c3b399",
+    "I-3/solver/limit_checks.json": "667ba0e82dca0ae66d4565a6876d5489005ad0186d1cfc8cdb0554eb529c24e4",
+    "I-3/solver/limit_checks.log": "ab7cd4388b1803238da60929e1402252507bf8f7116720d72615126b5d933f10",
+    "I-3/solver/limit_checks.py": "f1500fc1dd7f67167e5ddf675d0123aa3b3fbc5a08d6c674d46b0eeebed69d99",
+    "I-3/solver/method_modal.py": "c52f877435e96c968b89efc54a973e4145ef6093b0f05c650a8f0377beae3263",
+    "I-3/solver/method_radau.py": "5e0423479ea30377472d38e663dc4051e135dc12434fb1164e9d33dc21cd99a1",
+    "I-3/solver/model.py": "d089a541d92a7dd84f59b97cf63ae099b1dbb761eae555530016db73f847a989",
+    "I-3/solver/results.json": "eadb19b38dc5af098c12abfe4bc659eb9852e6134e27f3bf3291f392fa0f7e34",
+    "I-3/solver/run_all.log": "93bb694fc94062541116cd7c85791909aff461e3fee8653de7811be9b96d7d10",
+    "I-3/solver/run_all.py": "bab59a11b4114cce4888c4504ff0330a534218a334bbe061e51976154e195ba7",
+    "I-3/solver/write_oracle.py": "7002af2c4442a7abc1c4cd6e1c0861b5e20cf14f983c2b8b1e198e715208df71"
+   }
+  }
+ ]
+}
