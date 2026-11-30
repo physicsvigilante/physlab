@@ -8,8 +8,8 @@ This is the **project-level** workflow from M-next-3 onward. It extends `docs/m_
 | Name | Underlying model family | Primary responsibilities |
 | --- | --- | --- |
 | **Prat** | Opus (Claude Opus 5.5) | Engineering lead; implementation; coordination; administration (briefs, prompts, records, packet, commits) |
-| **Gunji** | Neon (Gemini 4 Neon) | Scientific lead; exploratory architecture; mathematical reasoning; independent criticism |
-| **Zu** | Sol | Independent investigations, authoring and verification, **only when the owner authorises participation**. In M-next-3 Zu is authorised **as an author only**. |
+| **Gunji** | Neon (Gemini 4 Neon) | **Formally retired (owner, 2026-11-30).** Formerly scientific lead; historical records keep its name. |
+| **Zu** | Sol | **Scientific lead and exploratory architecture (owner, 2026-11-30, after Phase 1)**: mathematical reasoning, independent criticism, investigations and verification. |
 
 **Earlier names.** In documents written before 2026-11-30, `Opus` means Prat and `Neon` means Gunji. Historical files are not renamed.
 
@@ -22,7 +22,7 @@ This is the **project-level** workflow from M-next-3 onward. It extends `docs/m_
 - **Prat coordinates but has no intellectual authority** over Gunji or Zu. Coordination means preparing briefs, pinning commits, keeping records and proposing sequence. It does not mean deciding technical or scientific disputes.
 - **Primary responsibility is not exclusive.** Every agent challenges every other on technical and scientific merits. Disagreements are recorded with reasons and left for the owner where they remain open, not smoothed over for consensus.
 - **Substantive collaboration:** proposals, critiques and replies are written as standalone repository documents that the other agents can examine and answer.
-- **Gunji takes intellectual initiative.** Gunji proposes, investigates and redirects; it does not merely review Prat's proposals. Prat and Gunji pursue substantive scientific and architectural disagreements **whenever either judges it worthwhile.** There are no fixed debate rounds and no forced agent rotation.
+- **Zu takes intellectual initiative** (Gunji until its retirement on 2026-11-30). Zu proposes, investigates and redirects; it does not merely review Prat's proposals. Prat and Zu pursue substantive scientific and architectural disagreements **whenever either judges it worthwhile.** There are no fixed debate rounds and no forced agent rotation.
 - **Minimal ceremony.** Keep only the administration that protects independence, blinding, attribution and the owner's gates.
 
 ## 3. Provider instances, models and settings
@@ -32,13 +32,13 @@ This is the **project-level** workflow from M-next-3 onward. It extends `docs/m_
   | Name | Provider instance | Model | Options | Scope |
   | --- | --- | --- | --- | --- |
   | Prat | `claudeAgent` | `claude-opus-5-5` | `effort=high`, `fastMode=false` | Coordinator, engineering lead, coder, administrator |
-  | Gunji | `antigravity` | `gemini-4-neon` | `thought_level=high` | **Retiring** (owner, 2026-11-30): optional and contingency tasks only (v1.3 amendment 2, AM2-6) |
-  | Zu | `codex_codex_personal_cli` | `gpt-6.2-sol` | `reasoningEffort=high` | M-next-3 blind author (Tracks A and C); **after Track C**, Gunji's scientific and architectural role (v1.3 amendment 2) |
+  | Gunji | `antigravity` | `gemini-4-neon` | `thought_level=high` | **Formally retired** (owner, 2026-11-30, end of M-next-3 Phase 1). No further tasks. |
+  | Zu | `codex_codex_personal_cli` | `gpt-6.2-sol` | `reasoningEffort=high` | **Scientific and exploratory architectural lead** (owner, 2026-11-30, after Phase 1); formerly the M-next-3 blind author |
 
 - **Superseded entries:** `antigravity_agsamt` and `antigravity_2` are no longer authorised for Gunji. `antigravity_2` was used, with disclosure, for `773cdff`.
 - **One account per model family.** At authorisation, `orchestrator_capabilities` showed one enabled instance per family: `claudeAgent`, `antigravity` and `codex_codex_personal_cli`.
 
-- **Updating the table:** it changes only on an owner decision, recorded here with its date.
+- **Updating the table:** it changes only on an owner decision, recorded here with its date. Latest update: 2026-11-30 (`docs/m_next_3/GATE_M3A_DECISION.md`): Gunji retired; Zu leads at `reasoningEffort=high`.
 
 ## 4. Retained without change
 - **Framework v0.2** (`framework/`): human authority; non-author review; cross-model, brief-only, fresh-context reviewers; disclosure of prior endorsement; discriminating executable witnesses; exact-commit reviews; append-only evidence; no auto-failover (Row K).
