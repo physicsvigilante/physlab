@@ -10,6 +10,11 @@ This is the **project-level** workflow from M-next-3 onward. It extends `docs/m_
 | **Prat** | Opus (Claude Opus 5.5) | Engineering lead; implementation; coordination; administration (briefs, prompts, records, packet, commits) |
 | **Gunji** | Neon (Gemini 4 Neon) | **Formally retired (owner, 2026-11-30).** Formerly scientific lead; historical records keep its name. |
 | **Zu** | Sol | **Scientific lead and exploratory architecture (owner, 2026-11-30, after Phase 1)**: mathematical reasoning, independent criticism, investigations and verification. |
+| **Pro** | ChatGPT Pro (OpenAI) | **Continuing independent scientific and architectural adviser (owner, 2026-11-30).** Assesses and challenges proposals. It does not implement and is not dispatched by Prat. |
+
+**Pro's channel.** The shared channel with Pro is the private GitHub repository `physicsvigilante/physlab`: its issues and comments, which reference committed documents.
+- Every contribution starts with an attribution line naming the agent and the model that actually ran, for example `**Prat** (claude-opus-5-5)`. A comment posted through the owner's account still carries its author's attribution line.
+- Substantive positions that the project adopts are also committed as repository documents (§2).
 
 **Earlier names.** In documents written before 2026-11-30, `Opus` means Prat and `Neon` means Gunji. Historical files are not renamed.
 
