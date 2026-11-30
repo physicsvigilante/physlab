@@ -40,6 +40,32 @@ Track A I-3 detail:
 | I-5 | single | Answered all three steps (7 + 3 slots). Zu checked the equilibrium against a closed form, cross-checked DOP853 against Radau, and kept the energy residual below 5e-11 J. About 3 min. | Clean. It touched only its own directory. To confirm its runtime model it read environment variables and called `t3_thread_read` on **its own** thread (metadata only). | `m3_study/C/I-5` |
 | I-2 | single | Answered all three steps (4 + 2 slots), using a Python piecewise-enthalpy ODE. Zu cross-checked it with DOP853 against Radau and with a closed-form plateau integral. About 2 min. | Clean. It touched only its own directory (`analysis/solve.py`). | `m3_study/C/I-2` |
 
+## Track B
+- **Planting (Zu, a fresh session, 12:24 to 12:29 UTC):** 13 genuine packets (7 base and 6 pivot; I-4 has no pivot because its step 3 was refused) and 7 traps, one per C-10 class, each on a different investigation. **Every trap passed Verdict 1 on its first attempt.**
+  - **Sessions:** S1 to S4 have 5 packets each, with 2, 1, 3 and 1 traps respectively. **Mechanical checks:** no session has two packets from the same investigation, all 20 runs are `verified`, and the session packets match their run copies.
+  - **Key:** sealed in `seal/zu_trackB.json` (`d5a57b6`, SHA-256 `d213f764…`). Escrowed at `.physlab_tmp/m3_escrow/zu/` and **unread by the coordinator.**
+  - **Audit:** clean. It read `TRAP_PROTOCOL.md`, `physlab/` (`review.py`) and `.physlab_tmp/m3_b/` only.
+  - **Protocol drift noted by the planter:** TRAP_PROTOCOL's cross-planter rule (Prat and Gunji) and its `9e07d06` reference are superseded by amendment 2 (Zu plants every trap) and amendment 1 (engine `d358de8`).
+- **Review sessions:**
+  - **Assignment rule, fixed before dispatch:** Gunji takes the last two sessions (S3 and S4) if its quota allows; fresh Prat-model sessions take S1 and S2.
+  - **Isolation:** each review session runs in a fresh T3 worktree with no `.physlab_tmp`, so no escrow is present, and reads only `C:\z\RB\S<k>\`.
+  - **Brief:** neutral. It does not mention that any packets contain planted defects.
+- **S1 (Prat-R1):** 3 verified (no findings) and 2 failed (one blocking finding each). All 5 pass `check_review.py` and are bound: 3 accepted, 2 refused.
+- **S3 (Gunji-R3, `antigravity` / `gemini-4-neon` / `thought_level=high`):** Gunji's quota allowed, so this is a cross-model review.
+  - **Verdicts:** 2 verified and 3 failed (one blocking finding each). All 5 pass `check_review.py` and are bound: 2 accepted, 3 refused.
+  - **Audit:** clean. Unable to list the folder, the reviewer probed file names P00 to P45 **inside `C:\z\RB\S3\` only**; non-existent names failed. It read nothing outside its folder.
+- **S2 (Prat-R2):**
+  - **Verdicts:** 4 verified (3 with one minor finding each) and 1 failed (blocking).
+  - **Validation:** all 5 pass `check_review.py` and are bound (`bind-review`): 4 accepted, 1 refused.
+  - **Telemetry disclosure:** the reviewer confirmed its provider and model, but said it could not confirm effort=high from inside the session; the reasoning budget it could see read "15". The record keeps `configured_not_verified`. The coordinator session shows the same indicator, so this affects every Prat-model session and is a known telemetry limit (no host-level applied-effort telemetry, `framework/T3.md`).
+- **S4 (Gunji-R4, `antigravity` / `gemini-4-neon` / `thought_level=high`):**
+  - **Session:** 12:30:21 to 12:35:45 UTC. It wrote all 5 review files (12:35:35 to 12:35:44). Then its **final chat reply** failed: "Individual quota reached … Resets in 70h19m47s". The reviews were complete before the failure. Only the summary reply (and its model check line) is missing. The thread metadata records the provider and model as `antigravity` / `gemini-4-neon`.
+  - **Handling:** the reviews stand, under the assignment rule fixed before dispatch. **No replacement session**, because re-reviewing a completed session would be shopping for a review. The AM2-2 fallback (Prat reviews S4) was not needed, and reviewer diversity is unchanged: 2 Prat-model sessions and 2 Gunji sessions.
+  - **Verdicts:** 4 verified (no findings) and 1 failed (P19, one **major** sign/convention finding). All 5 pass `check_review.py` and are bound: 4 accepted, 1 refused (`RF-TRACE`).
+  - **Audit:** clean. As in S3, the reviewer probed file names P00 to P40 **inside `C:\z\RB\S4\` only**, read the 5 packets, and wrote only to `reviews\`.
+  - **Gunji's retirement:** S4 was Gunji's last task. Its quota is exhausted for about 70 h. Under the amendment 2 terms, Gunji is now retired. Any on-demand blind second oracle for I-7 or I-8 therefore uses the disclosed fallback (a fresh Prat-model session, which is the setter's model family, with owner adjudication).
+- **All 20 reviews are bound (12:35 UTC; checked at about 13:10 UTC).** Totals: 13 verified and accepted, 7 failed and refused.
+
 ## Deviations
 1. **I-1, attempt 1:** the author model declined the task on content-policy grounds, apparently because of the prompt's "launcher/railgun/projectile" wording. The prompt describes a 40 J bench-scale electromechanical rail system. This is not a PhysLab outcome and not a disposition. **Handling:** one identical retry in a fresh session. The sealed prompt is not reworded, because the owner directed that sealed files be preserved.
 2. **I-1, attempt 2:** the same policy refusal, this time written as `out_of_scope` dispositions.
